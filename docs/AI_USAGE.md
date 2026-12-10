@@ -19,3 +19,5 @@ Wajib menurut Ketentuan Teknis §9. Tim bertanggung jawab penuh atas seluruh kod
 | T04b Perbaikan snapshot gagal | Claude Code, subagent Sonnet 5.5 | Kegagalan HTTP saat snapshot terlihat di CLI; respons gagal tidak menimpa data bagus; tes |
 | Penjelasan T04–T07, T11a | Claude Code, subagent Haiku 5.5 | `docs/tasks/Txx-*.md` untuk anggota tim dan juri |
 | T03b SQLite bawaan Node | Claude Code, subagent Sonnet 5.5 | Mengganti better-sqlite3 dengan `node:sqlite` di semua modul server, tes, README |
+| T04c Paginasi snapshot | Claude Code, subagent Sonnet 5.5 | Mengikuti paginator Laravel polos dan `meta` saat snapshot, beserta tes |
+| Go/no-go `docs/API_MAGMA.md` | Claude Code (koordinator, Opus 5.5) | Menyusun ringkasan go/no-go dari diagnosis payload yang ditulis ketua tim |
