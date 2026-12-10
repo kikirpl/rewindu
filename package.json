@@ -1,0 +1,16 @@
+{
+  "name": "rewindu",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Rewindu: putar ulang erupsi, latih keputusan",
+  "type": "module",
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm test --workspaces --if-present",
+    "start": "node apps/server/dist/index.js",
+    "dev": "npm run dev -w apps/server",
+    "admin": "node apps/server/dist/cli/index.js"
+  },
+  "engines": { "node": ">=22" }
+}

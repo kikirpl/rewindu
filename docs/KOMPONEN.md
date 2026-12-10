@@ -1,0 +1,23 @@
+# Daftar Komponen Perangkat Lunak
+
+Wajib menurut Peraturan §6.5 dan Ketentuan Teknis §10.7. Perbarui tabel ini **dalam commit yang sama** setiap kali menambah atau mengubah paket, dataset, atau layanan.
+
+## Runtime (ikut dijalankan aplikasi)
+
+| Nama | Versi | Sumber | Lisensi | Dipakai untuk |
+|---|---|---|---|---|
+| zod | 4.6.7 | https://www.npmjs.com/package/zod | MIT | Validasi konfigurasi, skema skenario, payload HTTP/socket |
+
+## Alat pengembangan (tidak ikut runtime)
+
+| Nama | Versi | Sumber | Lisensi | Dipakai untuk |
+|---|---|---|---|---|
+| typescript | 7.0.2 | https://www.npmjs.com/package/typescript | Apache-2.0 | Kompilasi TypeScript |
+| vitest | 5.1.2 | https://www.npmjs.com/package/vitest | MIT | Uji otomatis |
+| @types/node | 26.6.12 | https://www.npmjs.com/package/@types/node | MIT | Tipe Node.js |
+
+## Data dan layanan eksternal
+
+| Nama | Sumber | Lisensi / ketentuan | Dipakai untuk |
+|---|---|---|---|
+| API MAGMA Indonesia (PVMBG) | https://documenter.getpostman.com/view/8106830/2sBY4Mu1rW | Akses terbatas peserta MAGMA API Hackathon 2026 | Data VAR, VEN, VONA, siaran pers, status gunung |

@@ -1,0 +1,7 @@
+# Penggunaan Asisten AI
+
+Wajib menurut Ketentuan Teknis §9. Tim bertanggung jawab penuh atas seluruh kode, termasuk yang dibantu AI, dan wajib bisa menjelaskannya.
+
+| Asisten | Kegunaan |
+|---|---|
+| Claude (Anthropic) | Riset kelayakan, penyusunan spesifikasi Spec Kit (constitution, spec, plan, tasks), kerangka kode Task 1–3 (konfigurasi, skema bersama, basis data) beserta tesnya |
