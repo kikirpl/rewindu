@@ -9,7 +9,7 @@ const POLA_DEVICE_ID = /^[0-9a-f]{32}$/;
  */
 export function buatDeviceId(
   storage: Storage,
-  rnd: (a: Uint8Array) => Uint8Array = (a) => crypto.getRandomValues(a),
+  rnd: (a: Uint8Array) => Uint8Array = (a) => crypto.getRandomValues(a as Uint8Array<ArrayBuffer>),
 ): string {
   const tersimpan = storage.getItem(KUNCI_DEVICE_ID);
   if (tersimpan && POLA_DEVICE_ID.test(tersimpan)) return tersimpan;
