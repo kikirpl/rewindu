@@ -1,4 +1,4 @@
-import type Database from "better-sqlite3";
+import type { Db } from "../db/index.js";
 import { randomUUID } from "node:crypto";
 import { Peran as PeranSchema, type AksiFasil, type Fase, type Peran, type Skenario, type Tahap } from "@rewindu/shared";
 import type { Jam } from "../jam.js";
@@ -46,7 +46,7 @@ const nolPerPeran = (): Record<Peran, number> =>
 
 export class SesiStore {
   constructor(
-    private db: Database.Database,
+    private db: Db,
     private jam: Jam,
     private ambilSkenario: (id: string) => Skenario,
   ) {}

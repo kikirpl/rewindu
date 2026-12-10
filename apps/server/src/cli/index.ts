@@ -1,5 +1,5 @@
 import { pathToFileURL } from "node:url";
-import type Database from "better-sqlite3";
+import type { Db } from "../db/index.js";
 import { loadConfig, type Config } from "../config.js";
 import { openDb } from "../db/index.js";
 import { jamSistem, type Jam } from "../jam.js";
@@ -56,7 +56,7 @@ function lengkapi(cetak: (s: string) => void, sebagian: Partial<Omit<KonteksUmum
     get config() {
       return (config ??= loadConfig(process.env));
     },
-    get db(): Database.Database {
+    get db(): Db {
       return (db ??= openDb(this.config.dbPath));
     },
   };
@@ -81,7 +81,7 @@ export async function jalankan(
 
 /** Bentuk pemanggilan T04 (konteks MAGMA dengan `db()` sebagai fungsi). */
 export function main(argv: string[], k: KonteksMagma): Promise<number> {
-  let db: Database.Database | undefined;
+  let db: Db | undefined;
   const konteks = lengkapi(k.cetak, { config: k.config, jam: k.jam, fetch: k.fetch });
   Object.defineProperty(konteks, "db", { get: () => (db ??= k.db()) });
   return jalankan(argv, konteks);

@@ -1,18 +1,18 @@
-import type Database from "better-sqlite3";
+import type { Db } from "../db/index.js";
 import type { Jam } from "../jam.js";
 import type { MagmaClient } from "./client.js";
 import { simpanSnapshot } from "./snapshot.js";
 
 const PATH = "/v2/volcano/list";
 
-export async function perbaruiStatus(client: MagmaClient, db: Database.Database, jam: Jam): Promise<number> {
+export async function perbaruiStatus(client: MagmaClient, db: Db, jam: Jam): Promise<number> {
   const r = await client.get(PATH, {});
   simpanSnapshot(db, jam, { path: PATH, params: {}, kode: null, ...r });
   return r.status;
 }
 
 export function ambilStatusTerkini(
-  db: Database.Database,
+  db: Db,
   kode: string,
   ttlMenit: number,
   jam: Jam,

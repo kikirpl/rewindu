@@ -1,4 +1,4 @@
-import type Database from "better-sqlite3";
+import type { Db } from "../db/index.js";
 import { createHash, randomBytes } from "node:crypto";
 import type { Jam } from "../jam.js";
 
@@ -6,7 +6,7 @@ const DETIK_SESI = 8 * 3600;
 
 const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
 
-export function buatSesiAuth(db: Database.Database, codeId: number, jam: Jam): string {
+export function buatSesiAuth(db: Db, codeId: number, jam: Jam): string {
   const token = randomBytes(32).toString("base64url");
   db.prepare(
     "insert into auth_session(token_hash, role, facilitator_code_id, expires_at) values (?, 'fasil', ?, ?)",
@@ -14,7 +14,7 @@ export function buatSesiAuth(db: Database.Database, codeId: number, jam: Jam): s
   return token;
 }
 
-export function cekSesiAuth(db: Database.Database, token: string, jam: Jam): { codeId: number } | null {
+export function cekSesiAuth(db: Db, token: string, jam: Jam): { codeId: number } | null {
   const row = db
     .prepare(
       `select a.facilitator_code_id as codeId from auth_session a

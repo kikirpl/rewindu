@@ -1,4 +1,4 @@
-import type Database from "better-sqlite3";
+import type { Db } from "../db/index.js";
 import type { Config } from "../config.js";
 import type { Jam } from "../jam.js";
 import { KredensialTidakAktifError } from "./errors.js";
@@ -14,7 +14,7 @@ export type MagmaClient = {
 
 export function createMagmaClient(deps: {
   config: Config["magma"];
-  db: Database.Database;
+  db: Db;
   jam: Jam;
   fetch: typeof fetch;
   /** Opsional. Hanya menerima baris tanpa kredensial, token, atau URL login. */

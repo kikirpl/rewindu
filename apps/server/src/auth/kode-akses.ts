@@ -1,4 +1,4 @@
-import type Database from "better-sqlite3";
+import type { Db } from "../db/index.js";
 import { randomBytes, randomInt, scryptSync, timingSafeEqual } from "node:crypto";
 import type { Jam } from "../jam.js";
 import { jamSistem } from "../jam.js";
@@ -13,7 +13,7 @@ function hashKode(kode: string, salt: Buffer): Buffer {
 }
 
 export function buatKodeAkses(
-  db: Database.Database,
+  db: Db,
   label: string,
   hari: number,
   jam: Jam = jamSistem,
@@ -37,7 +37,7 @@ export function buatKodeAkses(
   return { id: Number(info.lastInsertRowid), kode };
 }
 
-export function verifikasiKodeAkses(db: Database.Database, kode: string, jam: Jam): number | null {
+export function verifikasiKodeAkses(db: Db, kode: string, jam: Jam): number | null {
   const now = jam.now().toISOString();
   const rows = db
     .prepare(
@@ -53,7 +53,7 @@ export function verifikasiKodeAkses(db: Database.Database, kode: string, jam: Ja
   return cocok;
 }
 
-export function cabutKodeAkses(db: Database.Database, id: number, jam: Jam = jamSistem): void {
+export function cabutKodeAkses(db: Db, id: number, jam: Jam = jamSistem): void {
   db.prepare("update facilitator_code set revoked_at = ? where id = ? and revoked_at is null").run(
     jam.now().toISOString(),
     id,

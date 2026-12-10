@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { mkdtempSync } from "node:fs";
+import { existsSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { openDb } from "../src/db/index.js";
@@ -42,4 +42,16 @@ test("openDb membuat folder induk dan bisa dibuka dua kali pada berkas yang sama
 test("jamSistem.now mengembalikan Date dan sleep selesai", async () => {
   expect(jamSistem.now()).toBeInstanceOf(Date);
   await expect(jamSistem.sleep(1)).resolves.toBeUndefined();
+});
+
+test("openDb memakai node:sqlite bawaan Node dengan foreign_keys aktif", () => {
+  const dir = mkdtempSync(join(tmpdir(), "rewindu-db-"));
+  const path = join(dir, "x.db");
+  const db = openDb(path);
+  expect(db.constructor.name).toBe("DatabaseSync");
+  const fk = db.prepare("PRAGMA foreign_keys").get() as { foreign_keys: number };
+  expect(fk.foreign_keys).toBe(1);
+  const jm = db.prepare("PRAGMA journal_mode").get() as { journal_mode: string };
+  expect(jm.journal_mode).toBe("wal");
+  expect(existsSync(path)).toBe(true);
 });

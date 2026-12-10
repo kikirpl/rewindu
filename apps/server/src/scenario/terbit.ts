@@ -1,10 +1,10 @@
-import type Database from "better-sqlite3";
+import type { Db } from "../db/index.js";
 import { muatSkenario } from "./loader.js";
 
 const DIR_BAWAAN = () => process.env.SCENARIO_DIR ?? "./scenarios";
 
 /** Id skenario published=1 yang file_hash-nya masih cocok dengan berkas saat ini dan masih lolos validasi. */
-export function skenarioTerbit(db: Database.Database, dir: string = DIR_BAWAAN()): string[] {
+export function skenarioTerbit(db: Db, dir: string = DIR_BAWAAN()): string[] {
   const baris = db.prepare("select scenario_id, file_hash from scenario_state where published = 1 order by scenario_id").all() as {
     scenario_id: string;
     file_hash: string;
@@ -16,7 +16,7 @@ export function skenarioTerbit(db: Database.Database, dir: string = DIR_BAWAAN()
   }).map((r) => r.scenario_id);
 }
 
-export function terbitkan(db: Database.Database, dir: string, id: string): { ok: true } | { ok: false; galat: string[] } {
+export function terbitkan(db: Db, dir: string, id: string): { ok: true } | { ok: false; galat: string[] } {
   const m = muatSkenario(dir).get(id);
   if (!m) return { ok: false, galat: [`Skenario "${id}" tidak ditemukan di ${dir}`] };
   const now = new Date().toISOString();
@@ -35,6 +35,6 @@ export function terbitkan(db: Database.Database, dir: string, id: string): { ok:
   return { ok: true };
 }
 
-export function cabutTerbit(db: Database.Database, id: string): boolean {
+export function cabutTerbit(db: Db, id: string): boolean {
   return db.prepare("update scenario_state set published = 0 where scenario_id = ?").run(id).changes > 0;
 }

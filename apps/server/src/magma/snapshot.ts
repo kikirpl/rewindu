@@ -1,4 +1,4 @@
-import type Database from "better-sqlite3";
+import type { Db } from "../db/index.js";
 import type { Jam } from "../jam.js";
 import type { MagmaClient } from "./client.js";
 import { requestKey } from "./request-key.js";
@@ -10,7 +10,7 @@ export type InfoGagal = { jenis: string; path: string; page?: number; status: nu
 type Body = { data?: unknown[]; links?: { next?: string | null } } | null;
 
 export function simpanSnapshot(
-  db: Database.Database,
+  db: Db,
   jam: Jam,
   r: { path: string; params: Record<string, string | number>; kode: string | null; status: number; body: unknown },
 ): string {
@@ -28,7 +28,7 @@ export function simpanSnapshot(
 /** Jumlah record per jenis = jumlah item `data` yang tersimpan (halaman kosong dihitung 0). */
 export async function tarikSnapshot(
   client: MagmaClient,
-  db: Database.Database,
+  db: Db,
   opts: { kode: string; mulai: string; selesai: string; jenis: JenisSnapshot[]; jam?: Jam; padaGagal?: (info: InfoGagal) => void },
 ): Promise<Record<string, number>> {
   const jam: Jam = opts.jam ?? { now: () => new Date(), sleep: async () => undefined };
