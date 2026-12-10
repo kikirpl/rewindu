@@ -27,3 +27,4 @@ Wajib menurut Ketentuan Teknis §9. Tim bertanggung jawab penuh atas seluruh kod
 | T05c Periode semua jenis butir | Claude Code, subagent Sonnet 5.5 | Kewajiban isian `periode` untuk semua jenis butir berjenis waktu periode; tes |
 | T02b Catatan waktu butir | Claude Code, subagent Sonnet 5.5 | Field `catatanWaktu` di skema butir; tes |
 | Keputusan diketahuiPada VEN | Claude Code (koordinator, Opus 5.5) | Constitution 1.2.0, spec, berkas T09, ringkasan VEN di `docs/API_MAGMA.md` |
+| T08 Server realtime | Claude Code, subagent Sonnet 5.5 | Server Fastify, route REST, Socket.IO, timer, rate limit, redaksi log beserta 22 tes integrasi |

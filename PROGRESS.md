@@ -15,7 +15,7 @@ Hanya koordinator yang mengubah berkas ini, di `main`, setelah setiap merge. For
 | T05 Validator | selesai (`8070ee2..540ca96` + T05b `981e79a` + T05c `045ab4c`, 34 tes skenario; main 123 tes) | Claude Code, subagent Sonnet. Belum direview; masuk review akhir |
 | T06 Mesin sesi | selesai (`8070ee2..2099f7c`, 15 tes sesi; main 58 tes) | Claude Code, subagent Sonnet. Tes ditulis setelah implementasi; koordinator menguji 6 mutasi (fase voting, tahap salah, ruang penuh, opsi tak dikenal, ganti suara, waktu habis) dan semuanya tertangkap tes. Belum direview; masuk review akhir |
 | T07 Akses fasilitator | selesai (`8070ee2..fed8d72`, 6 tes auth; main 24 tes) | Claude Code, subagent Sonnet. Belum direview; masuk review akhir |
-| T08 Server realtime | berjalan (`task/T08-server-realtime`) | Claude Code, subagent Sonnet |
+| T08 Server realtime | selesai (`2166408..47892c5`, 22 tes server; main 149 tes) | Claude Code, subagent Sonnet. TDD nyata (tes integrasi terlihat gagal dulu, commit `wip:`). Belum direview; masuk review akhir |
 | T09 Konten Semeru | belum | Manusia; repo harus privat sebelum commit konten MAGMA |
 | T10 Halaman peserta | belum | |
 | T11a Peta: fungsi + skrip | langkah 1–4 selesai (`8070ee2..f44f85a`, 10 tes web/tools; main 85 tes); langkah 5 (unduh aset) menunggu pengguna di laptop server | Claude Code, subagent Opus. Belum direview; masuk review akhir |
@@ -24,7 +24,7 @@ Hanya koordinator yang mengubah berkas ini, di `main`, setelah setiap merge. For
 | T13 Kepatuhan | belum | |
 | Review akhir | belum | `peninjau-opus` |
 
-Total tes saat ini: 127 lulus (shared 13, server 104, web 4, tools 6) (`npm test`).
+Total tes saat ini: 149 lulus (shared 13, server 126, web 4, tools 6) (`npm test`).
 
 ## Keputusan
 
@@ -88,4 +88,10 @@ Total tes saat ini: 127 lulus (shared 13, server 104, web 4, tools 6) (`npm test
 - Catatan untuk T10 dan T11b: bila butir punya `catatanWaktu`, tampilkan di samping waktunya (lewat `aturTeks`), mis. "terbit ±15.20 WIB (perkiraan: waktu kejadian + 30 menit)".
 - Catatan T09: keluaran `snapshot:show` di Command Prompt merusak `±` menjadi `┬▒`; salin teks verbatim dari payload UTF-8 (`chcp 65001`), bukan dari layar.
 - Keputusan (T02b): `Butir.catatanWaktu: z.string().min(1).optional()` ditambahkan (plan.md diperbarui); tidak ada aturan validator baru — risiko: butir VEN dengan waktu perkiraan tanpa `catatanWaktu` tetap lolos validator; dijaga lewat checklist T09.
-
+- Keputusan (T08): server Fastify + Socket.IO memenuhi kewajiban titipan: redaksi pino (`authorization`, `cookie`, `set-cookie`, `*.secret_key`, `*.token`, `*.app_id`; tes dengan lima nilai rahasia), timer 1 detik memanggil `kunciJikaWaktuHabis`, login fasil 5/menit/IP, ekspor CSV/JSON hanya fasil tanpa `deviceId`, `/api/status-terkini` hanya membaca cache (tes: 0 panggilan MAGMA), hanya skenario terbit, `fasil:tutup` dari fase mana pun — risiko: tidak ada.
+- Keputusan (T08): handshake fasil memakai `auth {peran:"fasil", sessionId | roomCode}` + cookie; kepemilikan sesi per kode akses tidak diperiksa (sejalan T07: kode baru dipakai mengendalikan sesi lama); cookie dicek ulang di setiap aksi `fasil:*` — risiko: pemegang kode akses lain yang tahu UUID sesi bisa mengendalikannya; kode akses hanya dimiliki tim, jadi diterima.
+- Keputusan (T08): batas socket 5 event/detik berlaku juga untuk fasil (event berlebih dijawab `galat` `terlalu_cepat`); `sesi:jumlah` dibatasi 4/detik dengan kiriman akhir tertunda — risiko: **T11b** harus menonaktifkan tombol fasil sampai `sesi:status` berikutnya tiba.
+- Keputusan (T08): `sesi:status` peserta memuat `peran`, `tanggalKejadian`, `zonaWaktu`, dan `debrief` (hanya fase debrief); di lobi/pembuka kolom tahap `null`/`[]`; `rekomendasi` hanya di fase rekomendasi/panduan/debrief, `panduan` hanya di panduan/debrief; `sesi:hasil` hanya ke fasil — risiko: tidak ada; **T10** boleh mengabaikan field tambahan.
+- Keputusan (T08): `pembaruanTersedia` = false bila `MAGMA_APP_ID`/`MAGMA_SECRET_KEY` tidak ada; respons memuat `retrieved_at` — risiko: tidak ada.
+- Keputusan (T08): server menyajikan `apps/web/dist` bila ada (`/j/:kode` → `j.html`), `/tiles/*` dari `TILES_DIR`, `/basemap.pmtiles` dari folder induk `TILES_DIR`; `joinUrl` = `<protokol>://<Host>/j/<kode>`; tanpa `trustProxy` — risiko: **T10/T11b** wajib menaruh `j.html` dan `fasil.html` di akar `apps/web/dist`; atribut Secure tidak terpasang di balik proxy HTTPS (hanya relevan untuk hosting daring final).
+- Keputusan (T08): skrip `dev` ditambahkan di `apps/server/package.json` karena `npm run dev` root merujuknya — risiko: tidak ada. Belum diuji: LAN sungguhan dengan ponsel (T12).

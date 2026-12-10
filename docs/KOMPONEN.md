@@ -12,6 +12,13 @@ Wajib menurut Peraturan §6.5 dan Ketentuan Teknis §10.7. Perbarui tabel ini **
 | @turf/sector | 7.5.1 | https://www.npmjs.com/package/@turf/sector | MIT | Sektor zona rekomendasi di peta (web) |
 | @turf/line-slice-along | 7.5.1 | https://www.npmjs.com/package/@turf/line-slice-along | MIT | Potong alur sungai untuk ilustrasi jalur APG (web) |
 | @turf/distance | 7.5.1 | https://www.npmjs.com/package/@turf/distance | MIT | Jarak lokasi ke puncak, label "dihitung aplikasi" (web) |
+| fastify | 5.12.8 | https://www.npmjs.com/package/fastify | MIT | Server HTTP |
+| @fastify/static | 11.0.0 | https://www.npmjs.com/package/@fastify/static | MIT | Aset statis web dan ubin peta |
+| @fastify/cookie | 11.1.5 | https://www.npmjs.com/package/@fastify/cookie | MIT | Cookie sesi fasilitator |
+| @fastify/rate-limit | 11.3.0 | https://www.npmjs.com/package/@fastify/rate-limit | MIT | Batas laju login dan gabung |
+| @fastify/helmet | 13.2.1 | https://www.npmjs.com/package/@fastify/helmet | MIT | Header keamanan dan CSP |
+| socket.io | 4.8.4 | https://www.npmjs.com/package/socket.io | MIT | Voting realtime |
+| qrcode | 1.5.4 | https://www.npmjs.com/package/qrcode | MIT | QR URL LAN di terminal |
 
 ## Alat pengembangan (tidak ikut runtime)
 
@@ -23,6 +30,8 @@ Wajib menurut Peraturan §6.5 dan Ketentuan Teknis §10.7. Perbarui tabel ini **
 | @types/node | 26.6.12 | https://www.npmjs.com/package/@types/node | MIT | Tipe Node.js |
 | @types/geojson | 7946.0.16 | https://www.npmjs.com/package/@types/geojson | MIT | Tipe GeoJSON |
 | tsx | 4.23.15 | https://www.npmjs.com/package/tsx | MIT | Menjalankan `tools/fetch-dem-tiles.ts` |
+| socket.io-client | 4.8.4 | https://www.npmjs.com/package/socket.io-client | MIT | Klien tes integrasi server |
+| @types/qrcode | 1.5.6 | https://www.npmjs.com/package/@types/qrcode | MIT | Tipe qrcode |
 | go-pmtiles (CLI `pmtiles`) | dicatat saat ekstrak basemap | https://github.com/protomaps/go-pmtiles | BSD-3-Clause | Ekstrak basemap `data/basemap.pmtiles` (dijalankan manual, bukan paket npm) |
 
 SQLite sendiri (mesin basis data yang dibundel Node.js di `node:sqlite`) berstatus public domain. better-sqlite3 dan @types/better-sqlite3 dihapus 11 Des 2026 (T03b) karena butuh compiler C++ di Windows.

@@ -1,6 +1,6 @@
 # T08: Server HTTP + Socket.IO
 
-**Status:** selesai (commit akhir dicatat koordinator saat merge)
+**Status:** selesai pada 2026-12-11, commit `47892c5` (merge `63a5113`)
 **Penanggung jawab di tim (yang menjelaskan ke juri):** (diisi tim)
 
 > Berkas ini baru memuat bagian keputusan dan komponen baru; penjelasan lengkap ditulis `penulis-dokumen-haiku` setelah merge.
