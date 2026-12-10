@@ -18,6 +18,12 @@
 
 Laporan berperiode (VAR 24 jam 3–4 Des; VAR 6 jam mulai 5 Des 2021) yang dipakai sebagai `peristiwa`: `jenisWaktu: "periode"`, isi `periode.mulai`/`periode.selesai`, `diketahuiPada` = akhir periode (kecuali ada jam terbit yang lebih tepat), dan **`waktuKejadian` = akhir periode** (isinya merangkum kejadian sampai akhir periode). Di layar diberi label "terbit sesudah periode laporan". Akibatnya VAR 24 jam 4 Des (berakhir 5 Des 00.00 WIB) tidak tampil di tahap 1–5 yang jamnya lebih awal; ia tampil di debrief atau di tahap yang jamnya ≥ akhir periode. Status `gunung_api.status` VAR 3–5 Des 2021 = 2 (Level II), cocok dengan status yang berlaku.
 
+Butir VEN (payload hanya punya `local_datetime` kejadian dalam WIB): `jenisWaktu: "kejadian"`, `waktuKejadian` = `local_datetime` dikonversi ke UTC (WIB − 7 jam). `diketahuiPada` diisi bertingkat (Konstitusi 1.2.0):
+1. waktu terbit eksplisit di payload bila ada (cek key payload lengkap lewat `snapshot:show`, mis. field CAP `sent`); tanpa `catatanWaktu`;
+2. timestamp nama berkas foto (`VEN_SMR<YYYYMMDDHHMMSS>.png`, dibaca sebagai WIB lalu dikonversi ke UTC), dipakai hanya bila ≥ waktu kejadian dan < waktu kejadian + 24 jam; `catatanWaktu: "perkiraan waktu terbit dari nama berkas foto VEN"`;
+3. bila foto `null`: waktu kejadian + 30 menit; `catatanWaktu: "perkiraan: waktu kejadian + 30 menit (waktu terbit tidak tercatat)"`.
+Teks `visual` disalin verbatim dari payload di `data/app.db`, **bukan** dari layar Command Prompt: konsol Windows bisa merusak karakter UTF-8 (mis. `±` tampil `┬▒`). Jalankan `chcp 65001` dulu sebelum `snapshot:show`, atau salin dari berkas UTF-8. Bila payload aslinya memang memuat karakter rusak, tampilkan apa adanya dan catat di `konflikSumber`.
+
 - [ ] **Step 2: Tambahkan butir non-MAGMA**
 
 Butir dari siaran pers ESDM (PR 428, 431, 451, 463, 22/2022), BNPB, BPBD, dan Darwin VAAC: teks verbatim tanpa tag HTML, `sumber.url`, `diketahuiPada` = waktu terbit sumber. Bila jam terbit tidak diketahui, pakai akhir hari terbit dan tulis catatannya di `konflikSumber`.

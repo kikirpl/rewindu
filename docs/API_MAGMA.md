@@ -30,6 +30,21 @@ Karena dua format paginasi dipakai sekaligus, `tarikSnapshot` mengikuti halaman 
 | VONA | 0 | `data: []`, `meta.total: 0`. **Memang kosong** untuk SMR pada rentang ini, bukan galat |
 | Siaran pers | 0 | Kosong, sesuai perkiraan riset. Butir siaran pers ESDM/BNPB diambil dari situs lembaga masing-masing dengan label lembaganya |
 
+## VEN SMR 4–6 Des 2021 (halaman 2)
+
+Ringkasan struktur dan jumlah dari keluaran `snapshot:show` yang ditempel ketua tim, 11 Des 2026. Teks verbatim tidak dicatat di sini.
+
+| Tanggal (WIB) | Jumlah VEN | `tingkat_aktivitas` | Catatan isi `visual` |
+|---|---|---|---|
+| 4 Des 2021 | 2 (14.50 dan 23.59) | Level II (Waspada) | Visual letusan tidak teramati; amplitudo maks. dan durasi sementara dari seismogram. Erupsi 14.50: amplitudo 25 mm, durasi ±5160 detik |
+| 5 Des 2021 | 2 (05.03 dan 10.08) | Level II (Waspada) | Hanya 05.03 yang memuat tinggi kolom abu (±500 m di atas puncak) beserta warna dan arah; 10.08 visual tidak teramati |
+| 6 Des 2021 | 2 (07.53 dan 08.55) | Level II (Waspada) | Visual letusan tidak teramati |
+
+- Field yang dipakai: `local_datetime` (waktu kejadian, WIB, format `YYYY-MM-DD HH:MM:SS`), `tingkat_aktivitas`, `visual`. Foto record (bila ada) bernama `VEN_SMR<YYYYMMDDHHMMSS>.png`.
+- VEN **tidak memiliki waktu terbit**. `diketahui_pada` diisi bertingkat (Konstitusi 1.2.0): waktu terbit eksplisit bila ada, lalu timestamp nama berkas foto, lalu waktu kejadian + 30 menit; dua yang terakhir berlabel perkiraan (`catatanWaktu`).
+- VEN tidak memuat APG 1 Des 2021. Tahap 1 memakai VAR 1–3 Des.
+- Karakter `±` tampil `┬▒` di keluaran Command Prompt (konsol Windows bukan UTF-8). Untuk kurasi T09, salin teks dari payload dengan `chcp 65001` atau dari berkas UTF-8, dan cek apakah karakter rusak itu ada di payload asli.
+
 ## Go/no-go (11 Des 2026)
 
 | # | Pertanyaan (T04 langkah 7) | Jawaban |

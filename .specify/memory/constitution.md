@@ -42,6 +42,7 @@ Setiap butir konten punya `diketahui_pada`, yaitu kapan informasi itu tersedia u
 - `batas_rekonstruksi` adalah batas waktu sumber yang boleh dipakai untuk menarasikan peristiwa (untuk Semeru: 5 Des 2021 06.00 WIB = `2021-12-04T23:00:00Z`, supaya laporan resmi berperiode yang menutup hari kejadian, mis. VAR 24 jam 4 Des 00.00–24.00 WIB, boleh dipakai sebagai `peristiwa` berlabel "terbit sesudah periode laporan"). Angka sementara pada hari itu (mis. 4 km) dipakai di tahap. Angka revisi sesudahnya (11 km, Level III 16 Des 2021, peta KRB 2022) tetap `terbit_kemudian` dan hanya muncul di debrief. Data korban tetap hanya di debrief (Prinsip IV), meskipun terbit sebelum batas.
 - Untuk laporan berperiode (VAR), `diketahui_pada` = akhir periode laporan, kecuali ada waktu terbit yang lebih tepat.
 - Untuk laporan berperiode yang dipakai sebagai `peristiwa`, waktu kejadiannya = **akhir periode**, karena isinya (mis. jumlah gempa sehari) mencakup kejadian sampai akhir periode. Dengan begitu laporan itu tidak tampil di tahap yang jamnya lebih awal dari akhir periode.
+- Untuk record yang hanya punya waktu kejadian tanpa waktu terbit (mis. VEN), `diketahui_pada` diisi bertingkat: (1) waktu terbit eksplisit di payload bila ada; (2) timestamp dari nama berkas foto record (zona waktu lokal kejadian); (3) bila keduanya tidak ada, waktu kejadian + 30 menit. Untuk (2) dan (3) waktunya **perkiraan** dan wajib diberi `catatanWaktu` yang tampil di samping waktu, mis. "perkiraan waktu terbit dari nama berkas foto VEN".
 - Aturan ini ditegakkan oleh kode (validator + filter + uji otomatis), bukan hanya oleh disiplin penulis konten.
 
 ### IV. Netral dan teratribusi
@@ -115,9 +116,10 @@ Alasan: Ketentuan Teknis §7; UU 27/2022 tentang Pelindungan Data Pribadi.
 - Perubahan prinsip harus dicatat di bagian Riwayat Perubahan dengan alasannya, lalu semua spec/plan yang terdampak diperiksa ulang.
 - Setiap review kode memeriksa kepatuhan pada Prinsip I–VII.
 
-**Versi**: 1.1.0 | **Disahkan**: 2026-12-10 | **Terakhir diubah**: 2026-12-11
+**Versi**: 1.2.0 | **Disahkan**: 2026-12-10 | **Terakhir diubah**: 2026-12-11
 
 ### Riwayat Perubahan
 
 - 1.0.0 (2026-12-10): versi awal.
 - 1.1.0 (2026-12-11): Prinsip III — `batas_rekonstruksi` Semeru digeser dari akhir 4 Des 2021 WIB ke 5 Des 2021 06.00 WIB (`2021-12-04T23:00:00Z`). Alasan: snapshot asli menunjukkan VAR 3–4 Des 2021 hanya laporan 24 jam (periode 00.00–24.00 WIB, `diketahui_pada` 5 Des 00.00 WIB), sehingga catatan kegempaan resmi hari erupsi tertolak batas lama. Ditambah aturan waktu kejadian laporan berperiode = akhir periode, supaya jumlah sehari tidak bocor ke tahap yang lebih awal. Yang terdampak dan sudah diperiksa: spec.md (Skenario Pertama), berkas task T09. plan.md tidak berubah (filter dan validator membaca nilai dari berkas skenario).
+- 1.2.0 (2026-12-11): Prinsip III — aturan `diketahui_pada` bertingkat untuk record tanpa waktu terbit (VEN): waktu terbit eksplisit > timestamp nama berkas foto > waktu kejadian + 30 menit; nilai perkiraan wajib berlabel lewat `catatanWaktu` (Prinsip I). Alasan: payload VEN hanya memuat `local_datetime` kejadian; contoh VEN 31 Des 2021 (erupsi 04.31 WIB, foto `VEN_SMR20211231045120.png` ≈ 04.51.20 WIB) menunjukkan jeda ±20 menit. Terdampak: plan.md (skema `catatanWaktu`, T02b), spec.md (Skenario Pertama), berkas task T09.
