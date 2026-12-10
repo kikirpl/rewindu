@@ -17,7 +17,7 @@ Hanya koordinator yang mengubah berkas ini, di `main`, setelah setiap merge. For
 | T07 Akses fasilitator | selesai (`8070ee2..fed8d72`, 6 tes auth; main 24 tes) | Claude Code, subagent Sonnet. Belum direview; masuk review akhir |
 | T08 Server realtime | selesai (`2166408..47892c5`, merge `63a5113`, 22 tes server; main 149 tes) | Claude Code, subagent Sonnet. TDD nyata (tes integrasi terlihat gagal dulu, commit `wip:`). Belum direview; masuk review akhir |
 | T09 Konten Semeru | belum | Manusia; repo harus privat sebelum commit konten MAGMA |
-| T10 Halaman peserta | belum | |
+| T10 Halaman peserta | berjalan (`task/T10-halaman-ponsel`) | Claude Code, subagent Haiku |
 | T11a Peta: fungsi + skrip | langkah 1–4 selesai (`8070ee2..f44f85a`, 10 tes web/tools; main 85 tes); langkah 5 (unduh aset) menunggu pengguna di laptop server | Claude Code, subagent Opus. Belum direview; masuk review akhir |
 | T11b Peta: layar 3D | belum | |
 | T12 Uji hotspot | belum | Manusia |
