@@ -12,7 +12,7 @@ Hanya koordinator yang mengubah berkas ini, di `main`, setelah setiap merge. For
 | T04 Klien MAGMA | belum | Langkah 6–7 manusia (kredensial di `.env` laptop server) |
 | T05 Validator | belum | |
 | T06 Mesin sesi | belum | |
-| T07 Akses fasilitator | belum | |
+| T07 Akses fasilitator | selesai (`8070ee2..fed8d72`, 6 tes auth; main 24 tes) | Claude Code, subagent Sonnet. Belum direview; masuk review akhir |
 | T08 Server realtime | belum | |
 | T09 Konten Semeru | belum | Manusia; repo harus privat sebelum commit konten MAGMA |
 | T10 Halaman peserta | belum | |
@@ -22,7 +22,7 @@ Hanya koordinator yang mengubah berkas ini, di `main`, setelah setiap merge. For
 | T13 Kepatuhan | belum | |
 | Review akhir | belum | `peninjau-opus` |
 
-Total tes saat ini: 18 lulus (`npm test`).
+Total tes saat ini: 24 lulus (`npm test`).
 
 ## Keputusan
 
@@ -34,3 +34,8 @@ Total tes saat ini: 18 lulus (`npm test`).
 - Keputusan: skema SQL disimpan di `apps/server/src/db/schema.ts` (string), bukan `schema.sql`, karena tsc tidak menyalin `.sql` ke `dist` — risiko: tidak ada.
 - Keputusan: kolom `magma_token.tidak_aktif` ditambahkan (dibutuhkan T04 untuk menandai kredensial mati) dan `foreign_keys` aktif — risiko: T04 bisa mengganti nama kolom.
 - Keputusan: repo GitHub `kikirpl/rewindu` saat ini **publik**. Isinya belum mengandung data MAGMA. Wajib dijadikan privat sebelum T09 atau snapshot apa pun di-commit.
+- Keputusan: kode akses fasilitator memakai alfabet `ABCDEFGHJKMNPQRSTUVWXYZ23456789` (diekspor `ALFABET_KODE`) — sama dengan kode ruang di Global Constraints — risiko: tidak ada.
+- Keputusan: pencabutan kode akses langsung memutus sesi auth fasilitator yang sedang berlaku (`cekSesiAuth` mengecek `revoked_at`, sesuai berkas T07); kedaluwarsa kode tidak memutus sesi auth yang sudah terbit (maks. 8 jam). Sesi replay milik kode itu tetap berjalan (spec US5) — risiko: fasilitator yang kodenya dicabut di tengah sesi harus login dengan kode baru untuk mengendalikan sesinya.
+- Keputusan: `verifikasiKodeAkses` menghitung scrypt untuk semua kode aktif tanpa berhenti dini (tidak membocorkan posisi lewat waktu) — risiko: biaya linear terhadap jumlah kode aktif, kecil.
+- Keputusan: `cli/index.ts` dibuat dispatcher tipis (tabel `PERINTAH`); handler per task di modul sendiri (`cli/kode.ts`, dst.) untuk memudahkan merge T04/T05 — risiko: tidak ada.
+- Keputusan: `package-lock.json` diberi flag `hasInstallScript` untuk better-sqlite3 (hasil `npm install` npm 10.9) — risiko: tidak ada.
