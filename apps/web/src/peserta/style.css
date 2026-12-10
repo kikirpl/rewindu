@@ -1,0 +1,30 @@
+/* Ponsel peserta: HTML ringan, tanpa 3D. Mobile-first. */
+:root { color-scheme: light; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #1d2430; background: #f6f7f9; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
+.banner { background: #7a3e00; color: #fff; padding: 10px 14px; font-size: 0.85rem; font-weight: 600; }
+.app { flex: 1; padding: 14px; max-width: 520px; width: 100%; margin: 0 auto; }
+.atribusi { padding: 10px 14px; font-size: 0.75rem; color: #5a6270; border-top: 1px solid #dde1e7; }
+.ruang, .peran-saya { font-size: 0.85rem; color: #5a6270; margin: 0 0 6px; }
+h2 { font-size: 1.3rem; margin: 6px 0; }
+h3 { font-size: 1.05rem; margin: 16px 0 6px; }
+.judul { margin-top: 0; }
+.waktu, .kamu { margin: 2px 0; font-weight: 600; }
+.pertanyaan { font-size: 1.1rem; margin: 12px 0; }
+.info, .muat, .koneksi { background: #fff; border: 1px solid #dde1e7; border-radius: 10px; padding: 12px; }
+.koneksi { color: #8a4b00; }
+.galat { background: #fdecec; border: 1px solid #e7a5a5; color: #7a1c1c; border-radius: 10px; padding: 10px 12px; }
+.timer { font-variant-numeric: tabular-nums; font-weight: 700; color: #7a3e00; }
+.pilihan { display: grid; gap: 10px; margin-top: 8px; }
+.opsi { display: flex; gap: 10px; align-items: flex-start; text-align: left; width: 100%; min-height: 56px; padding: 12px; font: inherit; font-size: 1rem; background: #fff; border: 2px solid #c4cad3; border-radius: 12px; cursor: pointer; }
+.opsi:disabled { opacity: 0.6; cursor: default; }
+.opsi.terpilih { border-color: #7a3e00; background: #fff4e8; }
+.opsi .kode { font-weight: 700; min-width: 1.2em; }
+.butir { background: #fff; border: 1px solid #dde1e7; border-radius: 10px; padding: 12px; margin: 8px 0; }
+.butir .teks { margin: 0 0 6px; white-space: pre-wrap; }
+.meta, .catatan { font-size: 0.8rem; color: #5a6270; margin: 2px 0; }
+.catatan { font-style: italic; }
+.label-kemudian { display: inline-block; font-size: 0.75rem; background: #e8eef9; color: #1f3a66; border-radius: 6px; padding: 2px 6px; margin-bottom: 4px; }
+.sumber { font-size: 0.85rem; }
+.diskusi { padding-left: 1.2em; }
+.ringkasan ol { padding-left: 1.2em; }
