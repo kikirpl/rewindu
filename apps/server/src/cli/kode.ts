@@ -1,8 +1,8 @@
 import { parseArgs } from "node:util";
-import type Database from "better-sqlite3";
+import type { Db } from "../db/index.js";
 import { buatKodeAkses, cabutKodeAkses } from "../auth/kode-akses.js";
 
-export type KonteksCli = { db: Database.Database; cetak: (s: string) => void };
+export type KonteksCli = { db: Db; cetak: (s: string) => void };
 
 export function kodeCreate(argv: string[], { db, cetak }: KonteksCli): number {
   const { values } = parseArgs({

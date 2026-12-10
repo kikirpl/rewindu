@@ -12,5 +12,5 @@
     "dev": "npm run dev -w apps/server",
     "admin": "node apps/server/dist/cli/index.js"
   },
-  "engines": { "node": ">=22" }
+  "engines": { "node": ">=22.13" }
 }

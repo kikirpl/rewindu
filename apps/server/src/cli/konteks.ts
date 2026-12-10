@@ -1,4 +1,4 @@
-import type Database from "better-sqlite3";
+import type { Db } from "../db/index.js";
 import type { Config } from "../config.js";
 import type { Jam } from "../jam.js";
 
@@ -6,7 +6,7 @@ export type Konteks = {
   config: Config;
   jam: Jam;
   fetch: typeof fetch;
-  db: () => Database.Database;
+  db: () => Db;
   cetak: (teks: string) => void;
 };
 

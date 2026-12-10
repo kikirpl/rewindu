@@ -9,6 +9,7 @@ Fungsi `openDb(path)` yang membuka berkas SQLite dan membuat tabel: token MAGMA,
 
 ## Kenapa begini
 
+- Driver: awalnya better-sqlite3, lalu diganti ke `node:sqlite` bawaan Node (>= 22.13) karena better-sqlite3 harus di-compile node-gyp di Windows tanpa Visual Studio C++ dan `npm install` gagal di laptop server. `node:sqlite` tanpa dependensi native. Node mencetak `ExperimentalWarning` untuk modul ini; aman diabaikan. `openDb` mengembalikan tipe `Db` (= `DatabaseSync`), dengan `PRAGMA journal_mode = WAL` dan `foreign_keys = ON` lewat `db.exec`.
 - SQLite cukup satu berkas, tanpa server tambahan, dan open source (public domain).
 - Token MAGMA disimpan supaya tidak login ulang setelah restart (login maks. sekali per jam, Ketentuan Teknis §3.1).
 - Snapshot menyimpan respons API apa adanya beserta waktu pengambilan (wajib cache, §3.4).
@@ -29,13 +30,14 @@ Fungsi `openDb(path)` yang membuka berkas SQLite dan membuat tabel: token MAGMA,
 | `openDb membuat semua tabel` | Skema lengkap |
 | `vote: satu baris per (session, tahap, participant)` | Satu peserta = satu suara per tahap |
 | `magma_token hanya boleh satu baris` | Hanya ada satu token tersimpan |
+| `openDb memakai node:sqlite bawaan Node dengan foreign_keys aktif` | Driver bawaan Node, FK dan WAL aktif |
 | `openDb membuat folder induk dan bisa dibuka dua kali` | Aman saat restart |
 
 ## Komponen baru
 
-| Nama | Versi | Lisensi | Dipakai untuk |
-|---|---|---|---|
-| better-sqlite3 | 13.2.0 | MIT | Driver SQLite |
+Tidak ada paket npm baru. SQLite kini dari `node:sqlite` (bawaan Node, bukan paket npm).
+
+**Dihapus:** `better-sqlite3` 13.2.0 (MIT) dan `@types/better-sqlite3` 9.6.0 (MIT).
 
 ## Kemungkinan pertanyaan juri
 

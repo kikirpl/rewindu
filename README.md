@@ -8,6 +8,8 @@ Rewindu adalah platform latihan kesiapsiagaan gunung api. Erupsi nyata diputar u
 
 ## Menjalankan
 
+Syarat: Node.js 22.13 atau lebih baru (disarankan LTS terbaru). Basis data memakai `node:sqlite` bawaan Node tanpa flag, jadi `npm install` tidak perlu Visual Studio atau compiler apa pun.
+
 ```bash
 npm install
 npm run build
@@ -16,6 +18,8 @@ npm start
 ```
 
 Salin `.env.example` menjadi `.env`. Kredensial MAGMA (`MAGMA_APP_ID`, `MAGMA_SECRET_KEY`) hanya diisi di laptop server dan tidak pernah di-commit. Aplikasi tetap berjalan tanpa kredensial.
+
+Node bisa mencetak `ExperimentalWarning: SQLite is an experimental feature and might change at any time`. Itu peringatan status API dari Node, aman diabaikan, dan data tetap tersimpan normal.
 
 ## Dokumen
 

@@ -1,4 +1,4 @@
-import type Database from "better-sqlite3";
+import type { Db } from "../db/index.js";
 import type { Jam } from "../jam.js";
 import { KredensialTidakAktifError, LoginDitolakError } from "./errors.js";
 
@@ -18,7 +18,7 @@ export type LoginFn = () => Promise<{ token: string; expired_at: string }>;
 
 export class TokenManager {
   constructor(
-    private db: Database.Database,
+    private db: Db,
     private jam: Jam,
     private login: LoginFn,
   ) {}
