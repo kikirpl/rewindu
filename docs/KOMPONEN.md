@@ -18,6 +18,7 @@ Wajib menurut Peraturan §6.5 dan Ketentuan Teknis §10.7. Perbarui tabel ini **
 | @fastify/rate-limit | 11.3.0 | https://www.npmjs.com/package/@fastify/rate-limit | MIT | Batas laju login dan gabung |
 | @fastify/helmet | 13.2.1 | https://www.npmjs.com/package/@fastify/helmet | MIT | Header keamanan dan CSP |
 | socket.io | 4.8.4 | https://www.npmjs.com/package/socket.io | MIT | Voting realtime |
+| socket.io-client | 4.8.4 | https://www.npmjs.com/package/socket.io-client | MIT | Klien Socket.IO di ponsel peserta (web); juga klien tes integrasi server |
 | qrcode | 1.5.4 | https://www.npmjs.com/package/qrcode | MIT | QR URL LAN di terminal |
 
 ## Alat pengembangan (tidak ikut runtime)
@@ -29,8 +30,9 @@ Wajib menurut Peraturan §6.5 dan Ketentuan Teknis §10.7. Perbarui tabel ini **
 | cross-env | 10.1.0 | https://www.npmjs.com/package/cross-env | MIT | Menjalankan tes dengan `TZ=UTC` di semua OS |
 | @types/node | 26.6.12 | https://www.npmjs.com/package/@types/node | MIT | Tipe Node.js |
 | @types/geojson | 7946.0.16 | https://www.npmjs.com/package/@types/geojson | MIT | Tipe GeoJSON |
+| vite | 8.4.2 | https://www.npmjs.com/package/vite | MIT | Build multi-page halaman web (`j.html`, `fasil.html`) |
+| happy-dom | 21.0.4 | https://www.npmjs.com/package/happy-dom | MIT | Lingkungan DOM untuk tes web |
 | tsx | 4.23.15 | https://www.npmjs.com/package/tsx | MIT | Menjalankan `tools/fetch-dem-tiles.ts` |
-| socket.io-client | 4.8.4 | https://www.npmjs.com/package/socket.io-client | MIT | Klien tes integrasi server |
 | @types/qrcode | 1.5.6 | https://www.npmjs.com/package/@types/qrcode | MIT | Tipe qrcode |
 | go-pmtiles (CLI `pmtiles`) | dicatat saat ekstrak basemap | https://github.com/protomaps/go-pmtiles | BSD-3-Clause | Ekstrak basemap `data/basemap.pmtiles` (dijalankan manual, bukan paket npm) |
 

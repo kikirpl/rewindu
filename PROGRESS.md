@@ -17,14 +17,14 @@ Hanya koordinator yang mengubah berkas ini, di `main`, setelah setiap merge. For
 | T07 Akses fasilitator | selesai (`8070ee2..fed8d72`, 6 tes auth; main 24 tes) | Claude Code, subagent Sonnet. Belum direview; masuk review akhir |
 | T08 Server realtime | selesai (`2166408..47892c5`, merge `63a5113`, 22 tes server; main 149 tes) | Claude Code, subagent Sonnet. TDD nyata (tes integrasi terlihat gagal dulu, commit `wip:`). Belum direview; masuk review akhir |
 | T09 Konten Semeru | belum | Manusia; repo harus privat sebelum commit konten MAGMA |
-| T10 Halaman peserta | berjalan (`task/T10-halaman-ponsel`) | Claude Code, subagent Haiku |
+| T10 Halaman peserta | selesai (`df2f3f3..4c0d4ce`, 7 tes web baru; main 156 tes; bundle `j` 41,7 KB gzip) | Claude Code, subagent Haiku. TDD nyata untuk util (tes terlihat gagal dulu); logika layar `peserta/main.ts` belum punya tes permanen (hanya smoke test sementara). Belum direview; masuk review akhir |
 | T11a Peta: fungsi + skrip | langkah 1–4 selesai (`8070ee2..f44f85a`, 10 tes web/tools; main 85 tes); langkah 5 (unduh aset) menunggu pengguna di laptop server | Claude Code, subagent Opus. Belum direview; masuk review akhir |
 | T11b Peta: layar 3D | belum | |
 | T12 Uji hotspot | belum | Manusia |
 | T13 Kepatuhan | belum | |
 | Review akhir | belum | `peninjau-opus` |
 
-Total tes saat ini: 149 lulus (shared 13, server 126, web 4, tools 6) (`npm test`).
+Total tes saat ini: 156 lulus (shared 13, server 126, web 11, tools 6) (`npm test`).
 
 ## Keputusan
 
@@ -97,3 +97,6 @@ Total tes saat ini: 149 lulus (shared 13, server 126, web 4, tools 6) (`npm test
 - Keputusan (T08): skrip `dev` ditambahkan di `apps/server/package.json` karena `npm run dev` root merujuknya — risiko: tidak ada. Belum diuji: LAN sungguhan dengan ponsel (T12).
 - Catatan untuk review akhir (dari penulis dokumen T08): belum ada tes untuk pemeriksaan ulang cookie di tengah sesi, throttle `sesi:jumlah` 4/detik, galat `bukan_fasilitator`/`sesi_auth_habis`, batas `/api/join` 300/menit, dan peserta ke-61 (`ruang_penuh`) lewat socket; batas 5 event/detik per koneksi, bukan per perangkat; `sesiKini()!` tanpa cek null di `socket.ts` (sesi sudah dicek saat handshake); `trustProxy` belum dipasang (hanya relevan untuk hosting daring final).
 - Keputusan (koordinator): `sesi:status` fasil memuat `rekomendasi` dan `panduan` sejak awal tahap (disengaja T08) — risiko: layar fasil diproyeksikan ke peserta, jadi **T11b wajib** hanya menampilkan rekomendasi di fase rekomendasi/panduan/debrief dan panduan di fase panduan/debrief, dengan tes.
+- Keputusan (T10): `j.html` memakai `@rewindu/shared` (zod ikut bundle, 41,7 KB gzip, batas 150 KB); tombol pilihan nonaktif sampai `sesi:status`/`galat` berikutnya; tautan sumber hanya `http:`/`https:`; `vite.config.ts` multi-page (`root` = `apps/web`, keluaran `apps/web/dist`), sekarang hanya input `j.html` — **T11b** menambah `fasil.html` — risiko: tidak ada.
+- Keputusan (T10): sisa waktu dihitung dari `batasWaktu` terhadap jam ponsel; ringkasan akhir hanya memuat tahap yang tercatat selama halaman terbuka (server tidak mengirim riwayat pilihan) — risiko: ponsel dengan jam meleset menampilkan hitung mundur meleset (penguncian tetap oleh server); peserta yang memuat ulang kehilangan ringkasan tahap sebelumnya. Dicek di uji T12.
+- Keputusan (koordinator): `npm audit` melaporkan 3 temuan tinggi pada `ws` versi lama di dalam `engine.io-client` (GHSA-37g9-w4hg-h9qr, DoS memori lewat pong). Tidak diperbaiki dengan `audit fix --force` (menurunkan socket.io-client ke 4.2.0) — alasan: bundel browser memakai WebSocket bawaan peramban, bukan `ws`; di server `socket.io-client` hanya dipakai tes — risiko: kecil; dicek lagi di review akhir.
