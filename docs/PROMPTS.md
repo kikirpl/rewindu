@@ -100,6 +100,19 @@ Merge satu per satu dengan urutan CLAUDE.md §4, selesaikan konflik yang sudah d
 
 ---
 
+## Prompt AG: satu task di Antigravity CLI
+
+Antigravity membaca `AGENTS.md` otomatis. Jalankan `agy` dari folder repo yang sudah di-clone, lalu:
+
+```
+Kerjakan task T06 proyek Rewindu sendirian. Ikuti AGENTS.md (§1 dan §5) dan specs/001-replay-erupsi/tasks/T06-mesin-sesi.md persis.
+Buat branch task/T06-mesin-sesi dari main. TDD: tulis tes, jalankan dan lihat gagal, implementasi, lihat lulus. Commit setiap langkah hijau, push setelah setiap commit.
+Jangan ubah PROGRESS.md, docs/KOMPONEN.md, atau main. Nama fungsi dan tipe harus persis seperti bagian Interfaces.
+Selesai: laporkan alat + model yang kamu pakai, hasil npm test, keputusan di luar berkas task, dan yang belum selesai.
+```
+
+Task yang cocok untuk Antigravity: yang tesnya sudah rinci dan tidak menyentuh kredensial, yaitu T06, T07, T10, dan dokumen T13. T04 dan T05 (keamanan API dan aturan akurasi), T11 (3D), serta peran koordinator tetap di Claude Code. Setelah selesai, merge lewat **Prompt M** dari koordinator Claude Code.
+
 ## Prompt L: lanjut setelah limit habis (kedua mode)
 
 ```
