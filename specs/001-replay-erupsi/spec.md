@@ -183,7 +183,7 @@ PONSEL PESERTA
 
 ## Skenario Pertama: Semeru, 4 Desember 2021 (draf)
 
-Semua fakta di bawah adalah **kandidat** dari riset 10 Des. Setiap butir wajib dicocokkan dengan snapshot MAGMA dan sumber aslinya, lalu diberi `jenis` dan `diketahui_pada` sesuai Konstitusi Prinsip III. `batas_rekonstruksi` = 4 Des 2021 23.59 WIB. Tokoh, lokasi, pertanyaan, dan pilihan jawaban adalah **draf yang ditulis tim**, bukan data resmi.
+Semua fakta di bawah adalah **kandidat** dari riset 10 Des. Setiap butir wajib dicocokkan dengan snapshot MAGMA dan sumber aslinya, lalu diberi `jenis` dan `diketahui_pada` sesuai Konstitusi Prinsip III. `batas_rekonstruksi` = 5 Des 2021 06.00 WIB (`2021-12-04T23:00:00Z`; Konstitusi 1.1.0), supaya VAR 24 jam 4 Des dan VAR 6 jam pertama 5 Des 00.00 WIB boleh menjadi `peristiwa` berlabel "terbit sesudah periode laporan". Waktu kejadian laporan berperiode = akhir periode. Tokoh, lokasi, pertanyaan, dan pilihan jawaban adalah **draf yang ditulis tim**, bukan data resmi.
 
 **Status sepanjang tahap 1–5:** Level II (Waspada), berlaku sejak 2 Mei 2012 13.00 WIB. **Rekomendasi yang berlaku sepanjang tahap 1–5:** tidak beraktivitas dalam radius 1 km dari kawah dan 5 km arah bukaan kawah sektor selatan-tenggara; waspada awan panas guguran, guguran lava, dan lahar di Besuk Kobokan, Besuk Bang, Besuk Kembar, dan Besuk Sat (ESDM PR 428, ambil teks verbatim dari VAR/VEN snapshot atau PR 428).
 

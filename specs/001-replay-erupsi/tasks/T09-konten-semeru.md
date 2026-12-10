@@ -10,11 +10,13 @@
 
 **Interfaces:**
 - Consumes: skema `Skenario` (Task 2); snapshot di `data/app.db` (Task 4); validator CLI (Task 5).
-- Produces: skenario dengan `id: "semeru-2021-12-04"`, `zonaWaktu: "Asia/Jakarta"`, `batasRekonstruksi: "2021-12-04T16:59:59Z"`, 1 tahap pembuka + 5 tahap bervoting + debrief, sesuai tabel spec.md "Skenario Pertama".
+- Produces: skenario dengan `id: "semeru-2021-12-04"`, `zonaWaktu: "Asia/Jakarta"`, `batasRekonstruksi: "2021-12-04T23:00:00Z"` (5 Des 2021 06.00 WIB, Konstitusi 1.1.0), 1 tahap pembuka + 5 tahap bervoting + debrief, sesuai tabel spec.md "Skenario Pertama".
 
 - [ ] **Step 1: Ambil butir MAGMA dari snapshot**
 
 `npm run admin -- snapshot:list --kode SMR`, lalu `snapshot:show --key <request_key>` untuk tiap record yang relevan. Salin teks VAR/VEN/VONA **verbatim** ke butir dengan `sumber.lembaga = "MAGMA Indonesia, PVMBG"`, `sumber.url = share.url`, dan `sumber.rujukanSnapshot = request_key`.
+
+Laporan berperiode (VAR 24 jam 3–4 Des; VAR 6 jam mulai 5 Des 2021) yang dipakai sebagai `peristiwa`: `jenisWaktu: "periode"`, isi `periode.mulai`/`periode.selesai`, `diketahuiPada` = akhir periode (kecuali ada jam terbit yang lebih tepat), dan **`waktuKejadian` = akhir periode** (isinya merangkum kejadian sampai akhir periode). Di layar diberi label "terbit sesudah periode laporan". Akibatnya VAR 24 jam 4 Des (berakhir 5 Des 00.00 WIB) tidak tampil di tahap 1–5 yang jamnya lebih awal; ia tampil di debrief atau di tahap yang jamnya ≥ akhir periode. Status `gunung_api.status` VAR 3–5 Des 2021 = 2 (Level II), cocok dengan status yang berlaku.
 
 - [ ] **Step 2: Tambahkan butir non-MAGMA**
 
