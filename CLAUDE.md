@@ -12,6 +12,8 @@ Urutan baca (semuanya, jangan dilewati):
 5. `specs/001-replay-erupsi/tasks.md`: Global Constraints, Review Focus, tabel gelombang dan model.
 6. Berkas task yang sedang dikerjakan: `specs/001-replay-erupsi/tasks/Txx-*.md`.
 
+Bahan sumber (peraturan lomba, jawaban klinik panitia, ketentuan kredensial, catatan API MAGMA, riset Semeru) ada di `docs/referensi/` (lihat `docs/referensi/README.md`). Baca bila berkas task merujuk "Peraturan §x", "Ketentuan Teknis §x", atau butuh fakta sumber.
+
 Dokumen-dokumen ini adalah satu-satunya sumber keputusan. Jangan membangun apa pun yang tidak ada di spec/plan/task. Bila ada yang tidak jelas atau bertentangan, ikuti urutan kewenangan: constitution > spec > plan > berkas task. Catat keputusan di `PROGRESS.md` sebagai `Keputusan: <apa> — <alasan> — <risiko bila salah>`.
 
 ## 2. Peran sesi utama (koordinator)
@@ -48,6 +50,10 @@ Bila pengguna berkata "lanjutkan" atau sesi baru dimulai:
   - `apps/server/src/cli/index.ts` (T04, T05, T07 menambah perintah): gabungkan semua perintah.
   - `package-lock.json`: ambil versi `main`, lalu `npm install` untuk membuat ulang.
   - `docs/KOMPONEN.md`: subagent menulis paket barunya di bagian "Komponen baru" berkas `docs/tasks/Txx`; koordinator memindahkannya ke `docs/KOMPONEN.md` saat merge.
+
+### Mode cloud (Claude Code di cloud)
+
+Bila dijalankan sebagai sesi cloud: satu sesi = satu task = satu branch `task/Txx-<slug>`, tanpa worktree. Sesi task tidak mengubah `PROGRESS.md`, `docs/KOMPONEN.md`, atau `main`; merge dilakukan satu sesi koordinator. Prompt siap pakai ada di `docs/PROMPTS.md`.
 
 ## 5. Aturan keras (dari constitution, jangan dilanggar)
 
