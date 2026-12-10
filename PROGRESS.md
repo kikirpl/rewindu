@@ -9,6 +9,7 @@ Hanya koordinator yang mengubah berkas ini, di `main`, setelah setiap merge. For
 | T01 Kerangka repo | selesai (`c7178bf..0e4c1d4`, 3 tes) | Belum direview; masuk review akhir |
 | T02 Skema bersama | selesai (`0e4c1d4..1cf39a8`, 10 tes) | Belum direview; masuk review akhir |
 | T03 Basis data | selesai (`1cf39a8..d71c0ad`, 5 tes) | Belum direview; masuk review akhir |
+| T03b SQLite bawaan Node | selesai (`c72e235..bfed427`, +1 tes db; main 90 tes) | Claude Code, subagent Sonnet. better-sqlite3 diganti `node:sqlite`; TDD nyata (tes DatabaseSync terlihat gagal dulu) |
 | T04 Klien MAGMA | langkah 1–5 selesai (`8070ee2..09d687f` + perbaikan T04b `134bed9`, 21 tes magma/snapshot; main 89 tes); langkah 6–7 menunggu ketua tim | Claude Code, subagent Sonnet. Tes ditulis setelah implementasi; koordinator menguji 6 mutasi (penjaga 60 menit, 401 tanpa login ulang, jeda 1 s, Retry-After, secret di log, login gagal dicatat) dan semuanya tertangkap tes |
 | T05 Validator | selesai (`8070ee2..540ca96`, 19 tes skenario; main 43 tes) | Claude Code, subagent Sonnet. Belum direview; masuk review akhir |
 | T06 Mesin sesi | selesai (`8070ee2..2099f7c`, 15 tes sesi; main 58 tes) | Claude Code, subagent Sonnet. Tes ditulis setelah implementasi; koordinator menguji 6 mutasi (fase voting, tahap salah, ruang penuh, opsi tak dikenal, ganti suara, waktu habis) dan semuanya tertangkap tes. Belum direview; masuk review akhir |
@@ -22,7 +23,7 @@ Hanya koordinator yang mengubah berkas ini, di `main`, setelah setiap merge. For
 | T13 Kepatuhan | belum | |
 | Review akhir | belum | `peninjau-opus` |
 
-Total tes saat ini: 89 lulus (shared 10, server 69, web 4, tools 6) (`npm test`).
+Total tes saat ini: 90 lulus (shared 10, server 70, web 4, tools 6) (`npm test`).
 
 ## Keputusan
 
@@ -70,3 +71,5 @@ Total tes saat ini: 89 lulus (shared 10, server 69, web 4, tools 6) (`npm test`)
 - Keputusan (T04b): respons non-2xx saat snapshot dilaporkan lewat `opts.padaGagal` (signature `tarikSnapshot` tetap); CLI mencetak `GAGAL: VAR halaman n → HTTP …`, tidak mencetak "0 record" untuk jenis yang gagal, melanjutkan jenis lain, lalu exit 1; record 2xx yang sudah ada tidak ditimpa respons non-2xx; `snapshot:list` menampilkan `http_status` — alasan: go/no-go tidak boleh salah membaca permintaan gagal sebagai data kosong, dan tarik ulang 13 Des tidak boleh merusak snapshot bagus — risiko: tidak ada. TDD nyata (4 tes terlihat gagal dulu).
 - Catatan (dari penulis dokumen T04): limiter 50/menit dan jeda 1 s berlaku per proses CLI; dua perintah berurutan tidak saling menunggu — risiko: kecil karena perintah dijalankan manual satu per satu.
 - Penjelasan per task: `docs/tasks/T04` dan `T11` ditulis `penulis-dokumen-haiku` (Haiku 5.5).
+- Keputusan: better-sqlite3 dan @types/better-sqlite3 diganti `node:sqlite` (`DatabaseSync`) bawaan Node; `engines.node` menjadi `>=22.13`; tipe `Db` diekspor dari `db/index.ts`; pragma lewat `db.exec("PRAGMA …")` (WAL + foreign_keys tetap) — alasan: `npm install` di laptop server Windows (Node 24.14) gagal karena better-sqlite3 butuh node-gyp + Visual Studio C++, dan juri bisa kena masalah yang sama; instal bersih sekarang tanpa compile native — risiko: API `node:sqlite` masih berstatus eksperimental di Node 22 (mencetak `ExperimentalWarning`, dijelaskan di README, tidak ditekan) dan bisa berubah di versi Node mendatang; belum diuji langsung di Node 24.14 Windows (diuji di Node 22.23 Linux). Berkas `data/app.db` lama tetap kompatibel (format SQLite sama).
+- Keputusan: plan.md, tasks.md, berkas task T03, dan KOMPONEN.md diperbarui untuk mencerminkan `node:sqlite` (perubahan arah dicatat di plan sesuai alur constitution) — risiko: tidak ada.

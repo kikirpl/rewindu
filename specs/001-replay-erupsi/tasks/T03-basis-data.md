@@ -31,6 +31,6 @@ test("openDb dua kali pada berkas yang sama tidak gagal", () => { /* pakai tmpdi
 
 - [ ] **Step 3: Implementasikan `openDb` dan `schema.sql`**
 
-- [ ] **Step 4: Jalankan, pastikan lulus. Di Windows, pastikan `npm install` better-sqlite3 memakai binary prebuilt (Node LTS)**
+- [ ] **Step 4: Jalankan, pastikan lulus. (Diganti T03b, 11 Des: penyimpanan memakai `node:sqlite` bawaan Node ≥ 22.13, tanpa compile native)**
 
 - [ ] **Step 5: Commit** — `feat(server): skema SQLite`

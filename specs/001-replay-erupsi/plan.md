@@ -42,7 +42,7 @@ Satu aplikasi web TypeScript:
 | | Python / FastAPI | Unggul untuk olah data/GIS, tapi dua ekosistem dan skema ganda | Tidak (boleh untuk skrip `tools/` di masa depan) |
 | Realtime | **Socket.IO** (MIT) | Sambung ulang otomatis, room, fallback polling | **Ya** |
 | | `ws` mentah / SSE | Lebih ringan, tapi reconnect dan room dibuat sendiri | Tidak |
-| Penyimpanan | **SQLite** (better-sqlite3) | Satu berkas, tanpa server, cukup untuk ≤ 5 sesi × 60 peserta | **Ya** |
+| Penyimpanan | **SQLite** (`node:sqlite` bawaan Node ≥ 22.13; sebelumnya better-sqlite3, diganti 11 Des karena butuh compiler C++ di Windows) | Satu berkas, tanpa server, cukup untuk ≤ 5 sesi × 60 peserta | **Ya** |
 | | Postgres / Redis | Berlebihan; Redis ≥ 7.4 lisensinya bermasalah | Tidak |
 | Hosting | **Laptop tim sebagai server + hotspot** | Gratis, jalan tanpa internet, cocok untuk sesi di desa/sekolah. Tanpa HTTPS, jadi hanya untuk jaringan lokal | **Ya** |
 | | VPS + Docker Compose + Caddy | HTTPS otomatis dan bisa diakses dari mana saja, tapi berbayar (± €5,49/bulan) | Hanya jika final daring |
@@ -63,7 +63,7 @@ Satu aplikasi web TypeScript:
 | @fastify/static, @fastify/cookie, @fastify/rate-limit, @fastify/helmet | terbaru kompatibel Fastify 5 | MIT | aset statis, cookie sesi, batas laju, header keamanan |
 | socket.io, socket.io-client | 4.8.4 | MIT | voting realtime |
 | zod | 4.6.7 | MIT | skema skenario, payload HTTP dan socket |
-| better-sqlite3 | 13.2.0 | MIT | penyimpanan |
+| `node:sqlite` (bawaan Node ≥ 22.13) | – | MIT (Node.js); SQLite public domain | penyimpanan, tanpa dependensi native |
 | maplibre-gl | 6.22.0 | BSD-3-Clause | peta 3D |
 | @turf/turf | 7.5.1 | MIT | lingkaran, sektor, jarak, potong garis |
 | qrcode | 1.5.4 | MIT | QR kode ruang |
@@ -450,7 +450,7 @@ GET /v2/press-release/:route   (untuk tiap hasil)
 - `npm install && npm run build && npm start`. Server mendengarkan di `0.0.0.0:3000`. Saat start, server mencetak URL LAN (`http://<ip-laptop>:3000`) dan QR-nya di terminal.
 - Ponsel peserta tersambung ke hotspot laptop (atau Wi-Fi yang sama). Layar fasilitator dibuka di laptop yang sama atau laptop lain di jaringan itu.
 - **Windows**: izinkan Node.js di Windows Defender Firewall untuk jaringan privat (port 3000), dan set profil jaringan hotspot ke "Private". Ini paling sering bikin ponsel tidak bisa tersambung.
-- `better-sqlite3` memakai binary prebuilt untuk Node LTS. Jika instalasi di Windows gagal, pastikan memakai Node LTS (bukan versi ganjil/terbaru) sebelum mencoba build tools.
+- Penyimpanan memakai `node:sqlite` bawaan Node (≥ 22.13), jadi `npm install` tidak meng-compile apa pun dan tidak butuh Visual Studio C++. Node bisa mencetak `ExperimentalWarning` untuk SQLite; aman diabaikan (lihat README).
 - README menjelaskan langkah yang sama untuk juri. Tanpa kredensial, replay tetap jalan dari skenario; panel status terkini menampilkan "pembaruan tidak tersedia".
 - Uji 3–5 ponsel di hotspot paling lambat 12 Des.
 

@@ -6,7 +6,7 @@
 
 **Architecture:** Satu proses Node (Fastify + Socket.IO + SQLite) di laptop tim melayani REST, voting realtime, berkas statis, dan ubin peta. Klien MAGMA dan fungsi admin hanya ada di server (CLI). Skenario adalah berkas JSON tervalidasi; replay hanya membaca skenario + snapshot.
 
-**Tech Stack:** TypeScript, Node LTS, npm workspaces, Fastify 5.12.8, Socket.IO 4.8.4, zod 4.6.7, better-sqlite3 13.2.0, MapLibre GL JS 6.22.0, @turf/turf 7.5.1, qrcode 1.5.4, Vite 8.4.2, Vitest.
+**Tech Stack:** TypeScript, Node LTS, npm workspaces, Fastify 5.12.8, Socket.IO 4.8.4, zod 4.6.7, node:sqlite (bawaan Node ≥ 22.13), MapLibre GL JS 6.22.0, @turf/turf 7.5.1, qrcode 1.5.4, Vite 8.4.2, Vitest.
 
 **Spec:** `specs/001-replay-erupsi/spec.md`, `specs/001-replay-erupsi/plan.md`, `.specify/memory/constitution.md`. Baca ketiganya sebelum mulai; tugas di sini mengacu ke nama dan skema di plan.md.
 

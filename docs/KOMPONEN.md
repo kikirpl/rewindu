@@ -6,7 +6,7 @@ Wajib menurut Peraturan §6.5 dan Ketentuan Teknis §10.7. Perbarui tabel ini **
 
 | Nama | Versi | Sumber | Lisensi | Dipakai untuk |
 |---|---|---|---|---|
-| better-sqlite3 | 13.2.0 | https://www.npmjs.com/package/better-sqlite3 | MIT | Basis data SQLite (snapshot, sesi, suara) |
+| node:sqlite (bawaan Node.js ≥ 22.13) | ikut versi Node | https://nodejs.org/api/sqlite.html | MIT (Node.js) | Basis data SQLite (snapshot, sesi, suara), tanpa dependensi native |
 | zod | 4.6.7 | https://www.npmjs.com/package/zod | MIT | Validasi konfigurasi, skema skenario, payload HTTP/socket |
 | @turf/circle | 7.5.1 | https://www.npmjs.com/package/@turf/circle | MIT | Lingkaran zona rekomendasi di peta (web) |
 | @turf/sector | 7.5.1 | https://www.npmjs.com/package/@turf/sector | MIT | Sektor zona rekomendasi di peta (web) |
@@ -20,13 +20,12 @@ Wajib menurut Peraturan §6.5 dan Ketentuan Teknis §10.7. Perbarui tabel ini **
 | typescript | 7.0.2 | https://www.npmjs.com/package/typescript | Apache-2.0 | Kompilasi TypeScript |
 | vitest | 5.1.2 | https://www.npmjs.com/package/vitest | MIT | Uji otomatis |
 | cross-env | 10.1.0 | https://www.npmjs.com/package/cross-env | MIT | Menjalankan tes dengan `TZ=UTC` di semua OS |
-| @types/better-sqlite3 | 9.6.0 | https://www.npmjs.com/package/@types/better-sqlite3 | MIT | Tipe better-sqlite3 |
 | @types/node | 26.6.12 | https://www.npmjs.com/package/@types/node | MIT | Tipe Node.js |
 | @types/geojson | 7946.0.16 | https://www.npmjs.com/package/@types/geojson | MIT | Tipe GeoJSON |
 | tsx | 4.23.15 | https://www.npmjs.com/package/tsx | MIT | Menjalankan `tools/fetch-dem-tiles.ts` |
 | go-pmtiles (CLI `pmtiles`) | dicatat saat ekstrak basemap | https://github.com/protomaps/go-pmtiles | BSD-3-Clause | Ekstrak basemap `data/basemap.pmtiles` (dijalankan manual, bukan paket npm) |
 
-SQLite sendiri (mesin basis data yang dibundel better-sqlite3) berstatus public domain.
+SQLite sendiri (mesin basis data yang dibundel Node.js di `node:sqlite`) berstatus public domain. better-sqlite3 dan @types/better-sqlite3 dihapus 11 Des 2026 (T03b) karena butuh compiler C++ di Windows.
 
 ## Data dan layanan eksternal
 
