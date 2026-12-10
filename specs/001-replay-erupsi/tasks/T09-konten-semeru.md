@@ -22,6 +22,13 @@ Laporan berperiode (VAR 24 jam 3–4 Des; VAR 6 jam mulai 5 Des 2021) yang dipak
 
 Butir dari siaran pers ESDM (PR 428, 431, 451, 463, 22/2022), BNPB, BPBD, dan Darwin VAAC: teks verbatim tanpa tag HTML, `sumber.url`, `diketahuiPada` = waktu terbit sumber. Bila jam terbit tidak diketahui, pakai akhir hari terbit dan tulis catatannya di `konflikSumber`.
 
+**Opsi konten (keputusan tim T09, bukan kode): tahap 6 "5 Des pagi".** Tahap tambahan sesudah tahap 5 yang menampilkan VAR 24 jam 4 Des dan VAR 6 jam pertama 5 Des sebagai informasi resmi yang baru terbit pagi itu. Bila dipakai:
+- `waktu` tahap 6 = `2021-12-04T23:00:00Z` (5 Des 06.00 WIB), sama dengan `batasRekonstruksi`. Kedua VAR baru tampil bila `waktuKejadian` dan `diketahuiPada`-nya (akhir periode) ≤ waktu tahap. Cek dulu periode VAR 6 jam pertama di snapshot: bila berakhir 5 Des 06.00 WIB, `diketahuiPada`-nya tepat `2021-12-04T23:00:00Z` dan masih lolos.
+- Jenis butir: `info_saat_itu` (cukup `diketahuiPada` ≤ waktu tahap; label "info saat itu") atau `peristiwa` (label "terbit sesudah periode laporan"). Keduanya wajib `jenisWaktu: "periode"` + `periode`, dan `diketahuiPada` ≥ akhir periode (ditegakkan validator T05b).
+- Bervoting atau tidak: tanpa `pertanyaan` = tahap tinjauan tanpa voting. Bila bervoting, wajib 2–4 pilihan dan rekomendasi yang berlaku (Level II, rekomendasi yang sama dengan tahap 1–5).
+- Struktur menjadi 1 pembuka + 5 tahap bervoting + tahap 6 (+ debrief). Perbarui tabel "Skenario Pertama" di spec.md dan cek durasi sesi (SC-002: 30–45 menit).
+- Checklist netralitas tetap berlaku: data korban (termasuk laporan awal BNPB yang terbit sebelum 06.00 WIB) hanya di debrief; tidak ada angka 11 km, Level III, atau KRB 2022.
+
 - [ ] **Step 3: Isi tokoh, lokasi (koordinat dicek di peta), pertanyaan, 3–4 pilihan per tahap, `panduan` (lapis 2: kewenangan menurut Permen ESDM 15/2011 + panduan BNPB yang relevan), dan `pertanyaanDiskusi`**
 
 Checklist netralitas sebelum lanjut: tidak ada kalimat yang memvonis pihak mana pun; tidak ada "jawaban benar"; angka korban hanya di debrief.
