@@ -28,8 +28,8 @@ export function validasiSkenario(input: unknown): HasilValidasi {
 
   /** Aturan laporan berperiode (Prinsip III, Konstitusi 1.1.0): berlaku di tahap.butir, tahap.panduan, dan debrief.butir. */
   const cekPeriode = (b: Butir, lokasi: string) => {
-    if (b.jenis === "peristiwa" && b.jenisWaktu === "periode" && !b.periode) {
-      galat.push(`${lokasi}: peristiwa dengan jenisWaktu "periode" wajib punya periode (mulai dan selesai)`);
+    if (b.jenisWaktu === "periode" && !b.periode) {
+      galat.push(`${lokasi}: butir ${b.jenis} dengan jenisWaktu "periode" wajib punya periode (mulai dan selesai)`);
     }
     if (!b.periode) return;
     const selesai = Date.parse(b.periode.selesai);
