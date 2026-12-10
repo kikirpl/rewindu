@@ -1,6 +1,6 @@
 import type { Db } from "../db/index.js";
 import type { Jam } from "../jam.js";
-import { KredensialTidakAktifError, LoginDitolakError } from "./errors.js";
+import { KredensialTidakAktifError, LoginDitolakError, LoginKredensialDitolakError } from "./errors.js";
 
 export { KredensialTidakAktifError, LoginDitolakError } from "./errors.js";
 
@@ -34,10 +34,15 @@ export class TokenManager {
     }
   }
 
-  /** Token mati pukul 00.00 UTC sesudah tanggal expired_at. */
+  /**
+   * Token mati pukul 00.00 UTC sesudah tanggal expired_at. Format yang diterima diawali
+   * "YYYY-MM-DD" (mis. "2026-12-13", "2026-12-13 00:00:00", ISO). Tak terbaca = tidak berlaku.
+   */
   private masihBerlaku(b: Baris): boolean {
     if (!b.token || !b.expired_at) return false;
-    const hari = Date.parse(`${b.expired_at.slice(0, 10)}T00:00:00Z`);
+    const m = /^(\d{4}-\d{2}-\d{2})(?:$|[T ])/.exec(b.expired_at.trim());
+    if (!m) return false;
+    const hari = Date.parse(`${m[1]}T00:00:00Z`);
     if (Number.isNaN(hari)) return false;
     return this.jam.now().getTime() < hari + 24 * 60 * 60 * 1000;
   }
@@ -50,7 +55,14 @@ export class TokenManager {
   async ambilToken(): Promise<string> {
     const b = this.baca();
     if (b?.tidak_aktif) throw new KredensialTidakAktifError();
-    if (b && this.masihBerlaku(b)) return b.token as string;
+    if (b?.token) {
+      if (this.masihBerlaku(b)) return b.token;
+      // Setelah masa berlaku kredensial mati; spec US6 skenario 3 melarang mencoba login lagi.
+      this.tandaiTidakAktif();
+      throw new KredensialTidakAktifError(
+        `Token MAGMA sudah kedaluwarsa (expired_at ${b.expired_at ?? "kosong"}). Kredensial dianggap tidak aktif; aplikasi berjalan dari snapshot.`,
+      );
+    }
 
     const boleh = this.bolehLoginPada(b);
     if (boleh && this.jam.now().getTime() < boleh.getTime()) throw new LoginDitolakError(boleh);
@@ -62,7 +74,9 @@ export class TokenManager {
       return r.token;
     } catch (e) {
       // Kredensial belum diisi bukan percobaan login: tidak dihitung.
-      if (!(e instanceof KredensialTidakAktifError)) {
+      if (e instanceof LoginKredensialDitolakError) {
+        this.tulis({ last_login_at: mulai, last_login_ok: 0, tidak_aktif: 1 });
+      } else if (!(e instanceof KredensialTidakAktifError)) {
         this.tulis({ last_login_at: mulai, last_login_ok: 0 });
       }
       throw e;
@@ -71,6 +85,11 @@ export class TokenManager {
 
   tandaiTidakAktif(): void {
     this.tulis({ tidak_aktif: 1 });
+  }
+
+  /** Pemulihan manual (kredensial diperpanjang panitia): hapus tanda dan token lama. Tidak login; last_login_at tetap. */
+  resetTidakAktif(): void {
+    this.tulis({ tidak_aktif: 0, token: null, expired_at: null });
   }
 
   status(): {

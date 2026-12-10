@@ -93,6 +93,14 @@ const magmaStatus: Perintah = {
   },
 };
 
+const resetTidakAktif: Perintah = {
+  ringkas: "magma:reset-tidak-aktif",
+  jalankan(_argv, k) {
+    klien(k).tokenManager.resetTidakAktif();
+    k.cetak("Tanda kredensial tidak aktif dan token lama dihapus. Tidak ada login. Login baru berikutnya tetap mengikuti batas 1 kali per 60 menit.");
+  },
+};
+
 const statusRefresh: Perintah = {
   ringkas: "status:refresh --kode SMR",
   async jalankan(argv, k) {
@@ -117,6 +125,7 @@ export const perintahMagma: Record<string, Perintah> = {
   "snapshot:list": snapshotList,
   "snapshot:show": snapshotShow,
   "magma:status": magmaStatus,
+  "magma:reset-tidak-aktif": resetTidakAktif,
   "status:refresh": statusRefresh,
   "wms:fetch": wmsFetch,
 };

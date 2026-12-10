@@ -206,3 +206,21 @@ test("adaHalamanBerikutnya", () => {
   expect(adaHalamanBerikutnya({ meta: { current_page: 1, last_page: 2 } })).toBe(true);
   expect(adaHalamanBerikutnya({ meta: { current_page: 2, last_page: 2 } })).toBe(false);
 });
+
+test("CLI: magma:status setelah token kedaluwarsa tidak crash; magma:reset-tidak-aktif tidak login dan menghormati penjaga 60 menit", async () => {
+  const s = siapkan(() => json({}));
+  const keluar: string[] = [];
+  const k = { config: { magma: config, statusTtlMenit: 10 } as never, jam: s.j.jam, fetch: s.f as unknown as typeof fetch, db: () => s.db, cetak: (t: string) => keluar.push(t) };
+  s.db.prepare("insert into magma_token (id, token, expired_at, last_login_at, last_login_ok) values (1, 'lama', '2026-12-10 00:00:00', '2026-12-11T09:30:00.000Z', 1)").run();
+  await expect(s.client.get("/v2/x")).rejects.toThrow("kedaluwarsa");
+  expect(await main(["magma:status"], k)).toBe(0);
+  expect(keluar.join("\n")).toContain('"tidakAktif": true');
+  keluar.length = 0;
+  const panggilanSebelum = s.f.mock.calls.length;
+  expect(await main(["magma:reset-tidak-aktif"], k)).toBe(0);
+  expect(s.f.mock.calls.length).toBe(panggilanSebelum);
+  const st = s.client.tokenManager.status();
+  expect(st).toMatchObject({ tidakAktif: false, adaToken: false, loginTerakhir: "2026-12-11T09:30:00.000Z" });
+  await expect(s.client.get("/v2/x")).rejects.toThrow("60 menit");
+  expect(s.f.mock.calls.length).toBe(panggilanSebelum);
+});

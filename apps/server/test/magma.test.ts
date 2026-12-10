@@ -59,6 +59,77 @@ describe("TokenManager", () => {
   });
 });
 
+describe("TokenManager kedaluwarsa", () => {
+  const simpan = (db: ReturnType<typeof openDb>, expired: string) =>
+    db.prepare("insert into magma_token (id, token, expired_at, last_login_at, last_login_ok) values (1, 'lama', ?, '2026-12-01T00:00:00.000Z', 1)").run(expired);
+
+  test.each(["2026-12-13 00:00:00", "2026-12-13", "2026-12-13T00:00:00Z", "2026-12-13T00:00:00.000000Z"])(
+    "expired_at %s: berlaku sampai 2026-12-14T00:00:00Z",
+    async (fmt) => {
+      const db = openDb(":memory:");
+      const j = jamPalsu("2026-12-13T23:59:59Z");
+      simpan(db, fmt);
+      const login = vi.fn();
+      const tm = new TokenManager(db, j.jam, login);
+      expect(await tm.ambilToken()).toBe("lama");
+      expect(login).toHaveBeenCalledTimes(0);
+      j.majukan(1000);
+      await expect(tm.ambilToken()).rejects.toBeInstanceOf(KredensialTidakAktifError);
+      expect(login).toHaveBeenCalledTimes(0);
+    },
+  );
+
+  test("setelah kedaluwarsa tidak pernah login, juga 2 jam dan 1 hari kemudian; tidak aktif ditandai", async () => {
+    const db = openDb(":memory:");
+    const j = jamPalsu("2026-12-14T00:00:00Z");
+    simpan(db, "2026-12-13 00:00:00");
+    const login = vi.fn(async () => ({ token: "baru", expired_at: "2027-01-01" }));
+    const tm = new TokenManager(db, j.jam, login);
+    const err = await tm.ambilToken().catch((e) => e);
+    expect(err).toBeInstanceOf(KredensialTidakAktifError);
+    expect((err as Error).message).toContain("Token MAGMA sudah kedaluwarsa (expired_at 2026-12-13 00:00:00)");
+    expect(tm.status().tidakAktif).toBe(true);
+    j.majukan(2 * 3600_000);
+    await expect(tm.ambilToken()).rejects.toBeInstanceOf(KredensialTidakAktifError);
+    j.majukan(24 * 3600_000);
+    await expect(tm.ambilToken()).rejects.toBeInstanceOf(KredensialTidakAktifError);
+    expect(login).toHaveBeenCalledTimes(0);
+  });
+
+  test("expired_at tidak terbaca: token tidak dipakai dan tidak login", async () => {
+    const db = openDb(":memory:");
+    const j = jamPalsu("2026-12-20T00:00:00Z");
+    simpan(db, "bukan tanggal");
+    const login = vi.fn();
+    const tm = new TokenManager(db, j.jam, login);
+    await expect(tm.ambilToken()).rejects.toBeInstanceOf(KredensialTidakAktifError);
+    j.majukan(5 * 3600_000);
+    await expect(tm.ambilToken()).rejects.toBeInstanceOf(KredensialTidakAktifError);
+    expect(login).toHaveBeenCalledTimes(0);
+  });
+
+  test("resetTidakAktif menghapus tanda dan token tanpa login; penjaga 60 menit tetap berlaku", async () => {
+    const db = openDb(":memory:");
+    const j = jamPalsu("2026-12-14T00:00:00Z");
+    simpan(db, "2026-12-13");
+    db.prepare("update magma_token set last_login_at = '2026-12-13T23:30:00.000Z' where id = 1").run();
+    const login = vi.fn(async () => ({ token: "baru", expired_at: "2026-12-20 00:00:00" }));
+    const tm = new TokenManager(db, j.jam, login);
+    await expect(tm.ambilToken()).rejects.toBeInstanceOf(KredensialTidakAktifError);
+    tm.resetTidakAktif();
+    expect(login).toHaveBeenCalledTimes(0);
+    const s = tm.status();
+    expect(s.tidakAktif).toBe(false);
+    expect(s.adaToken).toBe(false);
+    expect(s.loginTerakhir).toBe("2026-12-13T23:30:00.000Z");
+    await expect(tm.ambilToken()).rejects.toBeInstanceOf(LoginDitolakError);
+    expect(login).toHaveBeenCalledTimes(0);
+    j.majukan(31 * 60_000);
+    expect(await tm.ambilToken()).toBe("baru");
+    expect(login).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("RateLimiter", () => {
   test("3 panggilan berjarak >= 1000 ms", async () => {
     const j = jamPalsu();
@@ -94,6 +165,26 @@ describe("createMagmaClient", () => {
     expect(s.client.tokenManager.status().tidakAktif).toBe(true);
     await expect(s.client.get("/v2/x")).rejects.toBeInstanceOf(KredensialTidakAktifError);
     expect(s.logins()).toBe(1);
+  });
+
+  test.each([401, 403])("login dibalas HTTP %i: tidak aktif, dicatat, tidak login lagi", async (kode) => {
+    const s = siapkan((url) => (url.includes("/login/") ? json({}, { status: kode }) : json({})));
+    await expect(s.client.get("/v2/x")).rejects.toBeInstanceOf(KredensialTidakAktifError);
+    expect(s.client.tokenManager.status().tidakAktif).toBe(true);
+    expect(s.client.tokenManager.status().loginTerakhir).toBe("2026-12-11T10:00:00.000Z");
+    s.j.majukan(3 * 3600_000);
+    await expect(s.client.get("/v2/x")).rejects.toBeInstanceOf(KredensialTidakAktifError);
+    expect(s.logins()).toBe(1);
+  });
+
+  test("login gagal HTTP 500: tidak menandai tidak aktif, mengikuti penjaga 60 menit", async () => {
+    const s = siapkan((url) => (url.includes("/login/") ? json({}, { status: 500 }) : json({})));
+    await expect(s.client.get("/v2/x")).rejects.toThrow("HTTP 500");
+    expect(s.client.tokenManager.status().tidakAktif).toBe(false);
+    await expect(s.client.get("/v2/x")).rejects.toBeInstanceOf(LoginDitolakError);
+    s.j.majukan(61 * 60_000);
+    await expect(s.client.get("/v2/x")).rejects.toThrow("HTTP 500");
+    expect(s.logins()).toBe(2);
   });
 
   test("429 menunggu Retry-After lalu mengulang", async () => {
