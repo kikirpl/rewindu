@@ -119,6 +119,7 @@ const fasilSock = (s: Srv, cookie: string, sessionId: string) => sambung(s.base,
 const pesertaSock = (s: Srv, roomCode: string, deviceId: string) => sambung(s.base, { peran: "peserta", roomCode, deviceId });
 
 async function kirimFasil(f: Rekam, aksi: string, fase: string) {
+  await new Promise((r) => setTimeout(r, 210)); // fasilitator manusia: di bawah batas 5 event/detik
   f.socket.emit(`fasil:${aksi}`, {});
   await f.tunggu("sesi:status", (d) => d.fase === fase);
 }
