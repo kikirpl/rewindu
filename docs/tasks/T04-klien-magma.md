@@ -1,14 +1,83 @@
 # T04: Klien MAGMA, snapshot, dan CLI admin data
 
-**Status:** langkah 1-5 selesai (kode); langkah 6-7 manual oleh ketua tim.
-**Penanggung jawab di tim (yang menjelaskan ke juri):** (diisi tim)
+**Status:** langkah 1-5 selesai pada 2026-12-11, commit `8070ee2..09d687f`; langkah 6-7 (tarik data sungguhan dan go/no-go) dikerjakan ketua tim di laptop server.
+**Penanggung jawab di tim (yang menjelaskan ke juri):** <diisi tim>
 
-## Komponen baru
+## Apa yang dibuat
 
-Tidak ada paket npm baru. Hanya `node:util`, `node:crypto`, `fetch` bawaan Node dan paket yang sudah ada.
+Modul `magma/` adalah satu-satunya jalan Rewindu ke API MAGMA. Modul ini login (paling sering sekali per jam), menyimpan token, mengatur kecepatan permintaan, lalu menyimpan setiap jawaban MAGMA ke tabel `magma_snapshot` di basis data. Peserta dan halaman web tidak pernah memanggil MAGMA. Ketua tim memakai lima perintah CLI admin (`snapshot`, `snapshot:list`, `snapshot:show`, `magma:status`, `status:refresh`) di laptop server untuk menarik dan memeriksa data.
 
-| Nama | Versi | Lisensi | Dipakai untuk |
-|---|---|---|---|
+Perintah `wms:fetch` baru berupa stub yang menolak dengan pesan jelas, karena nama layer KRB belum diberikan panitia.
+
+## Kenapa begini
+
+- **Login maksimal 1 kali per jam.** Ketentuan Teknis dan Keamanan §3.2 dan Ketentuan Kredensial membatasinya. Kode menolak login kedua dalam 60 menit (`LoginDitolakError`) dan menyebut jam kapan boleh login lagi. Percobaan login yang gagal juga dihitung, supaya ulangan yang cepat tidak lolos.
+- **Constitution Prinsip V (tidak bisa ditawar).** Token disimpan di basis data dan dipakai ulang sampai habis masa berlakunya, termasuk setelah aplikasi restart. Permintaan dibatasi 50 per menit dengan jeda minimal 1 detik. Balasan 429 dihormati lewat `Retry-After`. Secret key dan token tidak pernah masuk log.
+- **Kredensial mati tidak dicoba terus.** Bila MAGMA menjawab 401 atau 403, kode menandai kredensial tidak aktif dan berhenti. Kode tidak login ulang, karena itu bisa dianggap upaya melewati batas.
+- **Replay dibaca dari snapshot.** Data ditarik dulu dan disimpan, lalu sesi replay membacanya. Dengan begitu replay tetap jalan walau kredensial dicabut atau habis masa berlakunya (Ketentuan Kredensial: tidak boleh polling di bawah 3 detik, wajib cache).
+- **Kredensial hanya di `.env` laptop server.** CLI memuat `.env` saat dijalankan. Bila `.env` tidak ada, CLI tetap jalan dan memberi tahu bahwa kredensial belum diisi.
+
+## File yang terlibat
+
+| File | Isinya |
+|---|---|
+| `apps/server/src/magma/token-manager.ts` | Menyimpan token, penjaga 60 menit, penanda kredensial tidak aktif |
+| `apps/server/src/magma/rate-limiter.ts` | Antrean permintaan: maksimal 50 per menit, jeda minimal 1 detik |
+| `apps/server/src/magma/client.ts` | Fungsi `get`: login, kirim token, ulang sekali bila 429, tangani 401/403, hitung pemakaian harian |
+| `apps/server/src/magma/errors.ts` | Dua galat khusus: `LoginDitolakError`, `KredensialTidakAktifError` |
+| `apps/server/src/magma/request-key.ts` | Kunci unik per permintaan (sha256 dari path dan parameter yang diurutkan) |
+| `apps/server/src/magma/snapshot.ts` | `tarikSnapshot`: ikuti halaman berikutnya, tarik detail siaran pers |
+| `apps/server/src/magma/status.ts` | `perbaruiStatus` dan `ambilStatusTerkini` (dengan batas umur cache) |
+| `apps/server/src/cli/magma.ts` | Isi enam perintah admin MAGMA |
+| `apps/server/src/cli/index.ts` | Dispatcher gabungan semua perintah CLI (ditulis koordinator saat merge) |
+| `apps/server/src/cli/konteks.ts` | Tipe konteks untuk perintah MAGMA |
+| `apps/server/src/db/schema.ts` | Tabel `magma_token`, `magma_snapshot`, `magma_usage` (dipakai, dibuat di T02/T03) |
+| `apps/server/test/magma.test.ts`, `snapshot.test.ts`, `helpers-magma.ts` | 17 tes (11 + 6) dengan fetch palsu dan jam palsu |
+
+## Cara kerja
+
+1. Ketua tim mengisi `.env` di laptop server. CLI membacanya saat dijalankan.
+2. Setiap kali aplikasi perlu memanggil MAGMA, `TokenManager` lebih dulu mengecek token yang tersimpan. Bila masih berlaku, token itu dipakai dan tidak ada login.
+3. Bila token tidak ada atau sudah habis, kode melihat kapan login terakhir. Bila belum lewat 60 menit, kode berhenti dan menulis jam boleh login lagi.
+4. Bila boleh, kode login sekali dan menyimpan token. Bila login gagal, kegagalannya tetap dicatat sebagai percobaan.
+5. Setiap permintaan masuk antrean `RateLimiter`. Antrean memastikan tidak lebih dari 50 permintaan per menit dan ada jeda 1 detik antarpermintaan.
+6. Bila MAGMA menjawab 429, kode menunggu sesuai `Retry-After` (60 detik bila header tidak ada), lalu mengulang sekali.
+7. Bila MAGMA menjawab 401 atau 403, kredensial ditandai tidak aktif. Permintaan berikutnya langsung ditolak tanpa login.
+8. Setiap jawaban disimpan ke `magma_snapshot` dengan `request_key`. Menarik ulang parameter yang sama menimpa baris yang ada, jadi tidak ada data ganda.
+9. Untuk daftar yang bersambung (VAR, VEN, VONA, siaran pers), kode terus mengambil halaman berikutnya sampai `links.next` kosong. Siaran pers juga diambil detailnya satu per satu.
+10. Ringkasan menghitung item `data` yang tersimpan per jenis. Jenis yang hasilnya 0 diberi peringatan.
+11. `status:refresh` mengambil daftar gunung api terkini dan menyimpannya. Saat dibaca, kode mencari baris gunung yang kodenya cocok. Bila umur datanya melewati batas TTL, ditandai "kedaluwarsa". Bila kredensial tidak aktif, ditandai "pembaruan tidak tersedia".
+
+```
+perintah admin -> TokenManager (token? jeda 60 menit?) -> RateLimiter (50/menit, 1 detik)
+              -> fetch MAGMA -> 429? tunggu Retry-After, ulang sekali
+              -> 401/403? tandai tidak aktif, berhenti
+              -> simpan ke magma_snapshot (request_key)
+```
+
+## Bukti: tes yang menjaga
+
+| Tes | Yang dibuktikan |
+|---|---|
+| tidak login bila token tersimpan masih berlaku | Token yang masih berlaku dipakai ulang, login tidak dipanggil |
+| menolak login kedua dalam 60 menit | Login jam 10.00, token dihapus, minta lagi jam 10.20 ditolak dengan boleh login jam 11.00 |
+| percobaan login gagal juga dicatat dan dihitung | Login yang gagal tetap memulai jeda 60 menit |
+| 3 panggilan berjarak >= 1000 ms | Jeda 1 detik antarpermintaan ditegakkan |
+| batas per menit ditegakkan | Dengan batas 2 per menit, panggilan ketiga menunggu sampai menit berikutnya |
+| login sekali, token dipakai ulang, Bearer terkirim | Dua permintaan hanya satu login, dan token dikirim sebagai Bearer |
+| 401 menandai tidak aktif tanpa login ulang | Kredensial mati ditandai, permintaan kedua tidak memicu login |
+| 429 menunggu Retry-After lalu mengulang | Dengan `Retry-After: 5`, kode menunggu 5 detik lalu berhasil |
+| secret tidak muncul di log, juga saat login gagal | Teks secret key dan App ID tidak ada di log maupun pesan galat |
+| tanpa kredensial: pesan jelas, tidak dihitung login | Tanpa kredensial, galat jelas dan tidak ada catatan login |
+| magma_usage menghitung per hari UTC | Pemakaian harian tercatat (login dan permintaan dihitung) |
+| requestKey stabil terhadap urutan parameter | Urutan parameter tidak mengubah kunci |
+| tarikSnapshot mengikuti links.next dan berhenti di null | Tiga halaman menghasilkan tiga record, lalu berhenti |
+| tarik ulang menimpa record dengan request_key sama | Jumlah baris tetap, waktu ambil diperbarui |
+| press: tarik daftar lalu detail per route | Daftar siaran pers diikuti detail per route |
+| ambilStatusTerkini: lewat TTL kedaluwarsa; tidak aktif -> pembaruanTersedia false | Umur cache dan status kredensial dibaca dengan benar |
+| CLI: snapshot mencetak tabel dan peringatan 0 record; magma:status tanpa kredensial tidak crash | Peringatan "0 record VEN" muncul; perintah tetap jalan tanpa kredensial |
+
+Tes ini memakai `fetch` palsu. Tidak ada tes yang memanggil API MAGMA asli. Koordinator juga menguji enam mutasi kode (penjaga 60 menit, 401 tanpa login ulang, jeda 1 detik, Retry-After, secret di log, login gagal dicatat). Semua mutasi tertangkap tes.
 
 ## Keputusan yang diambil saat implementasi
 
@@ -19,3 +88,31 @@ Tidak ada paket npm baru. Hanya `node:util`, `node:crypto`, `fetch` bawaan Node 
 - Token dianggap berlaku sampai 00.00 UTC sesudah tanggal `expired_at`.
 - `wms:fetch` baru berupa stub berpesan jelas (nama layer KRB belum diberikan).
 - Redaksi pino belum dipasang karena Fastify belum ada; klien menerima `log` opsional dan tidak pernah mencatat URL login.
+- Catatan proses: tes T04 ditulis setelah implementasi, sehingga fase "lihat gagal" dari TDD dilewati. Risiko: tes yang tidak pernah terlihat gagal bisa lolos palsu. Koordinator menutupnya dengan mutasi (lihat bagian Bukti).
+- Detail siaran pers diambil dari field `route` (atau `slug`) item daftar. Status terkini dicocokkan lewat field `code`, `kode`, `ga_code`, atau `volcano_code`. Keduanya belum diuji dengan data asli (langkah 6).
+
+## Perlu dicek tim
+
+- **Angka 50 per menit dan 5000 per hari.** Kode memakai 50 per menit (`client.ts`) dan menampilkan batas 5000 per hari sebagai angka tetap (`cli/magma.ts`). Ketentuan Teknis §3.1 hanya menyebut "sebagaimana tercantum dalam dokumentasi API". Angka itu belum saya temukan di `docs/referensi/` atau `docs/API_MAGMA.md`. Cek dokumentasi Postman sebelum pengumpulan.
+- **Nama field belum diuji dengan data asli.** Field siaran pers dan kode gunung di status terkini adalah tebakan dari dokumentasi. Setelah langkah 6, lihat hasil `snapshot:show` dan sesuaikan bila perlu.
+- **Halaman gagal terlihat seperti 0 record.** Bila halaman menjawab selain 2xx (misalnya 500, atau 429 kedua), kode berhenti dan hasilnya dihitung 0. Peringatan "0 record" tidak membedakan data kosong dari permintaan yang gagal. Kode HTTP-nya tersimpan di kolom `http_status`, tetapi `snapshot:list` tidak menampilkannya. Perlu dibaca langsung dari tabel bila angka 0 mencurigakan.
+- **Jeda 1 detik hanya berlaku dalam satu proses.** Setiap perintah CLI dijalankan sebagai proses baru, sehingga dua perintah yang dijalankan berurutan tidak diberi jeda di antara keduanya. Penjaga 60 menit tetap berlaku karena disimpan di basis data.
+- **Langkah 6-7 belum selesai.** Tarik data sungguhan, dan go/no-go di `docs/API_MAGMA.md`, dikerjakan ketua tim. Hasilnya belum ada di repo.
+
+## Komponen baru
+
+Tidak ada paket npm baru. Hanya `node:util`, `node:crypto`, `fetch` bawaan Node dan paket yang sudah ada.
+
+| Nama | Versi | Lisensi | Dipakai untuk |
+|---|---|---|---|
+
+## Kemungkinan pertanyaan juri
+
+1. **Kenapa data tidak diambil langsung dari MAGMA saat peserta bermain?** — Ketentuan wajib cache dan login dibatasi. Data ditarik sekali di laptop server, disimpan, lalu dibaca replay. Replay jadi stabil dan tidak bergantung pada kredensial yang bisa dicabut.
+2. **Bagaimana kalau login dicoba dua kali dalam satu jam?** — Kode menolak login kedua dan menampilkan jam kapan boleh login lagi. Token yang tersimpan tetap dipakai sampai habis masa berlakunya.
+3. **Apakah secret key ada di kode atau log?** — Tidak. Secret key dibaca dari `.env` di laptop server. Tes memastikan teksnya tidak muncul di log, termasuk saat login gagal. Redaksi log di server aplikasi baru dipasang saat Fastify ada (T08).
+4. **Apa yang terjadi bila kredensial dicabut di tengah jalan?** — MAGMA menjawab 401 atau 403. Kode menandai kredensial tidak aktif dan tidak mencoba login lagi. Replay tetap jalan dari snapshot. Panel status terkini menampilkan "pembaruan tidak tersedia".
+5. **Apa beda `snapshot` dan `status:refresh`?** — `snapshot` menarik data per gunung untuk rentang tanggal tertentu (VAR, VEN, VONA, siaran pers). `status:refresh` menarik daftar gunung terkini untuk panel status terpisah, yang diberi batas umur cache.
+6. **Kenapa ada peringatan "0 record"?** — Itu berarti tidak ada item untuk gunung dan rentang itu. Bisa juga permintaannya gagal, dan itu belum terbedakan dari CLI (lihat Perlu dicek tim).
+7. **Apakah tes memanggil MAGMA sungguhan?** — Tidak. Tes memakai `fetch` palsu dan jam palsu. Pemanggilan asli dilakukan ketua tim di laptop server (langkah 6).
+8. **Batas 50 per menit dan 5000 per hari dari mana?** — Ketentuan hanya menyebut batas "sebagaimana tercantum dalam dokumentasi API". Asal angka di kode belum bisa ditunjukkan dari repo, jadi perlu dicek terhadap dokumentasi Postman (lihat Perlu dicek tim).
