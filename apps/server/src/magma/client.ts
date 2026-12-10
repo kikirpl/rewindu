@@ -1,7 +1,7 @@
 import type { Db } from "../db/index.js";
 import type { Config } from "../config.js";
 import type { Jam } from "../jam.js";
-import { KredensialTidakAktifError } from "./errors.js";
+import { KredensialTidakAktifError, LoginKredensialDitolakError } from "./errors.js";
 import { RateLimiter } from "./rate-limiter.js";
 import { TokenManager } from "./token-manager.js";
 
@@ -45,6 +45,7 @@ export function createMagmaClient(deps: {
       throw new Error("Login MAGMA gagal: jaringan tidak terjangkau");
     }
     hitungPakai();
+    if (res.status === 401 || res.status === 403) throw new LoginKredensialDitolakError(res.status);
     if (!res.ok) throw new Error(`Login MAGMA gagal: HTTP ${res.status}`);
     const j = (await res.json()) as { token?: string; expired_at?: string };
     if (!j.token || !j.expired_at) throw new Error("Login MAGMA gagal: respons tidak memuat token");

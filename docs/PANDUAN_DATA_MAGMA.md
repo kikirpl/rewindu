@@ -45,7 +45,12 @@ Dokumen ini satu-satunya bagian yang memakai kredensial API. Agent (lokal maupun
    ```
    Hasil yang benar: jumlah record per jenis > 0, dan `magma:status` menunjukkan satu login.
 5. Bila muncul "login berikutnya diizinkan pukul …", **tunggu**. Jangan mengulang perintah berkali-kali.
-6. Bila muncul "kredensial tidak aktif", berhenti dan cek email panitia. Jangan mencoba login ulang.
+6. Bila muncul "kredensial tidak aktif" (termasuk "Token MAGMA sudah kedaluwarsa"), berhenti dan cek email panitia. Jangan mencoba login ulang; aplikasi tidak akan login sendiri setelah masa berlaku habis.
+   Hanya bila panitia menyatakan kredensial **diperpanjang** (mis. untuk finalis), jalankan sekali:
+   ```
+   npm run admin -- magma:reset-tidak-aktif
+   ```
+   Perintah ini hanya menghapus tanda tidak aktif dan token lama. Ia tidak login; login baru terjadi pada permintaan data berikutnya dan tetap dibatasi 1 kali per 60 menit.
 
 ## Setelah menarik data
 
