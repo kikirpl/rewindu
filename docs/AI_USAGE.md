@@ -23,3 +23,4 @@ Wajib menurut Ketentuan Teknis §9. Tim bertanggung jawab penuh atas seluruh kod
 | Go/no-go `docs/API_MAGMA.md` | Claude Code (koordinator, Opus 5.5) | Menyusun ringkasan go/no-go dari diagnosis payload yang ditulis ketua tim |
 | T04d Token kedaluwarsa | Claude Code, subagent Sonnet 5.5 | Token kedaluwarsa dan login 401/403 menandai kredensial tidak aktif tanpa login ulang; perintah `magma:reset-tidak-aktif`; tes |
 | Keputusan batas rekonstruksi | Claude Code (koordinator, Opus 5.5) | Menerapkan keputusan ketua tim ke constitution 1.1.0, spec, berkas T09, `docs/API_MAGMA.md` |
+| T05b Validator laporan berperiode | Claude Code, subagent Sonnet 5.5 | Validator menegakkan waktu kejadian laporan berperiode = akhir periode; tes |
