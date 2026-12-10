@@ -9,7 +9,7 @@ Hanya koordinator yang mengubah berkas ini, di `main`, setelah setiap merge. For
 | T01 Kerangka repo | selesai (`c7178bf..0e4c1d4`, 3 tes) | Belum direview; masuk review akhir |
 | T02 Skema bersama | selesai (`0e4c1d4..1cf39a8`, 10 tes) | Belum direview; masuk review akhir |
 | T03 Basis data | selesai (`1cf39a8..d71c0ad`, 5 tes) | Belum direview; masuk review akhir |
-| T04 Klien MAGMA | belum | Langkah 6–7 manusia (kredensial di `.env` laptop server) |
+| T04 Klien MAGMA | langkah 1–5 selesai (`8070ee2..09d687f`, 17 tes magma/snapshot; main 75 tes); langkah 6–7 menunggu ketua tim | Claude Code, subagent Sonnet. Tes ditulis setelah implementasi; koordinator menguji 6 mutasi (penjaga 60 menit, 401 tanpa login ulang, jeda 1 s, Retry-After, secret di log, login gagal dicatat) dan semuanya tertangkap tes |
 | T05 Validator | selesai (`8070ee2..540ca96`, 19 tes skenario; main 43 tes) | Claude Code, subagent Sonnet. Belum direview; masuk review akhir |
 | T06 Mesin sesi | selesai (`8070ee2..2099f7c`, 14 tes sesi; main 58 tes) | Claude Code, subagent Sonnet. Tes ditulis setelah implementasi (fase "lihat gagal" dilewati). Belum direview; masuk review akhir |
 | T07 Akses fasilitator | selesai (`8070ee2..fed8d72`, 6 tes auth; main 24 tes) | Claude Code, subagent Sonnet. Belum direview; masuk review akhir |
@@ -22,7 +22,7 @@ Hanya koordinator yang mengubah berkas ini, di `main`, setelah setiap merge. For
 | T13 Kepatuhan | belum | |
 | Review akhir | belum | `peninjau-opus` |
 
-Total tes saat ini: 58 lulus (`npm test`).
+Total tes saat ini: 75 lulus (`npm test`).
 
 ## Keputusan
 
@@ -50,3 +50,10 @@ Total tes saat ini: 58 lulus (`npm test`).
 - Keputusan: metode tambahan `SesiStore.skenarioDari(sessionId)`; `buat` mengulang ≤ 50 kali bila kode ruang bentrok — risiko: tidak ada.
 - Keputusan: `@rewindu/shared` ditambahkan ke dependensi `apps/server` (sebelumnya hanya lewat hoisting workspace) — risiko: tidak ada.
 - Catatan proses: pelaksana T04 dan T06 menulis implementasi sebelum tes (fase "lihat gagal" TDD dilewati). Koordinator menguji tes keamanan T04 dengan mutasi (lihat baris T04) — risiko: tes yang tidak pernah terlihat gagal bisa lolos palsu; masuk perhatian review akhir.
+- Keputusan: jumlah record snapshot per jenis dihitung dari item `data` yang tersimpan, bukan jumlah halaman — risiko: kecil, hanya definisi angka ringkasan.
+- Keputusan: kredensial kosong melempar `KredensialTidakAktifError` tanpa dicatat sebagai percobaan login (tidak memicu jeda 60 menit); galat jaringan saat login diganti pesan generik karena pesan asli bisa memuat URL berisi secret_key — risiko: diagnosis jaringan kurang rinci.
+- Keputusan: token dianggap berlaku sampai 00.00 UTC setelah tanggal `expired_at` (berkas T04) — risiko: tidak ada.
+- Keputusan: redaksi pino belum dipasang karena Fastify belum ada; `createMagmaClient` menerima `log` opsional dan tidak pernah mencatat URL login — risiko: **T08 wajib** memasang `redact: ["req.headers.authorization", "*.secret_key", "*.token"]`.
+- Keputusan: CLI memuat `.env` lewat `process.loadEnvFile` (diabaikan bila tidak ada); `wms:fetch` masih stub karena nama layer KRB belum ada — risiko: tidak ada.
+- Keputusan (perlu dicek di data asli langkah 6): detail siaran pers diambil dari field `route` (atau `slug`) item daftar; status terkini dicocokkan lewat field `code`/`kode`/`ga_code`/`volcano_code` — risiko: bila nama field berbeda, detail siaran pers dilewati atau status terkini kosong; perbaiki setelah melihat keluaran `snapshot:show`.
+- Keputusan: dispatcher CLI gabungan T04/T05/T07 memakai satu `KonteksUmum` (`cetak`, `db`, `config`, `jam`, `fetch`, dibuka saat dibutuhkan) dengan adaptor per bentuk handler; `jalankan()` dan `main()` keduanya diekspor — risiko: tidak ada.
