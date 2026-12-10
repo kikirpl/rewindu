@@ -11,7 +11,7 @@ Hanya koordinator yang mengubah berkas ini, di `main`, setelah setiap merge. For
 | T03 Basis data | selesai (`1cf39a8..d71c0ad`, 5 tes) | Belum direview; masuk review akhir |
 | T04 Klien MAGMA | belum | Langkah 6–7 manusia (kredensial di `.env` laptop server) |
 | T05 Validator | selesai (`8070ee2..540ca96`, 19 tes skenario; main 43 tes) | Claude Code, subagent Sonnet. Belum direview; masuk review akhir |
-| T06 Mesin sesi | belum | |
+| T06 Mesin sesi | selesai (`8070ee2..2099f7c`, 14 tes sesi; main 58 tes) | Claude Code, subagent Sonnet. Tes ditulis setelah implementasi (fase "lihat gagal" dilewati). Belum direview; masuk review akhir |
 | T07 Akses fasilitator | selesai (`8070ee2..fed8d72`, 6 tes auth; main 24 tes) | Claude Code, subagent Sonnet. Belum direview; masuk review akhir |
 | T08 Server realtime | belum | |
 | T09 Konten Semeru | belum | Manusia; repo harus privat sebelum commit konten MAGMA |
@@ -22,7 +22,7 @@ Hanya koordinator yang mengubah berkas ini, di `main`, setelah setiap merge. For
 | T13 Kepatuhan | belum | |
 | Review akhir | belum | `peninjau-opus` |
 
-Total tes saat ini: 43 lulus (`npm test`).
+Total tes saat ini: 58 lulus (`npm test`).
 
 ## Keputusan
 
@@ -43,3 +43,10 @@ Total tes saat ini: 43 lulus (`npm test`).
 - Keputusan: validator T05 menambah aturan: id `tahap.lapisan` harus ada di `lapisanPeta`; lapisan `wms` wajib punya field `wms`; `peristiwa` di debrief wajib `waktuKejadian`; tahap bervoting = punya `pertanyaan`/`pilihan`/`pilihanPerPeran`; `ilustrasi:true` wajib hanya untuk `garis`/`poligon`/`kolom` (`titik` dan `wms` boleh `false`) — risiko: T09 bisa ditolak bila datanya tidak konsisten.
 - Keputusan: `publish` tanpa `--id` menerbitkan semua skenario; skenario yang tidak lolos disimpan `published=0` — risiko: tidak ada.
 - Keputusan: dispatcher CLI gabungan memakai konteks `{db, cetak}` (db dibuka saat dibutuhkan); perintah T05 yang hanya butuh `tulis` dibungkus adaptor — risiko: tidak ada.
+- Keputusan: `tutup` boleh dari fase mana pun selain `ditutup` (penghentian darurat) — risiko: salah klik; UI T11b wajib minta konfirmasi.
+- Keputusan: `tahapBerikutnya` di tahap terakhir menuju `debrief`; tahap tanpa `pertanyaan` melompat dari `pengantar` lewat `tahapBerikutnya`, `bukaVoting` ditolak di sana — risiko: tidak ada.
+- Keputusan: `pilih` memanggil `kunciJikaWaktuHabis` dulu, jadi suara setelah `batasWaktu` ditolak; `pilih` juga menolak `tahapIndex` selain tahap berjalan (Review Focus 3) — risiko: server belum punya timer; T08 wajib memanggil `kunciJikaWaktuHabis` dari timer agar fase pindah ke `terkunci` tepat waktu.
+- Keputusan: opsi sah peserta = `pilihanPerPeran[peran]` bila ada, selain itu `pilihan`; `hasil` mengisi nol untuk semua pilihan × peran; ekspor menambah baris `pilihan="-"` "Tidak menjawab" dan kolom `peran` memakai label UI; sel CSV berawalan `= + - @` diberi awalan `'` (cegah injeksi rumus) — risiko: tidak ada.
+- Keputusan: metode tambahan `SesiStore.skenarioDari(sessionId)`; `buat` mengulang ≤ 50 kali bila kode ruang bentrok — risiko: tidak ada.
+- Keputusan: `@rewindu/shared` ditambahkan ke dependensi `apps/server` (sebelumnya hanya lewat hoisting workspace) — risiko: tidak ada.
+- Catatan proses: pelaksana T04 dan T06 menulis implementasi sebelum tes (fase "lihat gagal" TDD dilewati). Koordinator menguji tes keamanan T04 dengan mutasi (lihat baris T04) — risiko: tes yang tidak pernah terlihat gagal bisa lolos palsu; masuk perhatian review akhir.
