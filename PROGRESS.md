@@ -10,7 +10,7 @@ Hanya koordinator yang mengubah berkas ini, di `main`, setelah setiap merge. For
 | T02 Skema bersama | selesai (`0e4c1d4..1cf39a8`, 10 tes) | Belum direview; masuk review akhir |
 | T03 Basis data | selesai (`1cf39a8..d71c0ad`, 5 tes) | Belum direview; masuk review akhir |
 | T04 Klien MAGMA | belum | Langkah 6–7 manusia (kredensial di `.env` laptop server) |
-| T05 Validator | belum | |
+| T05 Validator | selesai (`8070ee2..540ca96`, 19 tes skenario; main 43 tes) | Claude Code, subagent Sonnet. Belum direview; masuk review akhir |
 | T06 Mesin sesi | belum | |
 | T07 Akses fasilitator | selesai (`8070ee2..fed8d72`, 6 tes auth; main 24 tes) | Claude Code, subagent Sonnet. Belum direview; masuk review akhir |
 | T08 Server realtime | belum | |
@@ -22,7 +22,7 @@ Hanya koordinator yang mengubah berkas ini, di `main`, setelah setiap merge. For
 | T13 Kepatuhan | belum | |
 | Review akhir | belum | `peninjau-opus` |
 
-Total tes saat ini: 24 lulus (`npm test`).
+Total tes saat ini: 43 lulus (`npm test`).
 
 ## Keputusan
 
@@ -39,3 +39,7 @@ Total tes saat ini: 24 lulus (`npm test`).
 - Keputusan: `verifikasiKodeAkses` menghitung scrypt untuk semua kode aktif tanpa berhenti dini (tidak membocorkan posisi lewat waktu) — risiko: biaya linear terhadap jumlah kode aktif, kecil.
 - Keputusan: `cli/index.ts` dibuat dispatcher tipis (tabel `PERINTAH`); handler per task di modul sendiri (`cli/kode.ts`, dst.) untuk memudahkan merge T04/T05 — risiko: tidak ada.
 - Keputusan: `package-lock.json` diberi flag `hasInstallScript` untuk better-sqlite3 (hasil `npm install` npm 10.9) — risiko: tidak ada.
+- Keputusan: `skenarioTerbit(db, dir?)` menerima folder skenario (bawaan `SCENARIO_DIR` atau `./scenarios`) dan mensyaratkan berkas saat ini lolos validasi, bukan hanya hash cocok — risiko: pemanggil yang lupa `dir` memakai `./scenarios`.
+- Keputusan: validator T05 menambah aturan: id `tahap.lapisan` harus ada di `lapisanPeta`; lapisan `wms` wajib punya field `wms`; `peristiwa` di debrief wajib `waktuKejadian`; tahap bervoting = punya `pertanyaan`/`pilihan`/`pilihanPerPeran`; `ilustrasi:true` wajib hanya untuk `garis`/`poligon`/`kolom` (`titik` dan `wms` boleh `false`) — risiko: T09 bisa ditolak bila datanya tidak konsisten.
+- Keputusan: `publish` tanpa `--id` menerbitkan semua skenario; skenario yang tidak lolos disimpan `published=0` — risiko: tidak ada.
+- Keputusan: dispatcher CLI gabungan memakai konteks `{db, cetak}` (db dibuka saat dibutuhkan); perintah T05 yang hanya butuh `tulis` dibungkus adaptor — risiko: tidak ada.

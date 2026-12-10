@@ -12,3 +12,4 @@ Wajib menurut Ketentuan Teknis §9. Tim bertanggung jawab penuh atas seluruh kod
 | Task | Alat dan model | Kegunaan |
 |---|---|---|
 | T07 Akses fasilitator | Claude Code, subagent Sonnet 5.5 (koordinator Claude Code Opus 5.5) | Implementasi kode akses, sesi auth, perintah CLI `code:*` beserta tes (TDD) |
+| T05 Validator skenario | Claude Code, subagent Sonnet 5.5 | Validator, filter diketahui-pada, pemuat, perintah CLI `validate/preview/publish/unpublish` beserta tes |
