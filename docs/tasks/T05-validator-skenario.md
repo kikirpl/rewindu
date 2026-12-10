@@ -78,6 +78,12 @@ Dengan begitu, angka sementara pada hari kejadian dipakai di tahap, dan angka re
 | validator menolak lapisan garis/poligon/kolom (bukan wms) dengan ilustrasi:false | Geometri buatan aplikasi wajib berlabel ilustrasi. Lapisan wms lolos |
 | validator menolak lapisan tahap yang tidak ada | Referensi lapisan harus valid |
 | galat skema berbahasa Indonesia dan menyebut path | Hanya memastikan ada galat untuk skema yang rusak (lihat catatan di bawah) |
+| T05b: peristiwa berperiode dengan waktuKejadian sebelum akhir periode ditolak dan menyebut id | VAR 24 jam tidak bisa tampil di tahap sebelum periodenya selesai (hindsight) |
+| T05b: waktuKejadian = akhir periode lolos; kontenTahap tidak menampilkannya di 14.50 WIB tetapi di tahap 5 Des 06.00 WIB | Laporan berperiode hanya muncul sesudah akhir periodenya |
+| T05b: peristiwa jenisWaktu periode tanpa periode ditolak | Laporan berperiode wajib menyebut periodenya |
+| T05b: periode.mulai setelah periode.selesai ditolak; diketahuiPada sebelum akhir periode ditolak (peristiwa dan info_saat_itu) | Periode konsisten dan tidak diketahui sebelum selesai |
+| T05b: aturan juga berlaku di debrief.butir dan tahap.panduan | Penegakan tidak bisa dilewati lewat bagian lain skenario |
+| T05b: info_saat_itu berperiode yang benar tetap lolos | Regresi: butir berperiode yang sah tidak ditolak |
 | muatSkenario memuat yang valid dan melaporkan yang rusak | Berkas rusak tidak diam-diam hilang |
 | skenario yang berkasnya berubah setelah publish tidak dianggap terbit | Edit berkas setelah terbit mencabut status terbit |
 | publish menolak skenario yang tidak lolos | Skenario rusak tidak bisa terbit |
@@ -93,6 +99,7 @@ Catatan: dokumen ini disusun dari membaca kode dan tes. Angka 19 tes dan hasil l
 - Logika terbit/cabut-terbit ada di `scenario/terbit.ts`; CLI di `cli/skenario.ts` dengan dispatcher tipis `cli/index.ts`.
 - `skenarioTerbit` mensyaratkan berkas saat ini lolos validasi, bukan hanya hash yang cocok.
 - `publish` tanpa `--id` menerbitkan semua skenario. Skenario yang tidak lolos disimpan dengan `published = 0`.
+- T05b (Konstitusi 1.1.0, Prinsip III): validator menegakkan laporan berperiode di `tahap[i].butir`, `tahap[i].panduan`, dan `debrief.butir`. Peristiwa `jenisWaktu: "periode"` wajib punya `periode`; peristiwa yang punya `periode` wajib `waktuKejadian` >= `periode.selesai`; semua butir berperiode wajib `periode.mulai` <= `periode.selesai` dan `diketahuiPada` >= `periode.selesai`. Alasan: jumlah gempa sehari mencakup kejadian sesudah jam tahap, jadi tanpa aturan ini VAR 24 jam bisa tampil di tahap 13.30/14.50 WIB. `filter.ts` tidak diubah. Risiko: bila sumber punya waktu terbit lebih awal dari akhir periode, validator tetap menolak (sengaja, mengikuti konstitusi).
 
 ## Komponen baru
 
