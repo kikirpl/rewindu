@@ -52,7 +52,9 @@ Bila pengguna berkata "lanjutkan" atau sesi baru dimulai:
 ## 5. Aturan keras (dari constitution, jangan dilanggar)
 
 - **Kredensial MAGMA hanya di `.env` laptop server.** Agent tidak pernah membaca, menampilkan, menyalin, atau meng-commit `.env`. Jangan menempel kredensial ke chat. Repo ini **publik**: sebelum skenario berisi teks MAGMA (T09) atau snapshot apa pun di-commit, pastikan pengguna sudah menjadikan repo **privat** di GitHub (Settings → General → Change visibility).
-- Agent tidak memanggil API MAGMA. Login dan snapshot dijalankan manusia lewat CLI (T04 langkah 6–7).
+- Satu tim satu kredensial, dilarang dibagikan ke luar tim. Jangan pernah memasukkan kredensial ke environment variable atau secret sesi Claude Code di cloud.
+- Agent tidak memanggil API MAGMA asli. Tes T04 memakai `fetch` palsu. Login dan snapshot dijalankan ketua tim di laptop server lewat CLI, mengikuti `docs/PANDUAN_DATA_MAGMA.md` (T04 langkah 6–7).
+- Agent boleh membantu menganalisis **keluaran** CLI (mis. hasil `snapshot:list`) yang ditempel pengguna, karena itu data publik, bukan kredensial.
 - Teks resmi verbatim, bersumber, bertanggal; aturan diketahui-pada ditegakkan kode dan tes.
 - Hanya komponen open source; setiap paket baru dicatat beserta lisensinya.
 - Tanpa unggah berkas, tanpa skor, peserta anonim, tanpa push notification/alarm.

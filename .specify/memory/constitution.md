@@ -59,7 +59,8 @@ Setiap butir konten punya `diketahui_pada`, yaitu kapan informasi itu tersedia u
 - Wajib cache. Replay **selalu** dibaca dari snapshot tersimpan, bukan dari panggilan langsung saat sesi berjalan.
 - Tidak ada polling dengan interval di bawah 3 detik. Respons 429 dihormati lewat `Retry-After`.
 - Hanya endpoint yang tercantum di dokumentasi resmi yang boleh dipanggil. Tidak ada scanning, fuzzing, atau uji penetrasi.
-- Jika kredensial bocor, laporkan ke panitia hari itu juga. Kredensial tidak pernah ditempel ke chat, issue, atau alat AI.
+- Satu tim hanya punya satu pasang kredensial, dan kredensial itu dilarang dibagikan ke pihak di luar tim. Kredensial hanya disimpan di `.env` satu laptop server, tidak di environment atau secret layanan cloud mana pun (termasuk sesi Claude Code di cloud).
+- Jika kredensial terbuka ke publik, hilang, atau disalahgunakan, laporkan ke panitia lewat kanal resmi hari itu juga. Kredensial tidak pernah ditempel ke chat, issue, atau alat AI.
 - Kredensial berlaku sampai **14 Des 2026 pukul 07.00 WIB**. Semua snapshot harus selesai sebelum itu, dan aplikasi wajib tetap berjalan penuh tanpa kredensial (replay dari snapshot; panel status terkini menampilkan data terakhir beserta waktunya dan keterangan bahwa pembaruan tidak tersedia).
 
 Alasan: Ketentuan Teknis §2, §3, §5.

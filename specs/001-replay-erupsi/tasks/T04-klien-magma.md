@@ -60,7 +60,7 @@ Pakai `node:util` `parseArgs`. `npm run admin -- snapshot --kode SMR --mulai 202
 
 - [ ] **Step 6 (manual, laptop server, ketua tim): tarik snapshot sungguhan**
 
-Isi `.env` laptop server dengan kredensial (jangan di laptop lain), lalu:
+Ikuti `docs/PANDUAN_DATA_MAGMA.md`. Ringkasnya: isi `.env` laptop server dengan kredensial (jangan di laptop lain, jangan di cloud), lalu:
 
 ```bash
 npm run admin -- magma:status
