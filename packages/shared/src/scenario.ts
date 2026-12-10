@@ -22,6 +22,7 @@ export const Butir = z.object({
   waktuKejadian: Waktu.optional(),
   periode: z.object({ mulai: Waktu, selesai: Waktu }).optional(),
   diolah: z.string().optional(),
+  catatanWaktu: z.string().min(1).optional(),
 });
 
 export const Pilihan = z.object({ id: z.string().min(1).max(8), teks: z.string().min(1) });

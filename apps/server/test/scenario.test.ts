@@ -95,6 +95,14 @@ describe("kontenTahap", () => {
   test("panduan disaring diketahui-pada", () => {
     expect(k.panduan.map((b) => b.id)).toEqual(["g1"]);
   });
+  test("catatanWaktu diteruskan apa adanya oleh kontenTahap", () => {
+    const s2 = dasar();
+    const b = butir({ id: "c1", jenis: "info_saat_itu", diketahuiPada: "2021-12-04T07:00:00Z", catatanWaktu: "perkiraan waktu terbit dari nama berkas foto VEN" });
+    s2.tahap[0].butir.push(b);
+    const hasil = kontenTahap(s2, 0).info.find((x) => x.id === "c1");
+    expect(hasil).toEqual(b);
+    expect(hasil?.catatanWaktu).toBe("perkiraan waktu terbit dari nama berkas foto VEN");
+  });
   test("terbit_kemudian tidak pernah muncul di kontenTahap, muncul di kontenDebrief", () => {
     const semua = [...k.peristiwa, ...k.info, ...(k.rekomendasi ? [k.rekomendasi] : []), ...k.panduan];
     expect(semua.some((b) => b.jenis === "terbit_kemudian")).toBe(false);
