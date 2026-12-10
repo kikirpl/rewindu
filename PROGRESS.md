@@ -11,7 +11,7 @@ Hanya koordinator yang mengubah berkas ini, di `main`, setelah setiap merge. For
 | T03 Basis data | selesai (`1cf39a8..d71c0ad`, 5 tes) | Belum direview; masuk review akhir |
 | T03b SQLite bawaan Node | selesai (`c72e235..bfed427`, +1 tes db; main 90 tes) | Claude Code, subagent Sonnet. better-sqlite3 diganti `node:sqlite`; TDD nyata (tes DatabaseSync terlihat gagal dulu) |
 | T04 Klien MAGMA | langkah 1–5 selesai (`8070ee2..09d687f` + T04b `134bed9` + T04c `0a6340d` + T04d `b783346`, 39 tes magma/snapshot; main 108 tes); langkah 6–7 selesai 11 Des (VAR 149, VEN 21, VONA 0, siaran pers 0; GO Semeru 2021); langkah 6–7 menunggu ketua tim | Claude Code, subagent Sonnet. Tes ditulis setelah implementasi; koordinator menguji 6 mutasi (penjaga 60 menit, 401 tanpa login ulang, jeda 1 s, Retry-After, secret di log, login gagal dicatat) dan semuanya tertangkap tes |
-| T05 Validator | selesai (`8070ee2..540ca96` + T05b `981e79a`, 28 tes skenario; main 117 tes) | Claude Code, subagent Sonnet. Belum direview; masuk review akhir |
+| T05 Validator | selesai (`8070ee2..540ca96` + T05b `981e79a` + T05c `045ab4c`, 34 tes skenario; main 123 tes) | Claude Code, subagent Sonnet. Belum direview; masuk review akhir |
 | T06 Mesin sesi | selesai (`8070ee2..2099f7c`, 15 tes sesi; main 58 tes) | Claude Code, subagent Sonnet. Tes ditulis setelah implementasi; koordinator menguji 6 mutasi (fase voting, tahap salah, ruang penuh, opsi tak dikenal, ganti suara, waktu habis) dan semuanya tertangkap tes. Belum direview; masuk review akhir |
 | T07 Akses fasilitator | selesai (`8070ee2..fed8d72`, 6 tes auth; main 24 tes) | Claude Code, subagent Sonnet. Belum direview; masuk review akhir |
 | T08 Server realtime | belum | |
@@ -23,7 +23,7 @@ Hanya koordinator yang mengubah berkas ini, di `main`, setelah setiap merge. For
 | T13 Kepatuhan | belum | |
 | Review akhir | belum | `peninjau-opus` |
 
-Total tes saat ini: 117 lulus (shared 10, server 97, web 4, tools 6) (`npm test`).
+Total tes saat ini: 123 lulus (shared 10, server 103, web 4, tools 6) (`npm test`).
 
 ## Keputusan
 
@@ -81,5 +81,6 @@ Total tes saat ini: 117 lulus (shared 10, server 97, web 4, tools 6) (`npm test`
 - Keputusan (T04d): token yang pernah tersimpan dan sudah lewat 00.00 UTC sesudah tanggal `expired_at` (format `YYYY-MM-DD`, `YYYY-MM-DD HH:MM:SS`, atau ISO) tidak memicu login lagi: kredensial ditandai tidak aktif dan `KredensialTidakAktifError` dilempar; login yang dibalas 401/403 (`LoginKredensialDitolakError`) juga menandai tidak aktif; galat login lain (500, jaringan) tetap mengikuti penjaga 60 menit; `expired_at` kosong/tak terbaca dengan token tersimpan dianggap kedaluwarsa — alasan: spec US6#3 melarang mencoba login setelah kredensial mati; `expired_at "2026-12-13 00:00:00"` berlaku sampai 14 Des 2026 00.00 UTC (07.00 WIB) — risiko: bila panitia memperpanjang kredensial, admin harus menjalankan `magma:reset-tidak-aktif` (tidak login, tidak menghapus `last_login_at`, penjaga 60 menit tetap berlaku). TDD nyata (10 tes terlihat gagal dulu).
 - Keputusan (ketua tim): data korban dijaga lewat checklist T09 (bukan validator) — risiko: bergantung pada disiplin kurasi dan review T09.
 - Opsi konten T09 (belum diputuskan, keputusan tim konten): tahap 6 "5 Des pagi" (`waktu` = `2021-12-04T23:00:00Z`) menampilkan VAR 24 jam 4 Des dan VAR 6 jam pertama 5 Des sebagai info yang baru terbit. Rincian syarat di berkas task T09 sebelum Step 3 — risiko: mengubah struktur 5 tahap di spec dan durasi sesi.
-- Keputusan (T05b): validator menolak, di `tahap[i].butir`, `tahap[i].panduan`, dan `debrief.butir`: `peristiwa` dengan `jenisWaktu: "periode"` tanpa `periode`; `peristiwa` berperiode dengan `waktuKejadian` < `periode.selesai`; butir apa pun dengan `periode.mulai` > `periode.selesai` atau `diketahuiPada` < `periode.selesai`. `filter.ts` tidak berubah (sudah menyaring dengan `waktuKejadian`) — risiko: jenis selain `peristiwa` dengan `jenisWaktu: "periode"` tanpa `periode` tidak ditolak. TDD nyata (7 tes terlihat gagal dulu); fixture lama tidak berubah.
+- Keputusan (T05b): validator menolak, di `tahap[i].butir`, `tahap[i].panduan`, dan `debrief.butir`: `peristiwa` dengan `jenisWaktu: "periode"` tanpa `periode`; `peristiwa` berperiode dengan `waktuKejadian` < `periode.selesai`; butir apa pun dengan `periode.mulai` > `periode.selesai` atau `diketahuiPada` < `periode.selesai`. `filter.ts` tidak berubah (sudah menyaring dengan `waktuKejadian`) — risiko awal (jenis selain `peristiwa` tanpa `periode` lolos) ditutup T05c. TDD nyata (7 tes terlihat gagal dulu); fixture lama tidak berubah.
+- Keputusan (T05c): setiap butir (semua jenis, termasuk `info_saat_itu`, `rekomendasi`, `terbit_kemudian`) dengan `jenisWaktu: "periode"` wajib punya `periode`, di tahap, panduan, dan debrief; aturan `diketahuiPada` ≥ `periode.selesai` terbukti tes untuk semua jenis; satu pesan galat umum `butir <jenis> dengan jenisWaktu "periode" wajib punya periode` — risiko: tidak ada (penolakan disengaja). TDD nyata (4 tes terlihat gagal dulu).
 
