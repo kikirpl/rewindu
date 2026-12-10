@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "description": "Rewindu: putar ulang erupsi, latih keputusan",
   "type": "module",
-  "workspaces": ["packages/*", "apps/*"],
+  "workspaces": ["packages/*", "apps/*", "tools"],
   "scripts": {
     "build": "npm run build --workspaces --if-present",
     "test": "npm test --workspaces --if-present",

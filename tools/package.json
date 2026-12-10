@@ -1,0 +1,17 @@
+{
+  "name": "@rewindu/tools",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Skrip persiapan aset (ubin DEM, basemap). Dijalankan dengan npx tsx, tidak di-bundle ke aplikasi.",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
