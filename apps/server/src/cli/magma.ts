@@ -1,6 +1,6 @@
 import { parseArgs } from "node:util";
 import { createMagmaClient } from "../magma/client.js";
-import { tarikSnapshot, type JenisSnapshot } from "../magma/snapshot.js";
+import { tarikSnapshot, type InfoGagal, type JenisSnapshot } from "../magma/snapshot.js";
 import { ambilStatusTerkini, perbaruiStatus } from "../magma/status.js";
 import type { Konteks, Perintah } from "./konteks.js";
 
@@ -26,18 +26,26 @@ const snapshot: Perintah = {
     const jenis = values.jenis!.split(",").map((s) => s.trim().toLowerCase());
     const salah = jenis.filter((j) => !JENIS_VALID.includes(j));
     if (salah.length) throw new Error(`Jenis tidak dikenal: ${salah.join(", ")} (valid: ${JENIS_VALID.join(", ")})`);
+    const gagal: InfoGagal[] = [];
     const hasil = await tarikSnapshot(klien(k), k.db(), {
       kode: values.kode,
       mulai: values.mulai,
       selesai: values.selesai,
       jenis: jenis as JenisSnapshot[],
       jam: k.jam,
+      padaGagal: (i) => gagal.push(i),
     });
+    const gagalJenis = new Set(gagal.map((g) => g.jenis));
     k.cetak("jenis\trecord");
-    for (const j of jenis) k.cetak(`${j}\t${hasil[j] ?? 0}`);
-    for (const j of jenis) {
-      if (!hasil[j]) k.cetak(`PERINGATAN: 0 record ${j.toUpperCase()} untuk ${values.kode} pada rentang ini`);
+    for (const j of jenis) k.cetak(`${j}\t${hasil[j] ?? 0}${gagalJenis.has(j) ? " (tidak lengkap)" : ""}`);
+    for (const g of gagal) {
+      const lokasi = g.page ? `halaman ${g.page}` : g.path;
+      k.cetak(`GAGAL: ${g.jenis.toUpperCase()} ${lokasi} → HTTP ${g.status} (data jenis ini belum lengkap; jalankan ulang nanti)`);
     }
+    for (const j of jenis) {
+      if (!hasil[j] && !gagalJenis.has(j)) k.cetak(`PERINGATAN: 0 record ${j.toUpperCase()} untuk ${values.kode} pada rentang ini`);
+    }
+    if (gagal.length) throw new Error(`${gagal.length} permintaan gagal pada jenis ${[...gagalJenis].join(", ")}; data belum lengkap`);
   },
 };
 
@@ -49,7 +57,7 @@ const snapshotList: Perintah = {
       ? k.db().prepare("select * from magma_snapshot where volcano_code = ? order by endpoint, id").all(values.kode)
       : k.db().prepare("select * from magma_snapshot order by endpoint, id").all()) as Record<string, unknown>[];
     for (const b of baris) {
-      k.cetak(`${b.request_key}\t${b.endpoint}\t${b.params_json}\t${b.retrieved_at}`);
+      k.cetak(`${b.request_key}\t${b.endpoint}\t${b.params_json}\t${b.http_status}\t${b.retrieved_at}`);
     }
     k.cetak(`${baris.length} snapshot`);
   },
