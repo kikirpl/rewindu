@@ -7,7 +7,27 @@ export type JenisSnapshot = "var" | "ven" | "vona" | "press";
 
 export type InfoGagal = { jenis: string; path: string; page?: number; status: number };
 
-type Body = { data?: unknown[]; links?: { next?: string | null } } | null;
+type Body = { data?: unknown[] } | null;
+
+/** Batas pengaman jumlah halaman per daftar, supaya respons aneh tidak membuat loop tak berujung. */
+export const MAKS_HALAMAN = 200;
+
+const terisi = (v: unknown) => typeof v === "string" ? v !== "" : v != null;
+const kurang = (a: unknown, b: unknown) => typeof a === "number" && typeof b === "number" && a < b;
+
+/** Apakah body paginator (links.next, Laravel polos di tingkat atas, atau meta) menandakan masih ada halaman. */
+export function adaHalamanBerikutnya(body: unknown): boolean {
+  if (body == null || typeof body !== "object") return false;
+  const b = body as Record<string, unknown>;
+  const links = b.links as Record<string, unknown> | null | undefined;
+  const meta = b.meta as Record<string, unknown> | null | undefined;
+  return (
+    terisi(links?.next) ||
+    terisi(b.next_page_url) ||
+    kurang(b.current_page, b.last_page) ||
+    kurang(meta?.current_page, meta?.last_page)
+  );
+}
 
 export function simpanSnapshot(
   db: Db,
@@ -39,6 +59,10 @@ export async function tarikSnapshot(
   const halaman = async (path: string, dasar: Record<string, string | number>, kunci: string) => {
     let jumlah = 0;
     for (let page = 1; ; page++) {
+      if (page > MAKS_HALAMAN) {
+        gagal({ jenis: kunci, path, page, status: 0 });
+        break;
+      }
       const params = { ...dasar, page };
       const r = await client.get(path, params);
       simpanSnapshot(db, jam, { path, params, kode: opts.kode, ...r });
@@ -48,7 +72,7 @@ export async function tarikSnapshot(
       }
       const b = r.body as Body;
       jumlah += Array.isArray(b?.data) ? b.data.length : 0;
-      if (b?.links?.next == null) break;
+      if (!adaHalamanBerikutnya(r.body)) break;
     }
     hasil[kunci] = (hasil[kunci] ?? 0) + jumlah;
     return jumlah;
@@ -59,6 +83,10 @@ export async function tarikSnapshot(
       const params = { volcode: opts.kode, start_date: opts.mulai, end_date: opts.selesai, limit: 100 };
       hasil.press = 0;
       for (let page = 1; ; page++) {
+        if (page > MAKS_HALAMAN) {
+          gagal({ jenis: "press", path: "/v2/press-release", page, status: 0 });
+          break;
+        }
         const p = { ...params, page };
         const r = await client.get("/v2/press-release", p);
         simpanSnapshot(db, jam, { path: "/v2/press-release", params: p, kode: opts.kode, ...r });
@@ -77,7 +105,7 @@ export async function tarikSnapshot(
           simpanSnapshot(db, jam, { path, params: {}, kode: opts.kode, ...d });
           if (!ok(d.status)) gagal({ jenis: "press", path, status: d.status });
         }
-        if (b?.links?.next == null) break;
+        if (!adaHalamanBerikutnya(r.body)) break;
       }
     } else {
       await halaman(

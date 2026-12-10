@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vitest";
 import { openDb } from "../src/db/index.js";
 import { createMagmaClient, requestKey } from "../src/magma/client.js";
-import { tarikSnapshot } from "../src/magma/snapshot.js";
+import { adaHalamanBerikutnya, tarikSnapshot } from "../src/magma/snapshot.js";
 import { ambilStatusTerkini, perbaruiStatus } from "../src/magma/status.js";
 import { main } from "../src/cli/index.js";
 import { jamPalsu, json } from "./helpers-magma.js";
@@ -136,4 +136,73 @@ test("CLI: kegagalan dicetak, tanpa peringatan 0 record untuk jenis gagal, exit 
   keluar.length = 0;
   await main(["snapshot:list", "--kode", "SMR"], k);
   expect(keluar.join("\n")).toMatch(/\t500\t/);
+});
+
+const laravel = (total: number) => (u: URL) => {
+  const p = Number(u.searchParams.get("page") ?? 1);
+  return json({ current_page: p, last_page: total, total, per_page: 1, next_page_url: p < total ? `x?page=${p + 1}` : null, prev_page_url: null, data: [{ id: p }] });
+};
+
+test("paginator Laravel polos (tanpa links) ditarik semua halaman", async () => {
+  const s = siapkan(laravel(3));
+  const r = await tarikSnapshot(s.client, s.db, { ...opts, jenis: ["var"], jam: s.j.jam });
+  expect(r).toEqual({ var: 3 });
+  expect((s.db.prepare("select count(*) c from magma_snapshot").get() as { c: number }).c).toBe(3);
+});
+
+test("format links.next + meta (VEN) tetap benar", async () => {
+  const s = siapkan((u) => {
+    const p = Number(u.searchParams.get("page") ?? 1);
+    return json({ data: [{ id: p }], links: { next: p < 3 ? "x" : null }, meta: { current_page: p, last_page: 3, total: 3 } });
+  });
+  const r = await tarikSnapshot(s.client, s.db, { ...opts, jenis: ["ven"], jam: s.j.jam });
+  expect(r).toEqual({ ven: 3 });
+});
+
+test("hanya meta (tanpa links.next) lanjut selama current_page < last_page", async () => {
+  const s = siapkan((u) => {
+    const p = Number(u.searchParams.get("page") ?? 1);
+    return json({ data: [{ id: p }], meta: { current_page: p, last_page: 3 } });
+  });
+  const r = await tarikSnapshot(s.client, s.db, { ...opts, jenis: ["vona"], jam: s.j.jam });
+  expect(r).toEqual({ vona: 3 });
+});
+
+test("halaman terakhir berhenti (1 halaman, tidak ada permintaan tambahan)", async () => {
+  const s = siapkan(laravel(1));
+  const r = await tarikSnapshot(s.client, s.db, { ...opts, jenis: ["var"], jam: s.j.jam });
+  expect(r).toEqual({ var: 1 });
+  expect((s.db.prepare("select count(*) c from magma_snapshot").get() as { c: number }).c).toBe(1);
+});
+
+test("daftar siaran pers juga mengikuti paginator Laravel polos", async () => {
+  const s = siapkan((u) => {
+    if (!u.pathname.endsWith("/press-release")) return json({ data: {} });
+    const p = Number(u.searchParams.get("page") ?? 1);
+    return json({ current_page: p, last_page: 2, next_page_url: p < 2 ? "x" : null, data: [{ route: `r${p}` }] });
+  });
+  const r = await tarikSnapshot(s.client, s.db, { ...opts, jenis: ["press"], jam: s.j.jam });
+  expect(r.press).toBe(2);
+});
+
+test("batas pengaman 200 halaman melapor lewat padaGagal", async () => {
+  const s = siapkan((u) => json({ data: [{ id: 1 }], next_page_url: "x", current_page: Number(u.searchParams.get("page")), last_page: 9999 }));
+  const gagal: { status: number; page?: number }[] = [];
+  const r = await tarikSnapshot(s.client, s.db, { ...opts, jenis: ["var"], jam: s.j.jam, padaGagal: (i) => gagal.push(i) });
+  expect(r.var).toBe(200);
+  expect(gagal.length).toBe(1);
+});
+
+test("adaHalamanBerikutnya", () => {
+  expect(adaHalamanBerikutnya(null)).toBe(false);
+  expect(adaHalamanBerikutnya("teks")).toBe(false);
+  expect(adaHalamanBerikutnya({})).toBe(false);
+  expect(adaHalamanBerikutnya({ links: { next: "x" } })).toBe(true);
+  expect(adaHalamanBerikutnya({ links: { next: "" } })).toBe(false);
+  expect(adaHalamanBerikutnya({ links: { next: null } })).toBe(false);
+  expect(adaHalamanBerikutnya({ next_page_url: "x" })).toBe(true);
+  expect(adaHalamanBerikutnya({ next_page_url: null, current_page: 10, last_page: 10 })).toBe(false);
+  expect(adaHalamanBerikutnya({ current_page: 1, last_page: 10 })).toBe(true);
+  expect(adaHalamanBerikutnya({ meta: { current_page: 1, last_page: 2 } })).toBe(true);
+  expect(adaHalamanBerikutnya({ meta: { current_page: 2, last_page: 2 } })).toBe(false);
 });
