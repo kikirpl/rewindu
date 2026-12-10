@@ -90,6 +90,7 @@ Tes ini memakai `fetch` palsu. Tidak ada tes yang memanggil API MAGMA asli. Koor
 - Redaksi pino belum dipasang karena Fastify belum ada; klien menerima `log` opsional dan tidak pernah mencatat URL login.
 - Catatan proses: tes T04 ditulis setelah implementasi, sehingga fase "lihat gagal" dari TDD dilewati. Risiko: tes yang tidak pernah terlihat gagal bisa lolos palsu. Koordinator menutupnya dengan mutasi (lihat bagian Bukti).
 - Detail siaran pers diambil dari field `route` (atau `slug`) item daftar. Status terkini dicocokkan lewat field `code`, `kode`, `ga_code`, atau `volcano_code`. Keduanya belum diuji dengan data asli (langkah 6).
+- Perbaikan T04b (kegagalan snapshot): respons non-2xx pada halaman daftar maupun detail siaran pers kini dilaporkan lewat `opts.padaGagal` (opsional, signature `tarikSnapshot` tidak berubah; dipilih karena paling sederhana dan tidak memecah tes lama). CLI `snapshot` mencetak `GAGAL: <JENIS> halaman N → HTTP xxx ...`, menandai baris jenis itu "(tidak lengkap)", tidak mencetak peringatan "0 record" untuk jenis gagal, melanjutkan jenis lain, lalu keluar dengan kode 1. `simpanSnapshot` tidak lagi menimpa record ber-http_status 2xx dengan respons non-2xx (disimpan hanya bila belum ada record atau record lama juga gagal); respons 2xx tetap menimpa dan memperbarui `retrieved_at`. `snapshot:list` menampilkan kolom http_status.
 
 ## Perlu dicek tim
 

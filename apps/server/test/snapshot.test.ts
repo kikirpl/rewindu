@@ -88,3 +88,52 @@ test("CLI: snapshot mencetak tabel dan peringatan 0 record; magma:status tanpa k
   await main(["snapshot:show", "--key", key], k);
   expect(JSON.parse(keluar[0]!)).toBeTruthy();
 });
+
+type Gagal = { jenis: string; path: string; page?: number; status: number };
+const rusakHal2 = (u: URL) => (Number(u.searchParams.get("page") ?? 1) === 2 ? new Response("err", { status: 500 }) : tiga(u));
+
+test("halaman 2 membalas 500: padaGagal dipanggil dan hitungan parsial tetap", async () => {
+  const s = siapkan(rusakHal2);
+  const gagal: Gagal[] = [];
+  const r = await tarikSnapshot(s.client, s.db, { ...opts, jenis: ["var"], jam: s.j.jam, padaGagal: (i: Gagal) => gagal.push(i) });
+  expect(r).toEqual({ var: 1 });
+  expect(gagal).toEqual([{ jenis: "var", path: "/v2/volcano/var/filter", page: 2, status: 500 }]);
+});
+
+test("respons 2xx lama tidak ditimpa tarik ulang yang membalas 500; kegagalan baru tetap tercatat bila belum ada", async () => {
+  let rusak = false;
+  const s = siapkan((u) => (rusak ? new Response("err", { status: 500 }) : tiga(u)));
+  await tarikSnapshot(s.client, s.db, { ...opts, jenis: ["var"], jam: s.j.jam });
+  const sebelum = s.db.prepare("select * from magma_snapshot order by id").all();
+  s.j.majukan(3_600_000);
+  rusak = true;
+  await tarikSnapshot(s.client, s.db, { ...opts, jenis: ["var"], jam: s.j.jam });
+  expect(s.db.prepare("select * from magma_snapshot order by id").all()).toEqual(sebelum);
+  const baru = siapkan(() => new Response("err", { status: 500 }));
+  await tarikSnapshot(baru.client, baru.db, { ...opts, jenis: ["var"], jam: baru.j.jam });
+  expect((baru.db.prepare("select http_status h from magma_snapshot").get() as { h: number }).h).toBe(500);
+});
+
+test("jenis lain tetap ditarik setelah satu jenis gagal; press gagal juga dilaporkan", async () => {
+  const s = siapkan((u) =>
+    u.pathname.includes("/var/") ? new Response("err", { status: 500 }) : u.pathname.endsWith("/press-release") ? new Response("err", { status: 503 }) : tiga(u),
+  );
+  const gagal: Gagal[] = [];
+  const r = await tarikSnapshot(s.client, s.db, { ...opts, jenis: ["var", "ven", "press"], jam: s.j.jam, padaGagal: (i: Gagal) => gagal.push(i) });
+  expect(r.ven).toBe(3);
+  expect(gagal.map((g) => [g.jenis, g.status])).toEqual([["var", 500], ["press", 503]]);
+});
+
+test("CLI: kegagalan dicetak, tanpa peringatan 0 record untuk jenis gagal, exit 1; snapshot:list menampilkan http_status", async () => {
+  const s = siapkan((u) => (u.pathname.includes("/var/") ? new Response("err", { status: 500 }) : tiga(u)));
+  const keluar: string[] = [];
+  const k = { config: { magma: config, statusTtlMenit: 10 } as never, jam: s.j.jam, fetch: s.f as unknown as typeof fetch, db: () => s.db, cetak: (t: string) => keluar.push(t) };
+  expect(await main(["snapshot", "--kode", "SMR", "--mulai", "2021-11-30", "--selesai", "2022-01-01", "--jenis", "var,ven"], k)).toBe(1);
+  const teks = keluar.join("\n");
+  expect(teks).toContain("GAGAL: VAR halaman 1 → HTTP 500");
+  expect(teks).not.toContain("0 record VAR");
+  expect(teks).toContain("ven\t3");
+  keluar.length = 0;
+  await main(["snapshot:list", "--kode", "SMR"], k);
+  expect(keluar.join("\n")).toMatch(/\t500\t/);
+});
