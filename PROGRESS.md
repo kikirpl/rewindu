@@ -1,0 +1,36 @@
+# Progres Rewindu
+
+Hanya koordinator yang mengubah berkas ini, di `main`, setelah setiap merge. Format status: `belum` / `berjalan (branch, commit terakhir)` / `selesai (commit awal..akhir, tes)`.
+
+## Status task
+
+| Task | Status | Catatan |
+|---|---|---|
+| T01 Kerangka repo | selesai (`c7178bf..0e4c1d4`, 3 tes) | Belum direview; masuk review akhir |
+| T02 Skema bersama | selesai (`0e4c1d4..1cf39a8`, 10 tes) | Belum direview; masuk review akhir |
+| T03 Basis data | selesai (`1cf39a8..d71c0ad`, 5 tes) | Belum direview; masuk review akhir |
+| T04 Klien MAGMA | belum | Langkah 6–7 manusia (kredensial di `.env` laptop server) |
+| T05 Validator | belum | |
+| T06 Mesin sesi | belum | |
+| T07 Akses fasilitator | belum | |
+| T08 Server realtime | belum | |
+| T09 Konten Semeru | belum | Manusia; repo harus privat sebelum commit konten MAGMA |
+| T10 Halaman peserta | belum | |
+| T11a Peta: fungsi + skrip | belum | |
+| T11b Peta: layar 3D | belum | |
+| T12 Uji hotspot | belum | Manusia |
+| T13 Kepatuhan | belum | |
+| Review akhir | belum | `peninjau-opus` |
+
+Total tes saat ini: 18 lulus (`npm test`).
+
+## Keputusan
+
+- Keputusan: T1–T3 dikerjakan di workspace cloud, lalu dipindah ke repo ini — pengguna minta T2–T3 dikerjakan sekalian; T1 diperlukan sebagai dasar — risiko: riwayat commit T1–T3 dibuat ulang di repo ini.
+- Keputusan: TypeScript 7 tidak memuat tipe Node otomatis; `"types": ["node"]` ditambahkan di tsconfig server dan shared — risiko: tidak ada.
+- Keputusan: `.superpowers/` ditambahkan ke `.gitignore`; tes konfigurasi tambahan: `MAGMA_APP_ID` kosong dianggap tidak ada — risiko: tidak ada.
+- Keputusan: tes tambahan T02 (jenis butir di luar empat jenis ditolak, enam peran, label WITA/WIT, cek `TZ=UTC`); `Pilihan.id` maks. 8 karakter juga di skema — risiko: tidak ada.
+- Keputusan: `@rewindu/shared` diekspor dari `dist/`, jadi shared harus di-build sebelum server — risiko: lupa build membuat tes server gagal impor.
+- Keputusan: skema SQL disimpan di `apps/server/src/db/schema.ts` (string), bukan `schema.sql`, karena tsc tidak menyalin `.sql` ke `dist` — risiko: tidak ada.
+- Keputusan: kolom `magma_token.tidak_aktif` ditambahkan (dibutuhkan T04 untuk menandai kredensial mati) dan `foreign_keys` aktif — risiko: T04 bisa mengganti nama kolom.
+- Keputusan: repo GitHub `kikirpl/rewindu` saat ini **publik**. Isinya belum mengandung data MAGMA. Wajib dijadikan privat sebelum T09 atau snapshot apa pun di-commit.

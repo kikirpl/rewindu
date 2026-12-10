@@ -5,3 +5,4 @@ Wajib menurut Ketentuan Teknis §9. Tim bertanggung jawab penuh atas seluruh kod
 | Asisten | Kegunaan |
 |---|---|
 | Claude (Anthropic) | Riset kelayakan, penyusunan spesifikasi Spec Kit (constitution, spec, plan, tasks), kerangka kode Task 1–3 (konfigurasi, skema bersama, basis data) beserta tesnya |
+| Claude Code (subagent Sonnet, Haiku, Opus) | Implementasi task gelombang 1–4 sesuai `CLAUDE.md`; setiap task dicatat di `PROGRESS.md` dan `docs/tasks/` |
