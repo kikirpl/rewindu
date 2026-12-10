@@ -230,6 +230,50 @@ describe("laporan berperiode (T05b)", () => {
   });
 });
 
+describe("setiap jenis berjenisWaktu periode wajib punya periode (T05c)", () => {
+  const P = { mulai: "2021-12-04T00:00:00Z", selesai: "2021-12-04T06:00:00Z" };
+  const adaGalatPeriode = (g: string[], id: string, lokasi: string) =>
+    g.some((x) => x.includes(lokasi) && x.includes(id) && x.includes('jenisWaktu "periode" wajib punya periode'));
+
+  test("info_saat_itu periode tanpa periode di tahap.butir ditolak", () => {
+    const s = dasar();
+    s.tahap[0].butir.push(butir({ id: "info-x", jenis: "info_saat_itu", jenisWaktu: "periode" }));
+    expect(adaGalatPeriode(galat(s), "info-x", "tahap[0].butir[1].id")).toBe(true);
+  });
+  test("rekomendasi periode tanpa periode ditolak", () => {
+    const s = dasar();
+    s.tahap[0].butir.push(butir({ id: "rek-x", jenis: "rekomendasi", jenisWaktu: "periode" }));
+    expect(adaGalatPeriode(galat(s), "rek-x", "tahap[0].butir[1].id")).toBe(true);
+  });
+  test("terbit_kemudian periode tanpa periode di debrief.butir ditolak", () => {
+    const s = dasar();
+    s.debrief.butir.push(butir({ id: "tk-x", jenis: "terbit_kemudian", jenisWaktu: "periode" }));
+    expect(adaGalatPeriode(galat(s), "tk-x", "debrief.butir[0].id")).toBe(true);
+  });
+  test("butir tahap.panduan periode tanpa periode ditolak", () => {
+    const s = dasar();
+    s.tahap[0].panduan.push(butir({ id: "pdn-x", jenis: "info_saat_itu", jenisWaktu: "periode" }));
+    expect(adaGalatPeriode(galat(s), "pdn-x", "tahap[0].panduan[0].id")).toBe(true);
+  });
+  test("rekomendasi dan terbit_kemudian berperiode dengan diketahuiPada < periode.selesai ditolak", () => {
+    const s = dasar();
+    s.tahap[0].butir.push(butir({ id: "rek-p", jenis: "rekomendasi", jenisWaktu: "periode", periode: P, diketahuiPada: "2021-12-04T05:00:00Z" }));
+    s.debrief.butir.push(butir({ id: "tk-p", jenis: "terbit_kemudian", jenisWaktu: "periode", periode: P, diketahuiPada: "2021-12-04T05:00:00Z" }));
+    const g = galat(s);
+    expect(g.some((x) => x.includes("rek-p") && x.includes("akhir periode"))).toBe(true);
+    expect(g.some((x) => x.includes("tk-p") && x.includes("akhir periode"))).toBe(true);
+  });
+  test("regresi: jenisWaktu terbit/kejadian tanpa periode lolos; butir berperiode yang benar lolos", () => {
+    const s = dasar();
+    s.tahap[0].butir.push(
+      butir({ id: "info-t", jenis: "info_saat_itu", jenisWaktu: "terbit" }),
+      butir({ id: "rek-p", jenis: "rekomendasi", jenisWaktu: "periode", periode: P, diketahuiPada: P.selesai }),
+    );
+    s.debrief.butir.push(butir({ id: "tk-p", jenis: "terbit_kemudian", jenisWaktu: "periode", periode: P, diketahuiPada: P.selesai }));
+    expect(galat(s)).toEqual([]);
+  });
+});
+
 describe("loader dan terbit", () => {
   function siap() {
     const dir = mkdtempSync(join(tmpdir(), "scn-"));
