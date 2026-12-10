@@ -15,3 +15,4 @@ Wajib menurut Ketentuan Teknis §9. Tim bertanggung jawab penuh atas seluruh kod
 | T05 Validator skenario | Claude Code, subagent Sonnet 5.5 | Validator, filter diketahui-pada, pemuat, perintah CLI `validate/preview/publish/unpublish` beserta tes |
 | T06 Mesin sesi | Claude Code, subagent Sonnet 5.5 | Mesin fase sesi, suara, hasil per peran, ekspor CSV/JSON beserta tes |
 | T04 Klien MAGMA | Claude Code, subagent Sonnet 5.5 | TokenManager, RateLimiter, klien MAGMA, snapshot, status terkini, perintah CLI data beserta tes (fetch dan jam palsu; tanpa kredensial) |
+| T11a Peta: fungsi lapisan + skrip ubin | Claude Code, subagent Opus 5.5 | Fungsi `zonaRekomendasi`, `jalurApg`, `jarakKePuncak`, `daftarUbin`, skrip unduh ubin DEM, panduan ekstrak basemap beserta tes |

@@ -16,13 +16,13 @@ Hanya koordinator yang mengubah berkas ini, di `main`, setelah setiap merge. For
 | T08 Server realtime | belum | |
 | T09 Konten Semeru | belum | Manusia; repo harus privat sebelum commit konten MAGMA |
 | T10 Halaman peserta | belum | |
-| T11a Peta: fungsi + skrip | belum | |
+| T11a Peta: fungsi + skrip | langkah 1–4 selesai (`8070ee2..f44f85a`, 10 tes web/tools; main 85 tes); langkah 5 (unduh aset) menunggu pengguna di laptop server | Claude Code, subagent Opus. Belum direview; masuk review akhir |
 | T11b Peta: layar 3D | belum | |
 | T12 Uji hotspot | belum | Manusia |
 | T13 Kepatuhan | belum | |
 | Review akhir | belum | `peninjau-opus` |
 
-Total tes saat ini: 75 lulus (`npm test`).
+Total tes saat ini: 85 lulus (shared 10, server 65, web 4, tools 6) (`npm test`).
 
 ## Keputusan
 
@@ -57,3 +57,10 @@ Total tes saat ini: 75 lulus (`npm test`).
 - Keputusan: CLI memuat `.env` lewat `process.loadEnvFile` (diabaikan bila tidak ada); `wms:fetch` masih stub karena nama layer KRB belum ada — risiko: tidak ada.
 - Keputusan (perlu dicek di data asli langkah 6): detail siaran pers diambil dari field `route` (atau `slug`) item daftar; status terkini dicocokkan lewat field `code`/`kode`/`ga_code`/`volcano_code` — risiko: bila nama field berbeda, detail siaran pers dilewati atau status terkini kosong; perbaiki setelah melihat keluaran `snapshot:show`.
 - Keputusan: dispatcher CLI gabungan T04/T05/T07 memakai satu `KonteksUmum` (`cetak`, `db`, `config`, `jam`, `fetch`, dibuka saat dibutuhkan) dengan adaptor per bentuk handler; `jalankan()` dan `main()` keduanya diekspor — risiko: tidak ada.
+- Keputusan: `tools/` menjadi workspace npm `@rewindu/tools` (tes dan type-check ikut `npm test`/`npm run build` root) — risiko: tidak ada.
+- Keputusan: `daftarUbin` berada di `tools/fetch-dem-tiles.ts`, bukan `lapisan.ts` (skrip aman diimpor tes) — risiko: bila web butuh, harus dipindah.
+- Keputusan: memakai submodul `@turf/*` 7.5.1 (circle, sector, line-slice-along, distance), bukan `@turf/turf` — bundel lebih kecil — risiko: tidak ada.
+- Keputusan: `apps/web` build = type-check saja (`tsc`, tanpa keluaran); T11b menambah `vite build` — risiko: tidak ada.
+- Keputusan: skrip ubin menulis ke `.part` lalu rename; tidak membaca `.env` (`TILES_DIR` dari environment, bawaan `./data/tiles`) — risiko: bila `TILES_DIR` diubah di `.env`, nilainya harus diset juga saat menjalankan skrip.
+- Keputusan: koordinat GeoJSON `[lon, lat]`; `jalurApg` menganggap garis berurutan hulu→hilir, menolak km ≤ 0, mengembalikan seluruh garis bila lebih pendek — risiko: garis OSM yang arahnya terbalik harus dibalik di T09/T11b.
+- Catatan T11b: basemap PMTiles luring butuh style Protomaps (`@protomaps/basemaps`, BSD-3) plus glyph dan sprite yang di-host sendiri; tanpa itu label peta tidak tampil saat luring.

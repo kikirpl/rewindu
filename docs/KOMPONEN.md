@@ -8,6 +8,10 @@ Wajib menurut Peraturan §6.5 dan Ketentuan Teknis §10.7. Perbarui tabel ini **
 |---|---|---|---|---|
 | better-sqlite3 | 13.2.0 | https://www.npmjs.com/package/better-sqlite3 | MIT | Basis data SQLite (snapshot, sesi, suara) |
 | zod | 4.6.7 | https://www.npmjs.com/package/zod | MIT | Validasi konfigurasi, skema skenario, payload HTTP/socket |
+| @turf/circle | 7.5.1 | https://www.npmjs.com/package/@turf/circle | MIT | Lingkaran zona rekomendasi di peta (web) |
+| @turf/sector | 7.5.1 | https://www.npmjs.com/package/@turf/sector | MIT | Sektor zona rekomendasi di peta (web) |
+| @turf/line-slice-along | 7.5.1 | https://www.npmjs.com/package/@turf/line-slice-along | MIT | Potong alur sungai untuk ilustrasi jalur APG (web) |
+| @turf/distance | 7.5.1 | https://www.npmjs.com/package/@turf/distance | MIT | Jarak lokasi ke puncak, label "dihitung aplikasi" (web) |
 
 ## Alat pengembangan (tidak ikut runtime)
 
@@ -18,6 +22,9 @@ Wajib menurut Peraturan §6.5 dan Ketentuan Teknis §10.7. Perbarui tabel ini **
 | cross-env | 10.1.0 | https://www.npmjs.com/package/cross-env | MIT | Menjalankan tes dengan `TZ=UTC` di semua OS |
 | @types/better-sqlite3 | 9.6.0 | https://www.npmjs.com/package/@types/better-sqlite3 | MIT | Tipe better-sqlite3 |
 | @types/node | 26.6.12 | https://www.npmjs.com/package/@types/node | MIT | Tipe Node.js |
+| @types/geojson | 7946.0.16 | https://www.npmjs.com/package/@types/geojson | MIT | Tipe GeoJSON |
+| tsx | 4.23.15 | https://www.npmjs.com/package/tsx | MIT | Menjalankan `tools/fetch-dem-tiles.ts` |
+| go-pmtiles (CLI `pmtiles`) | dicatat saat ekstrak basemap | https://github.com/protomaps/go-pmtiles | BSD-3-Clause | Ekstrak basemap `data/basemap.pmtiles` (dijalankan manual, bukan paket npm) |
 
 SQLite sendiri (mesin basis data yang dibundel better-sqlite3) berstatus public domain.
 
@@ -26,3 +33,5 @@ SQLite sendiri (mesin basis data yang dibundel better-sqlite3) berstatus public 
 | Nama | Sumber | Lisensi / ketentuan | Dipakai untuk |
 |---|---|---|---|
 | API MAGMA Indonesia (PVMBG) | https://documenter.getpostman.com/view/8106830/2sBY4Mu1rW | Akses terbatas peserta MAGMA API Hackathon 2026 | Data VAR, VEN, VONA, siaran pers, status gunung |
+| AWS Terrain Tiles (Terrarium) | https://registry.opendata.aws/terrain-tiles/ | Data terbuka; SRTM courtesy of the U.S. Geological Survey | Ubin elevasi medan 3D, diunduh sekali ke `data/tiles/` |
+| Protomaps basemap (OpenStreetMap) | https://maps.protomaps.com/builds/ | ODbL (© OpenStreetMap contributors) | Basemap luring `data/basemap.pmtiles` (tanggal build dicatat saat ekstrak) |
