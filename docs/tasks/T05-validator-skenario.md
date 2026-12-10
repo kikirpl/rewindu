@@ -1,7 +1,89 @@
 # T05: Pemuat, validator, dan filter diketahui-pada skenario
 
-**Status:** selesai (menunggu merge)
-**Penanggung jawab di tim (yang menjelaskan ke juri):** (diisi tim)
+**Status:** selesai pada 2026-12-11, commit `8070ee2..540ca96`
+**Penanggung jawab di tim (yang menjelaskan ke juri):** `<diisi tim>`
+
+## Apa yang dibuat
+
+Modul yang membaca berkas skenario (JSON), memeriksanya, lalu menyaring isinya per tahap. Skenario yang lolos bisa diterbitkan lewat CLI admin, dan hanya skenario terbit yang dipakai replay. Tahap tidak boleh menampilkan informasi yang belum diketahui publik pada jam tahap itu.
+
+## Kenapa begini
+
+Constitution Prinsip III: setiap butir konten punya `diketahui_pada`, yaitu kapan informasi itu tersedia untuk publik. Peserta hanya boleh melihat apa yang sudah diketahui pada jam tahap itu. Aturan ini ditegakkan oleh kode dan tes, bukan hanya oleh disiplin penulis konten.
+
+Contoh dari tes, skenario Semeru 4 Des 2021:
+
+- Tahap ada di **14.50 WIB**. Batas rekonstruksi adalah **akhir 4 Des 2021 pukul 23.59 WIB**.
+- Informasi yang terbit pukul **18.00 WIB** tidak muncul di tahap 14.50.
+- Catatan kejadian pukul **15.20 WIB** tidak muncul di tahap 14.50, karena kejadiannya belum terjadi.
+- Catatan kejadian pukul 14.40 WIB yang terbit pukul 17.00 WIB tetap muncul. Kejadiannya sudah lewat, dan terbitnya masih sebelum batas.
+- Catatan yang terbit pukul 09.00 WIB tanggal 5 Des tidak muncul, karena melewati batas rekonstruksi.
+- Rekomendasi yang berlaku adalah yang terakhir terbit sebelum 14.50. Dalam tes, itu rekomendasi yang terbit pukul 13.00 WIB, bukan yang terbit pukul 16.00 WIB.
+- Kajian atau revisi yang terbit kemudian (mis. angka revisi jarak luncur) hanya muncul di debrief, tidak pernah di tahap.
+
+Dengan begitu, angka sementara pada hari kejadian dipakai di tahap, dan angka revisi yang terbit setelahnya hanya ditampilkan saat debrief.
+
+## File yang terlibat
+
+| File | Isinya |
+|---|---|
+| `apps/server/src/scenario/validator.ts` | `validasiSkenario`: cek skema, lalu aturan tambahan. Pesan galat dalam Bahasa Indonesia dan menyebut lokasi, misalnya `tahap[0].butir[1].id` |
+| `apps/server/src/scenario/filter.ts` | `kontenTahap` (filter diketahui-pada per tahap) dan `kontenDebrief` (semua butir, termasuk `terbit_kemudian`) |
+| `apps/server/src/scenario/loader.ts` | `muatSkenario`: membaca semua `*.json` di folder skenario, menghitung hash SHA-256 tiap berkas, lalu memvalidasi |
+| `apps/server/src/scenario/terbit.ts` | `terbitkan`, `cabutTerbit`, `skenarioTerbit`: mencatat status terbit di tabel `scenario_state` |
+| `apps/server/src/cli/skenario.ts` | Perintah `validate`, `preview`, `publish`, `unpublish` |
+| `apps/server/src/cli/index.ts` | Dispatcher CLI yang mendaftarkan perintah di atas |
+| `apps/server/test/scenario.test.ts` | 19 tes untuk filter, validator, loader, terbit, dan CLI |
+
+## Cara kerja
+
+1. **Muat.** `muatSkenario` membaca setiap berkas `.json` di folder skenario dan menghitung hash isinya. Berkas yang bukan JSON valid dicatat sebagai galat, dan tidak ikut diterbitkan.
+2. **Validasi.** `validasiSkenario` memeriksa dua hal:
+   - Bentuk data (skema). Misalnya sumber, waktu, dan jenis butir wajib diisi.
+   - Aturan tambahan:
+     - Butir `terbit_kemudian` tidak boleh ada di dalam tahap.
+     - Butir `peristiwa` wajib punya `waktuKejadian`, dan `diketahuiPada`-nya tidak boleh melewati `batasRekonstruksi`.
+     - Lapisan `garis`, `poligon`, dan `kolom` wajib `ilustrasi: true`. Lapisan `wms` wajib punya field `wms`.
+     - Id lapisan di tahap harus ada di daftar `lapisanPeta`.
+     - Tahap bervoting harus punya 2 sampai 4 pilihan, dan harus punya rekomendasi yang berlaku pada waktu tahap.
+     - Butir `peristiwa` di debrief wajib punya `waktuKejadian`.
+3. **Filter.** `kontenTahap(skenario, i)` menyaring isi tahap ke-`i` dengan aturan berikut.
+
+   | Jenis butir | Tampil di tahap bila |
+   |---|---|
+   | `peristiwa` | Waktu kejadian tidak lebih dari waktu tahap, dan `diketahuiPada` tidak lebih dari batas rekonstruksi |
+   | `info_saat_itu` | `diketahuiPada` tidak lebih dari waktu tahap |
+   | `rekomendasi` | Yang terbaru dengan `diketahuiPada` tidak lebih dari waktu tahap |
+   | `terbit_kemudian` | Tidak pernah. Hanya muncul di debrief |
+
+   Panduan fasilitator juga disaring dengan aturan `diketahuiPada`.
+4. **Terbit.** `publish` menjalankan validasi. Skenario yang lolos dicatat dengan `published = 1` beserta hash berkasnya. Skenario yang gagal dicatat dengan `published = 0`, dan CLI menampilkan galatnya.
+5. **Pakai.** `skenarioTerbit` hanya mengembalikan skenario yang memenuhi tiga syarat: `published = 1`, hash berkas masih sama, dan berkas masih lolos validasi. Jika berkas diedit setelah diterbitkan, skenario otomatis tidak terbit sampai diterbitkan ulang.
+
+## Bukti: tes yang menjaga
+
+| Tes | Yang dibuktikan |
+|---|---|
+| info_saat_itu yang terbit 18.00 WIB tidak muncul di tahap 14.50 | Informasi dari masa depan tidak bocor ke tahap |
+| peristiwa dengan waktuKejadian 15.20 WIB tidak muncul di tahap 14.50 | Kejadian yang belum terjadi tidak ditampilkan |
+| peristiwa terbit 5 Des (lewat batas) tidak muncul | Batas rekonstruksi dipatuhi |
+| rekomendasi = yang terakhir berlaku sebelum waktu tahap | Rekomendasi yang dipilih adalah yang berlaku pada jam itu |
+| panduan disaring diketahui-pada | Panduan fasilitator ikut aturan yang sama |
+| terbit_kemudian tidak pernah muncul di kontenTahap, muncul di kontenDebrief | Revisi hanya tampil saat debrief |
+| validator menolak terbit_kemudian di dalam tahap | Aturan debrief-only ditegakkan saat validasi |
+| validator menolak peristiwa tanpa waktuKejadian | Peristiwa wajib punya waktu kejadian |
+| validator menolak peristiwa yang diketahuiPada lewat batas | Batas rekonstruksi ditegakkan saat validasi |
+| validator menolak tahap bervoting tanpa rekomendasi yang berlaku | Tahap voting selalu punya rekomendasi resmi untuk dibandingkan |
+| validator menolak jumlah pilihan bukan 2-4 | Jumlah pilihan dibatasi |
+| validator menolak lapisan garis/poligon/kolom (bukan wms) dengan ilustrasi:false | Geometri buatan aplikasi wajib berlabel ilustrasi. Lapisan wms lolos |
+| validator menolak lapisan tahap yang tidak ada | Referensi lapisan harus valid |
+| galat skema berbahasa Indonesia dan menyebut path | Hanya memastikan ada galat untuk skema yang rusak (lihat catatan di bawah) |
+| muatSkenario memuat yang valid dan melaporkan yang rusak | Berkas rusak tidak diam-diam hilang |
+| skenario yang berkasnya berubah setelah publish tidak dianggap terbit | Edit berkas setelah terbit mencabut status terbit |
+| publish menolak skenario yang tidak lolos | Skenario rusak tidak bisa terbit |
+| CLI: validate exit 1 bila ada yang gagal, preview mencetak JSON | Perintah CLI bekerja dan kodenya sesuai |
+
+Catatan: dokumen ini disusun dari membaca kode dan tes. Angka 19 tes dan hasil lulus tercatat di `PROGRESS.md`. Perlu dicek tim: tes "galat skema berbahasa Indonesia dan menyebut path" hanya memeriksa bahwa ada galat, belum memeriksa isi pesannya.
 
 ## Keputusan yang diambil saat implementasi
 
@@ -9,7 +91,20 @@
 - Aturan `ilustrasi:true` hanya untuk lapisan `garis`, `poligon`, `kolom` (sesuai tes di berkas task); `titik` dan `wms` tidak dipaksa.
 - Validator juga menolak id lapisan tahap yang tidak ada di `lapisanPeta` dan lapisan `wms` tanpa field `wms`.
 - Logika terbit/cabut-terbit ada di `scenario/terbit.ts`; CLI di `cli/skenario.ts` dengan dispatcher tipis `cli/index.ts`.
+- `skenarioTerbit` mensyaratkan berkas saat ini lolos validasi, bukan hanya hash yang cocok.
+- `publish` tanpa `--id` menerbitkan semua skenario. Skenario yang tidak lolos disimpan dengan `published = 0`.
 
 ## Komponen baru
 
-Tidak ada paket baru.
+Tidak ada paket baru. Satu baris di `package-lock.json` (`hasInstallScript` untuk better-sqlite3) hanya penanda untuk paket yang sudah dipakai sejak T03.
+
+## Kemungkinan pertanyaan juri
+
+1. **Apakah sistem menjamin teks butir sama persis dengan sumber resmi?** — Tidak. Validator hanya memastikan sumber, waktu, dan jenis waktu ada dan konsisten. Kesesuaian teks dengan sumber resmi dicek tim saat menyusun konten (T09).
+2. **Kenapa info yang terbit 18.00 WIB tidak boleh muncul di tahap 14.50?** — Karena pada jam 14.50 informasi itu belum diketahui publik. Menampilkannya berarti peserta melihat masa depan (Prinsip III).
+3. **Bagaimana kalau tim lupa mengisi `diketahuiPada`?** — Skema menolak berkas itu, sehingga tidak bisa diterbitkan.
+4. **Bagaimana dengan angka revisi, misalnya jarak luncur final?** — Angka itu masuk sebagai `terbit_kemudian` dan hanya tampil di debrief. Tahap tetap memakai angka sementara yang berlaku pada hari itu.
+5. **Apa yang terjadi kalau berkas skenario diedit setelah diterbitkan?** — Skenario tidak lagi dianggap terbit, sampai tim menerbitkannya ulang lewat `publish`.
+6. **Kenapa hanya `garis`, `poligon`, dan `kolom` yang dipaksa berlabel ilustrasi?** — Itu keputusan sempit yang diambil saat implementasi. Lapisan `titik` dan `wms` tidak dipaksa. Perlu dicek tim: Prinsip II meminta semua geometri non-resmi berlabel ilustrasi, jadi titik buatan aplikasi perlu dipertimbangkan.
+7. **Bagaimana kalau dua rekomendasi punya waktu terbit yang sama?** — Aturan yang ada tidak mengatur kasus ini. Pilihan yang diambil bergantung pada urutan data. Perlu dicek tim.
+8. **Siapa yang menjalankan validasi dan publish?** — Perintah `validate`, `preview`, dan `publish` dijalankan lewat CLI admin. Siapa di tim yang memegangnya perlu dicek tim.
