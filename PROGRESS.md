@@ -8,13 +8,14 @@ Hanya koordinator yang mengubah berkas ini, di `main`, setelah setiap merge. For
 |---|---|---|
 | T01 Kerangka repo | selesai (`c7178bf..0e4c1d4`, 3 tes) | Belum direview; masuk review akhir |
 | T02 Skema bersama | selesai (`0e4c1d4..1cf39a8`, 10 tes) | Belum direview; masuk review akhir |
+| T02b Catatan waktu butir | selesai (`2cb5c78`, +3 tes shared; main 127 tes) | Claude Code, subagent Sonnet. Field `catatanWaktu` di `Butir` |
 | T03 Basis data | selesai (`1cf39a8..d71c0ad`, 5 tes) | Belum direview; masuk review akhir |
 | T03b SQLite bawaan Node | selesai (`c72e235..bfed427`, +1 tes db; main 90 tes) | Claude Code, subagent Sonnet. better-sqlite3 diganti `node:sqlite`; TDD nyata (tes DatabaseSync terlihat gagal dulu) |
 | T04 Klien MAGMA | langkah 1–5 selesai (`8070ee2..09d687f` + T04b `134bed9` + T04c `0a6340d` + T04d `b783346`, 39 tes magma/snapshot; main 108 tes); langkah 6–7 selesai 11 Des (VAR 149, VEN 21, VONA 0, siaran pers 0; GO Semeru 2021); langkah 6–7 menunggu ketua tim | Claude Code, subagent Sonnet. Tes ditulis setelah implementasi; koordinator menguji 6 mutasi (penjaga 60 menit, 401 tanpa login ulang, jeda 1 s, Retry-After, secret di log, login gagal dicatat) dan semuanya tertangkap tes |
 | T05 Validator | selesai (`8070ee2..540ca96` + T05b `981e79a` + T05c `045ab4c`, 34 tes skenario; main 123 tes) | Claude Code, subagent Sonnet. Belum direview; masuk review akhir |
 | T06 Mesin sesi | selesai (`8070ee2..2099f7c`, 15 tes sesi; main 58 tes) | Claude Code, subagent Sonnet. Tes ditulis setelah implementasi; koordinator menguji 6 mutasi (fase voting, tahap salah, ruang penuh, opsi tak dikenal, ganti suara, waktu habis) dan semuanya tertangkap tes. Belum direview; masuk review akhir |
 | T07 Akses fasilitator | selesai (`8070ee2..fed8d72`, 6 tes auth; main 24 tes) | Claude Code, subagent Sonnet. Belum direview; masuk review akhir |
-| T08 Server realtime | belum | |
+| T08 Server realtime | berjalan (`task/T08-server-realtime`) | Claude Code, subagent Sonnet |
 | T09 Konten Semeru | belum | Manusia; repo harus privat sebelum commit konten MAGMA |
 | T10 Halaman peserta | belum | |
 | T11a Peta: fungsi + skrip | langkah 1–4 selesai (`8070ee2..f44f85a`, 10 tes web/tools; main 85 tes); langkah 5 (unduh aset) menunggu pengguna di laptop server | Claude Code, subagent Opus. Belum direview; masuk review akhir |
@@ -23,7 +24,7 @@ Hanya koordinator yang mengubah berkas ini, di `main`, setelah setiap merge. For
 | T13 Kepatuhan | belum | |
 | Review akhir | belum | `peninjau-opus` |
 
-Total tes saat ini: 123 lulus (shared 10, server 103, web 4, tools 6) (`npm test`).
+Total tes saat ini: 127 lulus (shared 13, server 104, web 4, tools 6) (`npm test`).
 
 ## Keputusan
 
@@ -86,4 +87,5 @@ Total tes saat ini: 123 lulus (shared 10, server 103, web 4, tools 6) (`npm test
 - Keputusan (koordinator, diminta ketua tim): `diketahuiPada` butir VEN diisi bertingkat — (1) waktu terbit eksplisit di payload bila ada, (2) timestamp nama berkas foto VEN (WIB → UTC, hanya bila ≥ waktu kejadian dan < +24 jam), (3) waktu kejadian + 30 menit; (2) dan (3) berlabel perkiraan lewat field baru `catatanWaktu` (T02b). Konstitusi naik ke 1.2.0; spec.md, berkas T09, `docs/API_MAGMA.md` diperbarui — alasan: VEN hanya punya waktu kejadian; contoh VEN 31 Des menunjukkan jeda ±20 menit, jadi +30 menit konservatif; usul "akhir hari" (aturan siaran pers T09) terlalu konservatif dan akan menolak VEN 5 Des pagi untuk opsi tahap 6 — risiko: bila VEN tertentu sebenarnya terbit > 30 menit sesudah kejadian, butir itu bisa tampil sebagai `info_saat_itu` sedikit terlalu awal. Sebagai `peristiwa` (pemakaian utama), tampilnya ditentukan waktu kejadian, jadi tidak terdampak. Tingkat (1) dicek dulu di payload lengkap.
 - Catatan untuk T10 dan T11b: bila butir punya `catatanWaktu`, tampilkan di samping waktunya (lewat `aturTeks`), mis. "terbit ±15.20 WIB (perkiraan: waktu kejadian + 30 menit)".
 - Catatan T09: keluaran `snapshot:show` di Command Prompt merusak `±` menjadi `┬▒`; salin teks verbatim dari payload UTF-8 (`chcp 65001`), bukan dari layar.
+- Keputusan (T02b): `Butir.catatanWaktu: z.string().min(1).optional()` ditambahkan (plan.md diperbarui); tidak ada aturan validator baru — risiko: butir VEN dengan waktu perkiraan tanpa `catatanWaktu` tetap lolos validator; dijaga lewat checklist T09.
 

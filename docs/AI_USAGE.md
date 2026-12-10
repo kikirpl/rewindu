@@ -25,3 +25,5 @@ Wajib menurut Ketentuan Teknis §9. Tim bertanggung jawab penuh atas seluruh kod
 | Keputusan batas rekonstruksi | Claude Code (koordinator, Opus 5.5) | Menerapkan keputusan ketua tim ke constitution 1.1.0, spec, berkas T09, `docs/API_MAGMA.md` |
 | T05b Validator laporan berperiode | Claude Code, subagent Sonnet 5.5 | Validator menegakkan waktu kejadian laporan berperiode = akhir periode; tes |
 | T05c Periode semua jenis butir | Claude Code, subagent Sonnet 5.5 | Kewajiban isian `periode` untuk semua jenis butir berjenis waktu periode; tes |
+| T02b Catatan waktu butir | Claude Code, subagent Sonnet 5.5 | Field `catatanWaktu` di skema butir; tes |
+| Keputusan diketahuiPada VEN | Claude Code (koordinator, Opus 5.5) | Constitution 1.2.0, spec, berkas T09, ringkasan VEN di `docs/API_MAGMA.md` |

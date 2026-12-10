@@ -1,6 +1,6 @@
 # T02b: Catatan waktu perkiraan pada butir
 
-**Status:** selesai pada 2026-12-10, commit lihat `git log task/T02b-catatan-waktu`
+**Status:** selesai pada 2026-12-11, commit `2cb5c78` (branch `task/T02b-catatan-waktu`)
 **Penanggung jawab di tim (yang menjelaskan ke juri):** (diisi tim)
 
 ## Apa yang dibuat
