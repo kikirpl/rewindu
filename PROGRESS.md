@@ -11,7 +11,7 @@ Hanya koordinator yang mengubah berkas ini, di `main`, setelah setiap merge. For
 | T03 Basis data | selesai (`1cf39a8..d71c0ad`, 5 tes) | Belum direview; masuk review akhir |
 | T04 Klien MAGMA | langkah 1–5 selesai (`8070ee2..09d687f`, 17 tes magma/snapshot; main 75 tes); langkah 6–7 menunggu ketua tim | Claude Code, subagent Sonnet. Tes ditulis setelah implementasi; koordinator menguji 6 mutasi (penjaga 60 menit, 401 tanpa login ulang, jeda 1 s, Retry-After, secret di log, login gagal dicatat) dan semuanya tertangkap tes |
 | T05 Validator | selesai (`8070ee2..540ca96`, 19 tes skenario; main 43 tes) | Claude Code, subagent Sonnet. Belum direview; masuk review akhir |
-| T06 Mesin sesi | selesai (`8070ee2..2099f7c`, 14 tes sesi; main 58 tes) | Claude Code, subagent Sonnet. Tes ditulis setelah implementasi (fase "lihat gagal" dilewati). Belum direview; masuk review akhir |
+| T06 Mesin sesi | selesai (`8070ee2..2099f7c`, 15 tes sesi; main 58 tes) | Claude Code, subagent Sonnet. Tes ditulis setelah implementasi; koordinator menguji 6 mutasi (fase voting, tahap salah, ruang penuh, opsi tak dikenal, ganti suara, waktu habis) dan semuanya tertangkap tes. Belum direview; masuk review akhir |
 | T07 Akses fasilitator | selesai (`8070ee2..fed8d72`, 6 tes auth; main 24 tes) | Claude Code, subagent Sonnet. Belum direview; masuk review akhir |
 | T08 Server realtime | belum | |
 | T09 Konten Semeru | belum | Manusia; repo harus privat sebelum commit konten MAGMA |
@@ -49,7 +49,7 @@ Total tes saat ini: 85 lulus (shared 10, server 65, web 4, tools 6) (`npm test`)
 - Keputusan: opsi sah peserta = `pilihanPerPeran[peran]` bila ada, selain itu `pilihan`; `hasil` mengisi nol untuk semua pilihan × peran; ekspor menambah baris `pilihan="-"` "Tidak menjawab" dan kolom `peran` memakai label UI; sel CSV berawalan `= + - @` diberi awalan `'` (cegah injeksi rumus) — risiko: tidak ada.
 - Keputusan: metode tambahan `SesiStore.skenarioDari(sessionId)`; `buat` mengulang ≤ 50 kali bila kode ruang bentrok — risiko: tidak ada.
 - Keputusan: `@rewindu/shared` ditambahkan ke dependensi `apps/server` (sebelumnya hanya lewat hoisting workspace) — risiko: tidak ada.
-- Catatan proses: pelaksana T04 dan T06 menulis implementasi sebelum tes (fase "lihat gagal" TDD dilewati). Koordinator menguji tes keamanan T04 dengan mutasi (lihat baris T04) — risiko: tes yang tidak pernah terlihat gagal bisa lolos palsu; masuk perhatian review akhir.
+- Catatan proses: pelaksana T04 dan T06 menulis implementasi sebelum tes (fase "lihat gagal" TDD dilewati). Koordinator menguji tes T04 dan T06 dengan mutasi (lihat baris tabel) — risiko: tes yang tidak pernah terlihat gagal bisa lolos palsu; masuk perhatian review akhir.
 - Keputusan: jumlah record snapshot per jenis dihitung dari item `data` yang tersimpan, bukan jumlah halaman — risiko: kecil, hanya definisi angka ringkasan.
 - Keputusan: kredensial kosong melempar `KredensialTidakAktifError` tanpa dicatat sebagai percobaan login (tidak memicu jeda 60 menit); galat jaringan saat login diganti pesan generik karena pesan asli bisa memuat URL berisi secret_key — risiko: diagnosis jaringan kurang rinci.
 - Keputusan: token dianggap berlaku sampai 00.00 UTC setelah tanggal `expired_at` (berkas T04) — risiko: tidak ada.
@@ -64,3 +64,6 @@ Total tes saat ini: 85 lulus (shared 10, server 65, web 4, tools 6) (`npm test`)
 - Keputusan: skrip ubin menulis ke `.part` lalu rename; tidak membaca `.env` (`TILES_DIR` dari environment, bawaan `./data/tiles`) — risiko: bila `TILES_DIR` diubah di `.env`, nilainya harus diset juga saat menjalankan skrip.
 - Keputusan: koordinat GeoJSON `[lon, lat]`; `jalurApg` menganggap garis berurutan hulu→hilir, menolak km ≤ 0, mengembalikan seluruh garis bila lebih pendek — risiko: garis OSM yang arahnya terbalik harus dibalik di T09/T11b.
 - Catatan T11b: basemap PMTiles luring butuh style Protomaps (`@protomaps/basemaps`, BSD-3) plus glyph dan sprite yang di-host sendiri; tanpa itu label peta tidak tampil saat luring.
+- Catatan untuk T08 (dari penulis dokumen): belum ada route login/middleware yang memakai `buatSesiAuth`/`cekSesiAuth`/`opsiCookie`; rate limit login 5/menit/IP belum ada; ekspor belum punya route; pemulihan setelah server mati baru diuji dengan satu koneksi db — semuanya cakupan T08.
+- Perlu keputusan tim: hasil per peran bisa membuka pilihan satu orang bila peran itu hanya punya satu peserta (privasi, Prinsip VII). Usul: tampilkan apa adanya di MVP (peserta anonim, tanpa nama) — risiko: di kelompok kecil, pilihan orang bisa ditebak.
+- Penjelasan per task: `docs/tasks/T05`, `T06`, `T07` ditulis `penulis-dokumen-haiku` (Haiku 5.5).
