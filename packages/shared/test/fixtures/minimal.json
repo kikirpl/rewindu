@@ -1,0 +1,62 @@
+{
+  "id": "contoh-minimal",
+  "versi": "0.1.0",
+  "gunung": { "kode": "SMR", "nama": "Semeru", "lon": 112.922, "lat": -8.108 },
+  "tanggalKejadian": "2021-12-04",
+  "zonaWaktu": "Asia/Jakarta",
+  "batasRekonstruksi": "2021-12-04T16:59:59Z",
+  "tahap": [
+    {
+      "id": "pembuka",
+      "judul": "Pembuka",
+      "waktu": "2021-12-04T06:00:00Z",
+      "tokoh": "-",
+      "lokasi": { "nama": "Puncak Semeru", "lon": 112.922, "lat": -8.108 },
+      "kamera": { "zoom": 11, "pitch": 60, "bearing": 0 },
+      "butir": [],
+      "lapisan": [],
+      "panduan": [],
+      "pertanyaanDiskusi": []
+    },
+    {
+      "id": "t1",
+      "judul": "Awan panas teramati",
+      "waktu": "2021-12-04T07:50:00Z",
+      "tokoh": "Penambang pasir di Besuk Kobokan",
+      "lokasi": { "nama": "Besuk Kobokan", "lon": 112.98, "lat": -8.18 },
+      "kamera": { "zoom": 12, "pitch": 65, "bearing": 200 },
+      "butir": [
+        {
+          "id": "b1",
+          "jenis": "peristiwa",
+          "teks": "Contoh teks peristiwa.",
+          "sumber": { "lembaga": "Kementerian ESDM", "judul": "Contoh siaran pers", "url": "https://esdm.go.id/" },
+          "diketahuiPada": "2021-12-04T12:00:00Z",
+          "jenisWaktu": "terbit",
+          "waktuKejadian": "2021-12-04T07:50:00Z"
+        },
+        {
+          "id": "r1",
+          "jenis": "rekomendasi",
+          "teks": "Contoh teks rekomendasi.",
+          "sumber": { "lembaga": "MAGMA Indonesia, PVMBG", "judul": "Contoh VAR" },
+          "diketahuiPada": "2021-12-03T17:00:00Z",
+          "jenisWaktu": "periode"
+        }
+      ],
+      "pertanyaan": "Apa yang kamu lakukan sekarang?",
+      "pilihan": [
+        { "id": "A", "teks": "Pilihan A" },
+        { "id": "B", "teks": "Pilihan B" },
+        { "id": "C", "teks": "Pilihan C" }
+      ],
+      "lapisan": [],
+      "panduan": [],
+      "pertanyaanDiskusi": ["Apa bedanya pilihanmu dengan rekomendasi?"]
+    }
+  ],
+  "debrief": { "butir": [], "lapisan": [], "pertanyaanDiskusi": [] },
+  "lapisanPeta": [],
+  "konflikSumber": [],
+  "atribusiPeta": ["Sumber data: MAGMA Indonesia, PVMBG"]
+}
