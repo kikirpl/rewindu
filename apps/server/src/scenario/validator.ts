@@ -1,4 +1,4 @@
-import { Skenario } from "@rewindu/shared";
+import { Skenario, type Butir } from "@rewindu/shared";
 import { kontenTahap } from "./filter.js";
 
 export type HasilValidasi = { ok: true; skenario: Skenario } | { ok: false; galat: string[] };
@@ -26,6 +26,28 @@ export function validasiSkenario(input: unknown): HasilValidasi {
     if (l.jenis === "wms" && !l.wms) galat.push(`lapisanPeta[${k}].id "${l.id}": lapisan wms wajib punya field wms`);
   });
 
+  /** Aturan laporan berperiode (Prinsip III, Konstitusi 1.1.0): berlaku di tahap.butir, tahap.panduan, dan debrief.butir. */
+  const cekPeriode = (b: Butir, lokasi: string) => {
+    if (b.jenis === "peristiwa" && b.jenisWaktu === "periode" && !b.periode) {
+      galat.push(`${lokasi}: peristiwa dengan jenisWaktu "periode" wajib punya periode (mulai dan selesai)`);
+    }
+    if (!b.periode) return;
+    const selesai = Date.parse(b.periode.selesai);
+    if (Date.parse(b.periode.mulai) > selesai) {
+      galat.push(`${lokasi}: periode.mulai (${b.periode.mulai}) tidak boleh setelah periode.selesai (${b.periode.selesai})`);
+    }
+    if (Date.parse(b.diketahuiPada) < selesai) {
+      galat.push(
+        `${lokasi}: butir berperiode tidak mungkin diketahui sebelum periodenya selesai: diketahuiPada ${b.diketahuiPada} lebih awal dari akhir periode (${b.periode.selesai})`,
+      );
+    }
+    if (b.jenis === "peristiwa" && b.waktuKejadian && Date.parse(b.waktuKejadian) < selesai) {
+      galat.push(
+        `${lokasi}: peristiwa berperiode harus memakai waktuKejadian = akhir periode (${b.periode.selesai}), bukan ${b.waktuKejadian}`,
+      );
+    }
+  };
+
   s.tahap.forEach((t, i) => {
     for (const bagian of ["butir", "panduan"] as const) {
       t[bagian].forEach((b, j) => {
@@ -33,6 +55,7 @@ export function validasiSkenario(input: unknown): HasilValidasi {
         if (b.jenis === "terbit_kemudian") {
           galat.push(`${lokasi}: butir terbit_kemudian tidak boleh ada di dalam tahap (hanya di debrief)`);
         }
+        cekPeriode(b, lokasi);
         if (b.jenis === "peristiwa") {
           if (!b.waktuKejadian) galat.push(`${lokasi}: peristiwa wajib punya waktuKejadian`);
           if (Date.parse(b.diketahuiPada) > batas) {
@@ -60,6 +83,7 @@ export function validasiSkenario(input: unknown): HasilValidasi {
   });
 
   s.debrief.butir.forEach((b, j) => {
+    cekPeriode(b, `debrief.butir[${j}].id "${b.id}"`);
     if (b.jenis === "peristiwa" && !b.waktuKejadian) {
       galat.push(`debrief.butir[${j}].id "${b.id}": peristiwa wajib punya waktuKejadian`);
     }

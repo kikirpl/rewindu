@@ -156,6 +156,80 @@ describe("validasiSkenario", () => {
   });
 });
 
+describe("laporan berperiode (T05b)", () => {
+  const MULAI = "2021-12-03T17:00:00Z";
+  const SELESAI = "2021-12-04T17:00:00Z";
+  const var24 = (p: Partial<Butir> = {}): Butir =>
+    butir({
+      id: "var-0412",
+      jenis: "peristiwa",
+      jenisWaktu: "periode",
+      periode: { mulai: MULAI, selesai: SELESAI },
+      waktuKejadian: SELESAI,
+      diketahuiPada: SELESAI,
+      ...p,
+    });
+
+  test("peristiwa berperiode dengan waktuKejadian sebelum akhir periode ditolak dan menyebut id", () => {
+    const s = dasar();
+    s.batasRekonstruksi = "2021-12-04T23:00:00Z";
+    s.tahap[0].butir.push(var24({ waktuKejadian: W }));
+    const g = galat(s);
+    expect(g.some((x) => x.includes("tahap[0].butir[1].id") && x.includes("var-0412") && x.includes(SELESAI) && x.includes(W))).toBe(true);
+  });
+  test("waktuKejadian = akhir periode lolos; kontenTahap tidak menampilkannya di 14.50 WIB tetapi di tahap 5 Des 06.00 WIB", () => {
+    const s = dasar();
+    s.batasRekonstruksi = "2021-12-04T23:00:00Z";
+    s.tahap[0].butir.push(var24());
+    s.tahap.push({ ...s.tahap[0], id: "t2", waktu: "2021-12-04T23:00:00Z", butir: [var24(), s.tahap[0].butir[0]] });
+    expect(galat(s)).toEqual([]);
+    expect(kontenTahap(s, 0).peristiwa.map((b) => b.id)).not.toContain("var-0412");
+    expect(kontenTahap(s, 1).peristiwa.map((b) => b.id)).toContain("var-0412");
+  });
+  test("peristiwa jenisWaktu periode tanpa periode ditolak", () => {
+    const s = dasar();
+    s.tahap[0].butir.push(var24({ periode: undefined }));
+    expect(galat(s).some((x) => x.includes("var-0412") && x.includes("periode"))).toBe(true);
+  });
+  test("periode.mulai setelah periode.selesai ditolak", () => {
+    const s = dasar();
+    s.tahap[0].butir.push(var24({ periode: { mulai: SELESAI, selesai: MULAI }, waktuKejadian: SELESAI }));
+    expect(galat(s).some((x) => x.includes("var-0412") && x.includes("mulai"))).toBe(true);
+  });
+  test("diketahuiPada sebelum akhir periode ditolak", () => {
+    const s = dasar();
+    s.tahap[0].butir.push(var24({ diketahuiPada: "2021-12-04T10:00:00Z" }));
+    expect(galat(s).some((x) => x.includes("var-0412") && x.includes("diketahuiPada"))).toBe(true);
+  });
+  test("aturan juga berlaku di debrief.butir", () => {
+    const s = dasar();
+    s.debrief.butir.push(var24({ waktuKejadian: W }));
+    expect(galat(s).some((x) => x.includes("debrief.butir[0].id") && x.includes("var-0412") && x.includes("akhir periode"))).toBe(true);
+    const s2 = dasar();
+    s2.debrief.butir.push(var24({ periode: undefined }));
+    expect(galat(s2).some((x) => x.includes("debrief.butir[0].id") && x.includes("periode"))).toBe(true);
+  });
+  test("aturan juga berlaku di tahap.panduan", () => {
+    const s = dasar();
+    s.tahap[0].panduan.push(var24({ waktuKejadian: W }));
+    expect(galat(s).some((x) => x.includes("tahap[0].panduan[0].id") && x.includes("akhir periode"))).toBe(true);
+  });
+  test("info_saat_itu berperiode yang benar tetap lolos (regresi)", () => {
+    const s = dasar();
+    s.tahap[0].butir.push(
+      butir({ id: "info-p", jenis: "info_saat_itu", jenisWaktu: "periode", periode: { mulai: "2021-12-04T00:00:00Z", selesai: "2021-12-04T06:00:00Z" }, diketahuiPada: "2021-12-04T06:00:00Z" }),
+    );
+    expect(galat(s)).toEqual([]);
+  });
+  test("info_saat_itu berperiode dengan diketahuiPada sebelum akhir periode ditolak", () => {
+    const s = dasar();
+    s.tahap[0].butir.push(
+      butir({ id: "info-p", jenis: "info_saat_itu", jenisWaktu: "periode", periode: { mulai: "2021-12-04T00:00:00Z", selesai: "2021-12-04T06:00:00Z" }, diketahuiPada: "2021-12-04T05:00:00Z" }),
+    );
+    expect(galat(s).some((x) => x.includes("info-p") && x.includes("diketahuiPada"))).toBe(true);
+  });
+});
+
 describe("loader dan terbit", () => {
   function siap() {
     const dir = mkdtempSync(join(tmpdir(), "scn-"));
