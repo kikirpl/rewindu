@@ -44,3 +44,23 @@ test("GabungPayload hanya menerima enam peran", () => {
   expect(GabungPayload.safeParse({ peran: "pejabat" }).success).toBe(false);
   expect(LABEL_PERAN.perangkat_desa).toBe("Perangkat desa");
 });
+
+test("butir dengan catatanWaktu lolos dan nilainya terbawa", () => {
+  const f = fixture();
+  const catatan = "perkiraan: waktu kejadian + 30 menit (waktu terbit tidak tercatat)";
+  f.tahap[1].butir[0].catatanWaktu = catatan;
+  const r = Skenario.safeParse(f);
+  expect(r.success).toBe(true);
+  if (r.success) expect(r.data.tahap[1].butir[0].catatanWaktu).toBe(catatan);
+});
+
+test("catatanWaktu kosong ditolak", () => {
+  const f = fixture();
+  f.tahap[1].butir[0].catatanWaktu = "";
+  expect(Skenario.safeParse(f).success).toBe(false);
+});
+
+test("fixture lama tanpa catatanWaktu tetap lolos dan tidak punya field itu", () => {
+  const r = Skenario.parse(fixture());
+  expect(r.tahap[1].butir[0].catatanWaktu).toBeUndefined();
+});

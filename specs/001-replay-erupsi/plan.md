@@ -243,6 +243,7 @@ const Butir = z.object({
   waktuKejadian: z.string().datetime().optional(),
   periode: z.object({ mulai: z.string().datetime(), selesai: z.string().datetime() }).optional(),
   diolah: z.string().optional(),       // mis. "jumlah gempa diolah dari teks VAR"
+  catatanWaktu: z.string().optional(), // keterangan waktu perkiraan, ditampilkan di samping waktu
 });
 
 const Pilihan = z.object({ id: z.string(), teks: z.string() });
