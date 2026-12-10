@@ -68,3 +68,21 @@ test("opsiCookie(false).secure === false; opsiCookie(true).secure === true", () 
   expect(opsiCookie(true).secure).toBe(true);
   expect(opsiCookie(false)).toMatchObject({ httpOnly: true, sameSite: "strict", path: "/", maxAge: 28800 });
 });
+
+import { jalankan } from "../src/cli/index.js";
+
+test("CLI code:create mencetak kode sekali, code:list tidak menampilkannya, code:revoke mencabut", async () => {
+  const db = openDb(":memory:");
+  const out: string[] = [];
+  const ctx = { db, cetak: (s: string) => out.push(s) };
+  expect(await jalankan(["code:create", "--label", "Guru SMPN 1", "--hari", "7"], ctx)).toBe(0);
+  const kode = out.find((l) => l.length === 10 && [...l].every((c) => ALFABET_KODE.includes(c)))!;
+  expect(kode).toBeDefined();
+  out.length = 0;
+  await jalankan(["code:list"], ctx);
+  expect(out.join("\n")).toContain("Guru SMPN 1");
+  expect(out.join("\n")).not.toContain(kode);
+  expect(await jalankan(["code:revoke", "--id", "1"], ctx)).toBe(0);
+  expect(verifikasiKodeAkses(db, kode, { now: () => new Date(), sleep: async () => {} })).toBeNull();
+  expect(await jalankan(["code:revoke", "--id", "99"], ctx)).toBe(1);
+});
