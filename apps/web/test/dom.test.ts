@@ -23,3 +23,10 @@ test("pasangBanner memuat format banner wajib (Global Constraints)", () => {
   pasangBanner(el, "4 Des 2021");
   expect(el.textContent).toBe("REPLAY HISTORIS 4 Des 2021 · bukan status terkini · bukan kanal peringatan resmi PVMBG");
 });
+
+test("pasangBanner tanpa tanggal tetap memuat peringatan dan atribusi", () => {
+  const el = document.createElement("header");
+  pasangBanner(el);
+  expect(el.textContent).toBe("REPLAY HISTORIS, bukan status terkini, bukan kanal peringatan resmi PVMBG · MAGMA Indonesia, PVMBG");
+  expect(el.textContent).not.toContain("undefined");
+});

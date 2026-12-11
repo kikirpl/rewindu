@@ -13,7 +13,11 @@ export function daftarkanRutePeserta(app: FastifyInstance, k: KonteksServer): vo
       const { roomCode } = req.params as { roomCode: string };
       if (!POLA_KODE.test(roomCode.toUpperCase())) return { ada: false };
       const sesi = k.store.ambilDariKode(roomCode);
-      return { ada: Boolean(sesi && !sesi.ditutup) };
+      if (!sesi) return { ada: false };
+      if (sesi.ditutup) return { ada: false, ditutup: true };
+      // Tanggal dan zona berasal dari skenario terbit (tidak rahasia); dipakai untuk banner sebelum socket tersambung.
+      const sk = k.ambilSkenario(sesi.scenarioId);
+      return { ada: true, tanggalKejadian: sk.tanggalKejadian, zonaWaktu: sk.zonaWaktu };
     },
   );
 }

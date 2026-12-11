@@ -30,3 +30,5 @@ Wajib menurut Ketentuan Teknis §9. Tim bertanggung jawab penuh atas seluruh kod
 | T08 Server realtime | Claude Code, subagent Sonnet 5.5 | Server Fastify, route REST, Socket.IO, timer, rate limit, redaksi log beserta 22 tes integrasi |
 | Penjelasan T08 | Claude Code, subagent Haiku 5.5 | `docs/tasks/T08-server-realtime.md` untuk anggota tim dan juri |
 | T10 Halaman peserta | Claude Code, subagent Haiku 5.5 | Halaman ponsel peserta, util `aturTeks`/`buatDeviceId`/`pasangBanner`, konfigurasi Vite beserta tes |
+| Penjelasan T10 | Claude Code, subagent Haiku 5.5 | `docs/tasks/T10-halaman-peserta.md` untuk anggota tim dan juri |
+| T10b Perbaikan halaman peserta | Claude Code, subagent Sonnet 5.5 | Banner di setiap layar, label jenis waktu, pesan sesi selesai, tombol nonaktif saat waktu habis, kontrak `/api/join` beserta tes |

@@ -381,9 +381,10 @@ describe("REST dan konfigurasi", () => {
     const { cookie } = await siapkanFasil(s);
     const { sessionId, roomCode } = await buatSesi(s, cookie);
     expect(await fetch(`${s.base}/api/join/XXXXXX`).then((r) => r.text())).toBe('{"ada":false}');
-    expect(await fetch(`${s.base}/api/join/${roomCode}`).then((r) => r.json())).toEqual({ ada: true });
+    expect(await fetch(`${s.base}/api/join/${roomCode}`).then((r) => r.json())).toEqual({ ada: true, tanggalKejadian: "4 Des 2021", zonaWaktu: "Asia/Jakarta" });
     s.db.prepare("update session set phase='ditutup', closed_at='x' where id = ?").run(sessionId);
-    expect(await fetch(`${s.base}/api/join/${roomCode}`).then((r) => r.json())).toEqual({ ada: false });
+    // ruang tertutup: hanya penanda, tanpa data lain
+    expect(await fetch(`${s.base}/api/join/${roomCode}`).then((r) => r.text())).toBe('{"ada":false,"ditutup":true}');
   });
 
   test("ekspor csv dan json hanya untuk fasil", async () => {
