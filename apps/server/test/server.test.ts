@@ -485,8 +485,11 @@ describe("REST dan konfigurasi", () => {
     expect(log).toContain('"method":"GET"');
     expect(log).not.toContain("remoteAddress");
     expect(log).not.toContain("remotePort");
-    expect(log).not.toContain("127.0.0.1");
     expect(log).not.toContain("203.0.113.77");
+    // Baris "Server listening" memuat alamat server sendiri; baris permintaan tidak boleh memuat IP klien.
+    const baris = log.split("\n").filter((l) => l.includes('"reqId"'));
+    expect(baris.length).toBeGreaterThan(0);
+    for (const l of baris) expect(l).not.toContain("127.0.0.1");
   });
 });
 

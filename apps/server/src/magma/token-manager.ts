@@ -77,8 +77,20 @@ export class TokenManager {
     if (boleh && this.jam.now().getTime() < boleh.getTime()) throw new LoginDitolakError(boleh);
 
     const mulai = this.jam.now().toISOString();
-    // Reservasi ditulis SEBELUM login: proses lain (atau crash di tengah login) tidak bisa login ulang dalam 60 menit.
-    this.tulis({ last_login_at: mulai });
+    // Reservasi atomik (satu pernyataan UPDATE bersyarat) SEBELUM login: antarproses hanya satu pemenang;
+    // proses lain, atau crash di tengah login, tidak bisa login ulang dalam 60 menit.
+    const batas = new Date(this.jam.now().getTime() - JEDA_LOGIN_MS).toISOString();
+    this.db.prepare("insert or ignore into magma_token (id) values (1)").run();
+    const menang = this.db
+      .prepare("update magma_token set last_login_at = ? where id = 1 and (last_login_at is null or last_login_at <= ?)")
+      .run(mulai, batas);
+    if (Number(menang.changes) === 0) {
+      // Kalah: proses lain baru saja login/mereservasi. Pakai token barunya bila sudah ada.
+      const t = this.baca();
+      if (t?.tidak_aktif) throw new KredensialTidakAktifError();
+      if (t && this.masihBerlaku(t)) return t.token as string;
+      throw new LoginDitolakError(this.bolehLoginPada(t) ?? new Date(this.jam.now().getTime() + JEDA_LOGIN_MS));
+    }
     const p = (async () => {
       await null; // pastikan loginBerjalan terpasang sebelum finally berjalan
       try {

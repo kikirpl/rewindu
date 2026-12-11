@@ -22,6 +22,8 @@ const salinTanpaToken: Perintah = {
     const salinan = openDb(tujuanAbs);
     try {
       salinan.exec("update magma_token set token = null, expired_at = null");
+      // Salinan dibagikan ke penulis konten: data per peserta (privasi, Prinsip V) tidak ikut.
+      for (const t of ["vote", "stage_lock", "participant"]) salinan.exec(`delete from ${t}`);
       // Bersihkan sisa halaman lama agar byte token tidak tertinggal di berkas.
       salinan.exec("PRAGMA wal_checkpoint(TRUNCATE)");
       salinan.exec("PRAGMA journal_mode = DELETE");
