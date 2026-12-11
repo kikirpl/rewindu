@@ -3,6 +3,7 @@ import type { SesiStore } from "./store.js";
 
 type Baris = { tahap: number; judul: string; pilihan: string; teks_pilihan: string; peran: string; jumlah: number };
 
+/** T06d: kolom tahap = index tahap (tahap 0 = pembuka tanpa voting, jadi tahap voting pertama bernomor 1). */
 function kumpulBaris(store: SesiStore, sessionId: string): Baris[] {
   const skenario = store.skenarioDari(sessionId);
   const baris: Baris[] = [];
@@ -14,11 +15,11 @@ function kumpulBaris(store: SesiStore, sessionId: string): Baris[] {
     for (const d of Object.values(t.pilihanPerPeran ?? {})) for (const o of d) if (!teks.has(o.id)) teks.set(o.id, o.teks);
     for (const [id, perPeran] of Object.entries(h.perPilihan)) {
       for (const [peran, jumlah] of Object.entries(perPeran) as [KelompokHasil, number][]) {
-        baris.push({ tahap: i + 1, judul: t.judul, pilihan: id, teks_pilihan: teks.get(id) ?? "", peran: LABEL_KELOMPOK[peran], jumlah });
+        baris.push({ tahap: i, judul: t.judul, pilihan: id, teks_pilihan: teks.get(id) ?? "", peran: LABEL_KELOMPOK[peran], jumlah });
       }
     }
     for (const [peran, jumlah] of Object.entries(h.tidakMenjawab) as [KelompokHasil, number][]) {
-      baris.push({ tahap: i + 1, judul: t.judul, pilihan: "-", teks_pilihan: "Tidak menjawab", peran: LABEL_KELOMPOK[peran], jumlah });
+      baris.push({ tahap: i, judul: t.judul, pilihan: "-", teks_pilihan: "Tidak menjawab", peran: LABEL_KELOMPOK[peran], jumlah });
     }
   });
   return baris;

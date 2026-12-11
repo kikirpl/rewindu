@@ -15,6 +15,7 @@ const skenario = {
   id: "sk", versi: "1", gunung: { kode: "SMR", nama: "Semeru", lon: 112, lat: -8 }, tanggalKejadian: "4 Des 2021", zonaWaktu: "Asia/Jakarta",
   batasRekonstruksi: "2021-12-04T12:00:00Z",
   tahap: [
+    { ...tahapDasar, id: "t0", judul: "Pembuka" }, // tahap 0 = pembuka tanpa voting (T06d)
     { ...tahapDasar, id: "t1", judul: "Satu", pertanyaan: "Apa?", pilihan: [{ id: "A", teks: "Satu A" }, { id: "B", teks: "Dengan, \"koma\"" }] },
     { ...tahapDasar, id: "t2", judul: "Dua" },
   ],
@@ -31,7 +32,7 @@ let jam: ReturnType<typeof jamPalsu>;
 let store: SesiStore;
 const skenarioDuaVoting = {
   ...skenario, id: "sk3",
-  tahap: [skenario.tahap[0], { ...skenario.tahap[0], id: "t2v", judul: "Dua" }],
+  tahap: [skenario.tahap[0], skenario.tahap[1], { ...skenario.tahap[1], id: "t2v", judul: "Dua" }],
 } as unknown as Skenario;
 const ambil = (id: string) => { if (id === "sk3") return skenarioDuaVoting; if (id !== "sk") throw new Error("tak ada"); return skenario; };
 beforeEach(() => { db = openDb(":memory:"); jam = jamPalsu(); store = new SesiStore(db, jam, ambil); });
@@ -48,7 +49,7 @@ test("urutan lengkap satu tahap berjalan", () => {
   const urut = [["mulai", "pembuka"], ["tahapBerikutnya", "pengantar"], ["bukaVoting", "voting"], ["kunci", "terkunci"],
     ["bukaHasil", "hasil"], ["bukaRekomendasi", "rekomendasi"], ["bukaPanduan", "panduan"], ["tahapBerikutnya", "pengantar"]] as const;
   for (const [aksi, fase] of urut) expect(store.transisi(s.id, aksi).fase).toBe(fase);
-  expect(store.ambil(s.id)!.tahapIndex).toBe(1);
+  expect(store.ambil(s.id)!.tahapIndex).toBe(2);
   // tahap tanpa pertanyaan melompat; bukaVoting ditolak
   expect(() => store.transisi(s.id, "bukaVoting")).toThrow(TransisiIlegalError);
   expect(store.transisi(s.id, "tahapBerikutnya").fase).toBe("debrief");
@@ -78,26 +79,26 @@ test("kunciJikaWaktuHabis mengunci setelah batasWaktu lewat, tidak sebelumnya", 
 test("pilih di luar fase voting ditolak", () => {
   const s = store.buat("sk", 1);
   const { participantId } = store.gabung(s.id, "d1", "warga");
-  expect(() => store.pilih(s.id, participantId, 0, "A")).toThrow(PilihanDitolakError);
+  expect(() => store.pilih(s.id, participantId, 1, "A")).toThrow(PilihanDitolakError);
   store.transisi(s.id, "mulai"); store.transisi(s.id, "tahapBerikutnya"); store.transisi(s.id, "bukaVoting");
-  store.pilih(s.id, participantId, 0, "A");
+  store.pilih(s.id, participantId, 1, "A");
   store.transisi(s.id, "kunci");
-  expect(() => store.pilih(s.id, participantId, 0, "B")).toThrow(PilihanDitolakError);
+  expect(() => store.pilih(s.id, participantId, 1, "B")).toThrow(PilihanDitolakError);
 });
 
 test("pilih setelah waktu habis ditolak walau belum dikunci manual", () => {
   const s = keVoting();
   const { participantId } = store.gabung(s.id, "d1", "warga");
   jam.t += 61_000;
-  expect(() => store.pilih(s.id, participantId, 0, "A")).toThrow(PilihanDitolakError);
+  expect(() => store.pilih(s.id, participantId, 1, "A")).toThrow(PilihanDitolakError);
 });
 
 test("ganti pilihan menimpa, bukan menambah", () => {
   const s = keVoting();
   const { participantId } = store.gabung(s.id, "d1", "warga");
-  store.pilih(s.id, participantId, 0, "A");
-  store.pilih(s.id, participantId, 0, "B");
-  const h = store.hasil(s.id, 0);
+  store.pilih(s.id, participantId, 1, "A");
+  store.pilih(s.id, participantId, 1, "B");
+  const h = store.hasil(s.id, 1);
   expect(h.perPilihan.A!.warga).toBe(0);
   expect(h.perPilihan.B!.warga).toBe(1);
   expect(store.jumlahMenjawab(s.id)).toEqual({ menjawab: 1, total: 1 });
@@ -106,9 +107,9 @@ test("ganti pilihan menimpa, bukan menambah", () => {
 test("optionId yang tidak ada di tahap aktif ditolak; tahapIndex salah ditolak", () => {
   const s = keVoting();
   const { participantId } = store.gabung(s.id, "d1", "warga");
-  expect(() => store.pilih(s.id, participantId, 0, "Z")).toThrow(PilihanDitolakError);
-  expect(() => store.pilih(s.id, participantId, 1, "A")).toThrow(PilihanDitolakError);
-  expect(() => store.pilih(s.id, "asing", 0, "A")).toThrow(PilihanDitolakError);
+  expect(() => store.pilih(s.id, participantId, 1, "Z")).toThrow(PilihanDitolakError);
+  expect(() => store.pilih(s.id, participantId, 2, "A")).toThrow(PilihanDitolakError);
+  expect(() => store.pilih(s.id, "asing", 1, "A")).toThrow(PilihanDitolakError);
 });
 
 test("gabung ulang deviceId sama → participantId sama, baru=false", () => {
@@ -132,9 +133,9 @@ test("hasil memecah per peran dan menghitung tidakMenjawab", () => {
   const g = store.gabung(s.id, "d2", "guru").participantId;
   store.gabung(s.id, "d3", "guru");
   store.gabung(s.id, "d4", "pelajar");
-  store.pilih(s.id, w, 0, "A");
-  store.pilih(s.id, g, 0, "A");
-  const h = store.hasil(s.id, 0);
+  store.pilih(s.id, w, 1, "A");
+  store.pilih(s.id, g, 1, "A");
+  const h = store.hasil(s.id, 1);
   expect(h.perPilihan.A).toMatchObject({ warga: 1, guru: 1, pelajar: 0 });
   expect(h.perPilihan.B!.warga).toBe(0);
   expect(h.tidakMenjawab).toMatchObject({ guru: 1, pelajar: 1, warga: 0, lainnya: 0 });
@@ -143,29 +144,29 @@ test("hasil memecah per peran dan menghitung tidakMenjawab", () => {
 
 test("pilihanPerPeran dipakai untuk peran terkait", () => {
   const sk = structuredClone(skenario);
-  sk.tahap[0]!.pilihanPerPeran = { guru: [{ id: "G", teks: "Khusus guru" }] };
+  sk.tahap[1]!.pilihanPerPeran = { guru: [{ id: "G", teks: "Khusus guru" }] };
   const st = new SesiStore(db, jam, () => sk);
   const s = st.buat("sk", 1);
   st.transisi(s.id, "mulai"); st.transisi(s.id, "tahapBerikutnya"); st.transisi(s.id, "bukaVoting");
   const g = st.gabung(s.id, "d1", "guru").participantId;
   const w = st.gabung(s.id, "d2", "warga").participantId;
-  st.pilih(s.id, g, 0, "G");
-  expect(() => st.pilih(s.id, g, 0, "A")).toThrow(PilihanDitolakError);
-  st.pilih(s.id, w, 0, "A");
-  expect(st.hasil(s.id, 0).perPilihan.G!.guru).toBe(1);
+  st.pilih(s.id, g, 1, "G");
+  expect(() => st.pilih(s.id, g, 1, "A")).toThrow(PilihanDitolakError);
+  st.pilih(s.id, w, 1, "A");
+  expect(st.hasil(s.id, 1).perPilihan.G!.guru).toBe(1);
 });
 
 test("store baru pada db yang sama memulihkan fase, tahap, batasWaktu, dan suara", () => {
   const s = keVoting();
   const p = store.gabung(s.id, "d1", "warga").participantId;
-  store.pilih(s.id, p, 0, "B");
+  store.pilih(s.id, p, 1, "B");
   const sebelum = store.ambil(s.id)!;
   jam.t += 10_000;
   const store2 = new SesiStore(db, jam, ambil);
   const sesudah = store2.ambilDariKode(sebelum.kodeRuang)!;
   expect(sesudah).toEqual(sebelum);
   expect(sesudah.batasWaktu).toBe(sebelum.batasWaktu);
-  expect(store2.hasil(s.id, 0).perPilihan.B!.warga).toBe(1);
+  expect(store2.hasil(s.id, 1).perPilihan.B!.warga).toBe(1);
   expect(store2.gabung(s.id, "d1", "warga")).toEqual({ participantId: p, baru: false });
 });
 
@@ -184,7 +185,7 @@ describe("ekspor", () => {
     const a = store.gabung(s.id, "DEVICE-RAHASIA", "warga");
     store.gabung(s.id, "d-w2", "warga");
     store.gabung(s.id, "d-w3", "warga"); // 3 warga: tidak digabung (T06b)
-    store.pilih(s.id, a.participantId, 0, "B");
+    store.pilih(s.id, a.participantId, 1, "B");
     const csv = eksporCsv(store, s.id);
     const baris = csv.trim().split("\n");
     expect(baris[0]).toBe("tahap,judul,pilihan,teks_pilihan,peran,jumlah");
@@ -203,7 +204,7 @@ describe("ekspor", () => {
 describe("T08b I-5: tabel mesin fase", () => {
   const AKSI = ["mulai", "tahapBerikutnya", "bukaVoting", "kunci", "bukaHasil", "bukaRekomendasi", "bukaPanduan", "debrief", "tutup"] as const;
   type Aksi = (typeof AKSI)[number];
-  const skenarioSatu = { ...skenario, id: "sk1", tahap: [skenario.tahap[0]!] } as unknown as Skenario; // tahap terakhir BERISI pertanyaan
+  const skenarioSatu = { ...skenario, id: "sk1", tahap: [skenario.tahap[0]!, skenario.tahap[1]!] } as unknown as Skenario; // tahap terakhir BERISI pertanyaan
   const ambilBanyak = (id: string) => (id === "sk1" ? skenarioSatu : ambil(id));
   const jalur: Record<string, { sk: string; aksi: Aksi[] }> = {
     lobi: { sk: "sk", aksi: [] },
@@ -222,16 +223,16 @@ describe("T08b I-5: tabel mesin fase", () => {
   // Hasil yang diharapkan menurut plan.md "Mesin fase": aksi yang sah -> [fase, tahapIndex]; sisanya ilegal.
   const sah: Record<string, Partial<Record<Aksi, [string, number]>>> = {
     lobi: { mulai: ["pembuka", 0], tutup: ["ditutup", 0] },
-    pembuka: { tahapBerikutnya: ["pengantar", 0], tutup: ["ditutup", 0] },
-    pengantar_pertanyaan: { bukaVoting: ["voting", 0], tutup: ["ditutup", 0] },
-    voting: { kunci: ["terkunci", 0], tutup: ["ditutup", 0] },
-    terkunci: { bukaHasil: ["hasil", 0], tutup: ["ditutup", 0] },
-    hasil: { bukaRekomendasi: ["rekomendasi", 0], tutup: ["ditutup", 0] },
-    rekomendasi: { bukaPanduan: ["panduan", 0], tutup: ["ditutup", 0] },
-    panduan_bukan_terakhir: { tahapBerikutnya: ["pengantar", 1], tutup: ["ditutup", 0] },
-    panduan_terakhir: { tahapBerikutnya: ["debrief", 0], debrief: ["debrief", 0], tutup: ["ditutup", 0] },
-    pengantar_terakhir_tanpa_pertanyaan: { tahapBerikutnya: ["debrief", 1], debrief: ["debrief", 1], tutup: ["ditutup", 1] },
-    debrief: { tutup: ["ditutup", 1] },
+    pembuka: { tahapBerikutnya: ["pengantar", 1], tutup: ["ditutup", 0] }, // T06d: tidak ada pengantar tahap 0
+    pengantar_pertanyaan: { bukaVoting: ["voting", 1], tutup: ["ditutup", 1] },
+    voting: { kunci: ["terkunci", 1], tutup: ["ditutup", 1] },
+    terkunci: { bukaHasil: ["hasil", 1], tutup: ["ditutup", 1] },
+    hasil: { bukaRekomendasi: ["rekomendasi", 1], tutup: ["ditutup", 1] },
+    rekomendasi: { bukaPanduan: ["panduan", 1], tutup: ["ditutup", 1] },
+    panduan_bukan_terakhir: { tahapBerikutnya: ["pengantar", 2], tutup: ["ditutup", 1] },
+    panduan_terakhir: { tahapBerikutnya: ["debrief", 1], debrief: ["debrief", 1], tutup: ["ditutup", 1] },
+    pengantar_terakhir_tanpa_pertanyaan: { tahapBerikutnya: ["debrief", 2], debrief: ["debrief", 2], tutup: ["ditutup", 2] },
+    debrief: { tutup: ["ditutup", 2] },
     ditutup: {},
   };
 
@@ -295,7 +296,7 @@ describe("T08b I-4: sesi tidak aktif 6 jam ditutup (FR-011)", () => {
     const s = keVoting();
     const p = store.gabung(s.id, "d1", "warga").participantId;
     jam.t += 30_000;
-    store.pilih(s.id, p, 0, "A");
+    store.pilih(s.id, p, 1, "A");
     const la = (db.prepare("select last_active_at from session where id = ?").get(s.id) as { last_active_at: string }).last_active_at;
     expect(la).toBe(new Date(jam.t).toISOString());
   });
@@ -309,7 +310,7 @@ describe("T08b I-4: sesi tidak aktif 6 jam ditutup (FR-011)", () => {
 });
 
 describe("T08b Minor 5: peserta yang gabung sesudah voting selesai tidak dihitung tidak menjawab", () => {
-  const sk2 = { ...skenario, id: "sk2", tahap: [skenario.tahap[0]!, { ...skenario.tahap[0]!, id: "t1b", judul: "Satu b" }] } as unknown as Skenario;
+  const sk2 = { ...skenario, id: "sk2", tahap: [skenario.tahap[0]!, skenario.tahap[1]!, { ...skenario.tahap[1]!, id: "t1b", judul: "Satu b" }] } as unknown as Skenario;
   const ambil2 = (id: string) => (id === "sk2" ? sk2 : ambil(id));
 
   test("hasil per tahap", () => {
@@ -318,17 +319,17 @@ describe("T08b Minor 5: peserta yang gabung sesudah voting selesai tidak dihitun
     st.transisi(s.id, "mulai"); st.transisi(s.id, "tahapBerikutnya"); st.transisi(s.id, "bukaVoting");
     const a = st.gabung(s.id, "d1", "warga").participantId;
     st.gabung(s.id, "d2", "guru"); // gabung saat voting, tidak menjawab: tetap dihitung
-    st.pilih(s.id, a, 0, "A");
+    st.pilih(s.id, a, 1, "A");
     jam.t += 5_000;
     st.transisi(s.id, "kunci");
     jam.t += 5_000;
     st.gabung(s.id, "d3", "pelajar"); // gabung sesudah dikunci
-    expect(st.hasil(s.id, 0).tidakMenjawab).toMatchObject({ guru: 1, pelajar: 0, warga: 0 });
+    expect(st.hasil(s.id, 1).tidakMenjawab).toMatchObject({ guru: 1, pelajar: 0, warga: 0 });
     for (const x of ["bukaHasil", "bukaRekomendasi", "bukaPanduan", "tahapBerikutnya", "bukaVoting"] as const) st.transisi(s.id, x);
     // tahap 2: pelajar sudah ada sebelum voting dibuka, jadi dihitung
-    expect(st.hasil(s.id, 1).tidakMenjawab).toMatchObject({ guru: 1, pelajar: 1, warga: 1 });
+    expect(st.hasil(s.id, 2).tidakMenjawab).toMatchObject({ guru: 1, pelajar: 1, warga: 1 });
     // tahap 1 tetap tidak menghitung pelajar
-    expect(st.hasil(s.id, 0).tidakMenjawab.pelajar).toBe(0);
+    expect(st.hasil(s.id, 1).tidakMenjawab.pelajar).toBe(0);
   });
 
   test("ekspor CSV dan JSON memakai angka yang sama", () => {
@@ -353,7 +354,7 @@ describe("T08b Minor 5: peserta yang gabung sesudah voting selesai tidak dihitun
     db.exec("drop table stage_lock");
     db.exec("create table stage_lock (session_id text not null, stage_index integer not null, locked_at text not null, primary key (session_id, stage_index))");
     store.gabung(s.id, "d2", "pelajar");
-    expect(store.hasil(s.id, 0).tidakMenjawab).toMatchObject({ warga: 1, pelajar: 1 });
+    expect(store.hasil(s.id, 1).tidakMenjawab).toMatchObject({ warga: 1, pelajar: 1 });
   });
 });
 
@@ -370,7 +371,7 @@ describe("T06b: peran kecil digabung ke Peran lain", () => {
       const s = sesiVoting();
       gabungN(s.id, "warga", 3);
       gabungN(s.id, "guru", n);
-      const h = store.hasilAman(s.id, 0);
+      const h = store.hasilAman(s.id, 1);
       expect("guru" in h.tidakMenjawab, `guru ${n}`).toBe(tampil);
       expect("guru" in h.perPilihan.A!, `guru ${n} per pilihan`).toBe(tampil);
       expect("warga" in h.tidakMenjawab).toBe(true);
@@ -383,11 +384,11 @@ describe("T06b: peran kecil digabung ke Peran lain", () => {
     const [g1, g2] = gabungN(s.id, "guru", 2);
     const [l1] = gabungN(s.id, "lainnya", 1);
     gabungN(s.id, "pelajar", 1);
-    store.pilih(s.id, w[0]!, 0, "A");
-    store.pilih(s.id, g1!, 0, "A");
-    store.pilih(s.id, g2!, 0, "B");
-    store.pilih(s.id, l1!, 0, "A");
-    const h = store.hasilAman(s.id, 0);
+    store.pilih(s.id, w[0]!, 1, "A");
+    store.pilih(s.id, g1!, 1, "A");
+    store.pilih(s.id, g2!, 1, "B");
+    store.pilih(s.id, l1!, 1, "A");
+    const h = store.hasilAman(s.id, 1);
     expect(h.perPilihan.A).toEqual({ warga: 1, peran_lain: 2 });
     expect(h.perPilihan.B).toEqual({ warga: 0, peran_lain: 1 });
     expect(h.tidakMenjawab).toEqual({ warga: 2, peran_lain: 1 });
@@ -397,7 +398,7 @@ describe("T06b: peran kecil digabung ke Peran lain", () => {
   test("tidak ada peran kecil berpeserta: tidak ada Peran lain", () => {
     const s = sesiVoting();
     gabungN(s.id, "warga", 3);
-    const h = store.hasilAman(s.id, 0);
+    const h = store.hasilAman(s.id, 1);
     expect(JSON.stringify(h)).not.toContain("peran_lain");
     expect(eksporCsv(store, s.id)).not.toContain("Peran lain");
   });
@@ -406,12 +407,12 @@ describe("T06b: peran kecil digabung ke Peran lain", () => {
     const s = sesiVoting();
     const g = gabungN(s.id, "guru", 1);
     gabungN(s.id, "warga", 3);
-    store.pilih(s.id, g[0]!, 0, "A");
+    store.pilih(s.id, g[0]!, 1, "A");
     jam.t += 1_000;
     store.transisi(s.id, "kunci");
     jam.t += 1_000;
     gabungN(s.id, "guru", 2, "guru-telat"); // sesi kini punya 3 guru, tetapi hanya 1 yang dihitung di tahap 0
-    const h = store.hasilAman(s.id, 0);
+    const h = store.hasilAman(s.id, 1);
     expect(JSON.stringify(h)).not.toContain('"guru"');
     expect(h.perPilihan.A).toEqual({ warga: 0, peran_lain: 1 });
     expect(h.tidakMenjawab).toEqual({ warga: 3, peran_lain: 0 });
@@ -428,10 +429,10 @@ describe("T06b: peran kecil digabung ke Peran lain", () => {
     store.transisi(s.id, "kunci");
     jam.t += 1_000;
     gabungN(s.id, "guru", 3); // gabung sesudah kunci tahap 0: tidak dihitung di tahap 0
-    expect("guru" in store.hasilAman(s.id, 0).tidakMenjawab).toBe(false);
+    expect("guru" in store.hasilAman(s.id, 1).tidakMenjawab).toBe(false);
     store.transisi(s.id, "bukaHasil"); store.transisi(s.id, "bukaRekomendasi"); store.transisi(s.id, "bukaPanduan");
     store.transisi(s.id, "tahapBerikutnya"); store.transisi(s.id, "bukaVoting");
-    const h = store.hasilAman(s.id, 1);
+    const h = store.hasilAman(s.id, 2);
     expect(h.tidakMenjawab.guru).toBe(3);
     expect(eksporCsv(store, s.id)).toContain("Guru/Pendidik");
   });
@@ -441,7 +442,7 @@ describe("T06b: peran kecil digabung ke Peran lain", () => {
     gabungN(s.id, "warga", 3);
     const [g] = gabungN(s.id, "guru", 2);
     gabungN(s.id, "bpbd_relawan", 1);
-    store.pilih(s.id, g!, 0, "B");
+    store.pilih(s.id, g!, 1, "B");
     const csv = eksporCsv(store, s.id);
     const json = eksporJson(store, s.id);
     for (const hasil of [csv, json]) {
