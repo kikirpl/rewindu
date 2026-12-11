@@ -152,3 +152,20 @@ test("blokStatusTerkini: terpisah dari replay, dengan waktu pengambilan dan lenc
   const kosong = blokStatusTerkini("Semeru", ringkasStatusTerkini({ data: null, retrieved_at: null, kedaluwarsa: true, pembaruanTersedia: false }, ZONA));
   expect(kosong.textContent).toContain("Belum ada data status terkini tersimpan");
 });
+
+test("reveal terbaru di atas konteks tahap; nama lokasi tidak diulang bila sudah ada di teks tokoh", () => {
+  const root = document.createElement("div");
+  renderPanel(root, status("rekomendasi"), hasil);
+  const judul = [...root.querySelectorAll("h3")].map((h) => h.textContent ?? "");
+  const iRek = judul.findIndex((t) => t.startsWith("Lapis 1"));
+  const iHasil = judul.findIndex((t) => t.startsWith("Hasil"));
+  const iPeristiwa = judul.indexOf("PERISTIWA");
+  expect(iRek).toBeGreaterThanOrEqual(0);
+  expect(iRek).toBeLessThan(iHasil);
+  expect(iHasil).toBeLessThan(iPeristiwa);
+
+  const r2 = document.createElement("div");
+  const s = status("pengantar");
+  renderBawah(r2, { ...s, tahap: { ...s.tahap, tokoh: "Penambang pasir di Besuk Kobokan" } }, { jumlah: null, menunggu: false, onAksi: () => {}, onTutup: () => {} });
+  expect(r2.querySelector(".tokoh")!.textContent).toMatch(/^Kamu: Penambang pasir di Besuk Kobokan, ±4,4 km \(dihitung aplikasi\) dari puncak$/);
+});

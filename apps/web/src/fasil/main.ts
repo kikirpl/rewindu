@@ -243,6 +243,7 @@ function render(): void {
 
 function terimaStatus(s: StatusFasil): void {
   if (status && status.tahapIndex !== s.tahapIndex) hasil = null;
+  const faseBaru = !status || status.fase !== s.fase || status.tahapIndex !== s.tahapIndex;
   status = s;
   lepasMenunggu();
   pasangBanner(banner, s.tanggalKejadian);
@@ -263,6 +264,7 @@ function terimaStatus(s: StatusFasil): void {
     void muatStatusTerkini(elTerkini, s.gunung.kode, s.gunung.nama, s.zonaWaktu);
   }
   render();
+  if (faseBaru) elPanel.parentElement!.scrollTop = 0; // reveal baru ada di atas panel
 }
 
 function sambung(sessionId: string): void {

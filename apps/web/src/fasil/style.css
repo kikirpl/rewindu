@@ -15,7 +15,9 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
+/* Tinggi tetap satu layar: panel bergulir di dalam, bilah aksi dan atribusi selalu terlihat. */
+html, body { height: 100%; }
+body { margin: 0; height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
 
 .banner {
   position: sticky; top: 0; z-index: 20;
@@ -23,7 +25,7 @@ body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
   background: repeating-linear-gradient(135deg, #3a1d6e 0 18px, #2d1657 18px 36px);
   border-bottom: 3px solid var(--aksen); letter-spacing: 0.02em;
 }
-.utama { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.utama { flex: 1; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 .pesan { margin: 0; padding: 0.5rem 1rem; background: #4a2a10; color: #ffe8cc; font-weight: 600; }
 .atribusi {
   display: flex; gap: 1.5rem; flex-wrap: wrap; align-items: center;
@@ -32,7 +34,7 @@ body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
 .ekspor { display: flex; gap: 0.6rem; margin-left: auto; }
 
 /* Layar awal */
-.layar-awal { flex: 1; display: flex; justify-content: center; align-items: flex-start; padding: 2rem; }
+.layar-awal { flex: 1; min-height: 0; overflow-y: auto; display: flex; justify-content: center; align-items: flex-start; padding: 2rem; }
 .kartu-awal { width: min(46rem, 100%); display: flex; flex-direction: column; gap: 0.8rem; background: var(--panel); padding: 1.6rem; border-radius: 12px; }
 .kartu-awal h1 { margin: 0 0 0.4rem; font-size: 1.6rem; }
 input.kode { font-size: 1.6rem; padding: 0.5rem 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; border-radius: 8px; border: 2px solid var(--aksen); background: #fff; color: #000; }
@@ -43,7 +45,6 @@ input.kode { font-size: 1.6rem; padding: 0.5rem 0.7rem; letter-spacing: 0.15em; 
   grid-template-columns: minmax(0, 1fr) minmax(22rem, 36%);
   grid-template-rows: minmax(0, 1fr) auto;
   grid-template-areas: "peta panel" "bawah bawah";
-  height: calc(100vh - 5.5rem);
 }
 .wadah-peta { grid-area: peta; position: relative; min-height: 0; }
 .peta { position: absolute; inset: 0; }
@@ -53,9 +54,9 @@ input.kode { font-size: 1.6rem; padding: 0.5rem 0.7rem; letter-spacing: 0.15em; 
   position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center;
   background: rgba(15, 11, 26, 0.88); text-align: center; gap: 0.3rem;
 }
-.lobi h2 { font-size: 2rem; margin: 0; }
-.lobi .qr { background: #fff; border-radius: 8px; width: min(420px, 60vh) !important; height: auto !important; }
-.kode-ruang { font-size: 4rem; font-weight: 800; letter-spacing: 0.25em; margin: 0.2rem 0; }
+.lobi h2 { font-size: 1.8rem; margin: 0; }
+.lobi .qr { background: #fff; border-radius: 8px; width: min(420px, 42vh) !important; height: auto !important; }
+.kode-ruang { font-size: 3.6rem; font-weight: 800; letter-spacing: 0.25em; margin: 0.2rem 0; }
 .url-gabung { font-size: 1.3rem; color: var(--redup); margin: 0; }
 .jumlah-lobi { font-size: 1.5rem; }
 

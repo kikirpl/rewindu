@@ -67,6 +67,15 @@ export function blokHasil(h: ReturnType<typeof barisHasil>): HTMLElement {
   return s;
 }
 
+function blokDiskusi(daftar: string[]): HTMLElement {
+  const sec = el("section", "bagian diskusi");
+  sec.append(el("h3", "", "Pertanyaan diskusi"));
+  const ol = el("ol");
+  for (const q of daftar) ol.append(el("li", "", q));
+  sec.append(ol);
+  return sec;
+}
+
 function blokDiPeta(s: StatusFasil): HTMLElement | null {
   const aktif = lapisanAktif(s);
   if (aktif.length === 0) return null;
@@ -98,39 +107,27 @@ export function renderPanel(root: HTMLElement, s: StatusFasil, hasil: HasilSesi 
     isi.push(el("p", "waktu-tahap", formatWaktu(s.tahap.waktu, z)));
   }
 
-  if (s.fase !== "debrief") {
-    isi.push(bagian("Status saat itu (dari pembuka)", "status-saat-itu", s.infoPembuka, z, "Belum ada butir status di tahap pembuka."));
-  }
-  if (diTahap) {
-    isi.push(bagian("PERISTIWA", "peristiwa", s.konten.peristiwa, z, "Tidak ada peristiwa tercatat sampai jam ini."));
-    isi.push(bagian("INFO SAAT ITU", "info", s.konten.info, z, "Tidak ada info tambahan pada jam ini."));
-  }
-  if (boleh.hasil && hasil) isi.push(blokHasil(barisHasil(hasil, s.tahap.pilihan)));
+  // Yang baru dibuka (lapis 1, lapis 2, hasil) di atas, supaya terlihat di proyektor tanpa menggulir.
   if (boleh.rekomendasi) {
     isi.push(bagian("Lapis 1 · Rekomendasi resmi yang berlaku saat itu", "rekomendasi",
       s.konten.rekomendasi ? [s.konten.rekomendasi] : [], z, "Belum ada rekomendasi tercatat untuk jam ini."));
   }
   if (boleh.panduan) {
     isi.push(bagian("Lapis 2 · Kewenangan dan panduan kesiapsiagaan", "panduan", s.konten.panduan, z, "Belum ada panduan untuk tahap ini."));
-    if (s.fase === "panduan" && s.tahap.pertanyaanDiskusi.length) {
-      const sec = el("section", "bagian diskusi");
-      sec.append(el("h3", "", "Pertanyaan diskusi"));
-      const ol = el("ol");
-      for (const q of s.tahap.pertanyaanDiskusi) ol.append(el("li", "", q));
-      sec.append(ol);
-      isi.push(sec);
-    }
+    if (s.fase === "panduan" && s.tahap.pertanyaanDiskusi.length) isi.push(blokDiskusi(s.tahap.pertanyaanDiskusi));
   }
+  if (boleh.hasil && hasil) isi.push(blokHasil(barisHasil(hasil, s.tahap.pilihan)));
   if (boleh.debrief && s.debrief) {
     isi.push(bagian("Yang terbit kemudian", "debrief", s.debrief.butir, z));
-    if (s.debrief.pertanyaanDiskusi.length) {
-      const sec = el("section", "bagian diskusi");
-      sec.append(el("h3", "", "Pertanyaan diskusi"));
-      const ol = el("ol");
-      for (const q of s.debrief.pertanyaanDiskusi) ol.append(el("li", "", q));
-      sec.append(ol);
-      isi.push(sec);
-    }
+    if (s.debrief.pertanyaanDiskusi.length) isi.push(blokDiskusi(s.debrief.pertanyaanDiskusi));
+  }
+  // Konteks tahap.
+  if (s.fase !== "debrief") {
+    isi.push(bagian("Status saat itu (dari pembuka)", "status-saat-itu", s.infoPembuka, z, "Belum ada butir status di tahap pembuka."));
+  }
+  if (diTahap) {
+    isi.push(bagian("PERISTIWA", "peristiwa", s.konten.peristiwa, z, "Tidak ada peristiwa tercatat sampai jam ini."));
+    isi.push(bagian("INFO SAAT ITU", "info", s.konten.info, z, "Tidak ada info tambahan pada jam ini."));
   }
   const peta = diTahap || s.fase === "debrief" ? blokDiPeta(s) : null;
   if (peta) isi.push(peta);
@@ -150,7 +147,8 @@ export function renderBawah(root: HTMLElement, s: StatusFasil, o: OpsiBawah): vo
   const diTahap = !["lobi", "pembuka", "debrief", "ditutup"].includes(s.fase);
   if (diTahap) {
     const jarak = jarakKePuncak([s.gunung.lon, s.gunung.lat], [s.tahap.lokasi.lon, s.tahap.lokasi.lat]);
-    kiri.append(el("p", "tokoh", `Kamu: ${s.tahap.tokoh} di ${s.tahap.lokasi.nama}, ${jarak} dari puncak`));
+    const siapa = s.tahap.tokoh.includes(s.tahap.lokasi.nama) ? s.tahap.tokoh : `${s.tahap.tokoh} di ${s.tahap.lokasi.nama}`;
+    kiri.append(el("p", "tokoh", `Kamu: ${siapa}, ${jarak} dari puncak`));
     if (s.tahap.pertanyaan) kiri.append(el("p", "pertanyaan", s.tahap.pertanyaan));
     if (["pengantar", "voting", "terkunci"].includes(s.fase) && s.tahap.pilihan.length) {
       const ol = el("ol", "daftar-pilihan");
