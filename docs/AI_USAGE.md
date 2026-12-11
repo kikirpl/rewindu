@@ -47,3 +47,6 @@ Wajib menurut Ketentuan Teknis §9. Tim bertanggung jawab penuh atas seluruh kod
 | T11e Waktu terbit dan zona | Claude Code, subagent Sonnet 5.5 | Tanggal terbit di kartu ponsel, satu fungsi teks waktu, zona panel status beserta tes dan uji mutasi |
 | T06d Alur tahap dan urutan waktu | Claude Code, subagent Sonnet 5.5 | Pembuka langsung ke tahap voting pertama, penomoran tahap, validasi urutan waktu tahap, tes siarkan beserta tes |
 | T09 Konten Semeru | Claude Code, Opus 5.5 (sesi utama) | Menyalin butir VAR/VEN dari snapshot dan kutipan BNPB/ESDM/Permen 15/2011 secara terprogram, menghitung geometri zona dan alur sungai (turf + OSM), draf tokoh/pertanyaan/pilihan untuk dikoreksi tim, verifikasi otomatis verbatim, hindsight, dan kata prediktif |
+| T09b dan uji sesi penuh | Claude Code, Opus 5.5 (sesi utama) | Reverse geocoding koordinat lewat OSM, perbaikan label peta, simulasi sesi lewat socket, uji layar fasil dengan Edge headless (DevTools Protocol) dan pemeriksaan tangkapan layar |
+| T11a langkah 5 | Claude Code, Opus 5.5 (sesi utama) | Menjalankan unduh ubin DEM, ekstrak basemap `pmtiles`, dan salin glyph/sprite di laptop server |
+| T13 langkah 1–4 (draf) | Claude Code, Opus 5.5 (sesi utama) | Audit dependensi, SBOM, pemeriksaan lisensi dari `npm ls`, penulisan ulang README, uji clone bersih, pindai kredensial di riwayat git |
