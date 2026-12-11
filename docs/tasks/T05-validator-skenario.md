@@ -118,6 +118,11 @@ Dari `docs/REVIEW_AKHIR.md` Minor 2 dan 3. Tes shared 14 (+1), tes server skenar
 
 Tes baru: shared `sumber.url hanya menerima http dan https`; server (`describe "aturan tambahan review (T05d)"`) id pilihan ganda, id pilihanPerPeran ganda, id butir ganda (tahap, debrief, antartahap), kunci peran di luar enum, id pilihanPerPeran tak ada di pilihan, pilihanPerPeran sah lolos, zona tak dikenal, zona WITA lolos, debrief.lapisan tak dikenal, waktuKejadian > diketahuiPada, waktuKejadian = diketahuiPada lolos.
 
+## Catatan untuk tim konten T09 (T06c)
+
+- **Tahap 0 wajib pembuka tanpa voting:** `tahap[0]` tidak boleh punya `pertanyaan`, `pilihan`, atau `pilihanPerPeran`; validator menolaknya ("tahap 0 adalah pembuka tanpa voting"). Voting dimulai dari `tahap[1]`. Rekomendasi yang berlaku saat itu diisi di `butir` tahap 0 (tampil di layar pembuka).
+- `sumber.url` harus URL lengkap `http://` atau `https://`; nilai kosong atau tanpa skema (mis. `esdm.go.id/x`) ditolak dengan galat berlokasi. Hilangkan field `url` bila tidak ada tautan.
+
 ## Komponen baru
 
 Tidak ada paket baru. Satu baris di `package-lock.json` (`hasInstallScript` untuk better-sqlite3) hanya penanda untuk paket yang sudah dipakai sejak T03.
