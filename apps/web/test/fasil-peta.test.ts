@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import type { Feature } from "geojson";
 import type { LapisanPeta } from "@rewindu/shared";
 import {
   ATRIBUSI_DEM, ATRIBUSI_OSM, DURASI_TERBANG_MS, URL_STYLE_DARING,
@@ -88,6 +89,31 @@ test("tambahMedan: raster-dem Terrarium lokal, exaggeration 1.5, hillshade di ba
   expect(dasar.layers).toHaveLength(4); // masukan tidak diubah
 });
 
+test("kolom abu: fitur tanpa tinggiM yang valid (angka > 0) tidak digambar (Minor 12)", () => {
+  const geom = (kolom.geojson as Feature).geometry;
+  const satu = (props: Record<string, unknown>) => ({ ...kolom, geojson: { type: "Feature", properties: props, geometry: geom } }) as LapisanPeta;
+  expect(spesifikasiLapisan(satu({}), PUNCAK)).toBeNull();
+  for (const nilai of [0, -5, "2000", Number.NaN, null]) {
+    expect(spesifikasiLapisan(satu({ tinggiM: nilai }), PUNCAK), `tinggiM=${String(nilai)}`).toBeNull();
+  }
+  const campur = {
+    ...kolom,
+    geojson: { type: "FeatureCollection", features: [
+      { type: "Feature", properties: { tinggiM: 1500 }, geometry: geom },
+      { type: "Feature", properties: {}, geometry: geom },
+    ] },
+  } as LapisanPeta;
+  const hasil = spesifikasiLapisan(campur, PUNCAK)!;
+  expect(hasil.data.features).toHaveLength(1);
+  expect(hasil.data.features[0]!.properties!.tinggiM).toBe(1500);
+});
+
+test("ATRIBUSI_DEM memuat SRTM/USGS dan ETOPO1/NOAA (Minor 11), tampil lewat daftarAtribusi", () => {
+  expect(ATRIBUSI_DEM).toContain("SRTM courtesy of the U.S. Geological Survey");
+  expect(ATRIBUSI_DEM).toContain("Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration");
+  expect(daftarAtribusi([]).join(" ")).toContain("Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration");
+});
+
 test("daftarAtribusi: SRTM dan OSM selalu ada, atribusiPeta skenario di-escape (tanpa HTML), tanpa duplikat", () => {
   const a = daftarAtribusi(["MAGMA Indonesia, PVMBG", "<b>x</b> & y", ATRIBUSI_OSM]);
   expect(a).toContain("SRTM courtesy of the U.S. Geological Survey");
@@ -135,6 +161,8 @@ test("spesifikasiLapisan: fitur membawa labelTampil; titik diberi jarak dihitung
   expect(t.data.features[0]!.properties!.labelTampil).toBe("Curah Kobokan · ±11,1 km (dihitung aplikasi)");
   expect(t.layers.map((l) => l.type)).toEqual(["circle", "symbol"]);
   expect(spesifikasiLapisan(kolom, PUNCAK)!.layers.map((l) => l.type)).toEqual(["fill-extrusion", "symbol"]);
+  const tinggi = spesifikasiLapisan(kolom, PUNCAK)!.layers[0] as { paint: Record<string, unknown> };
+  expect(tinggi.paint["fill-extrusion-height"]).toEqual(["get", "tinggiM"]); // tanpa nilai bawaan karangan
   expect(spesifikasiLapisan({ ...zona, jenis: "wms", geojson: undefined, wms: { layer: "krb" } }, PUNCAK)).toBeNull();
   expect(spesifikasiLapisan({ ...zona, geojson: undefined }, PUNCAK)).toBeNull();
   for (const l of [...z.layers, ...j.layers, ...t.layers]) expect(l.id.startsWith("lapisan-")).toBe(true);
