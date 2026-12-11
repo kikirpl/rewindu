@@ -1,0 +1,181 @@
+// Logika murni layar fasilitator (tanpa DOM, tanpa MapLibre) supaya bisa diuji.
+//
+// Layar fasilitator DIPROYEKSIKAN ke peserta. Server mengirim rekomendasi dan panduan ke
+// fasilitator sejak awal tahap (keputusan T08), jadi layar ini sendiri yang menahan tampilannya
+// sampai fasenya tiba (`bolehTampil`).
+
+import {
+  formatWaktu, LABEL_PERAN,
+  type AksiFasil, type Butir, type Fase, type LapisanPeta, type Peran, type Pilihan,
+} from "@rewindu/shared";
+import { labelJenisWaktu } from "../shared-ui/label-waktu.js";
+
+/** Bentuk `sesi:status` untuk fasilitator (server `statusFasil`). */
+export type StatusFasil = {
+  sesiId: string;
+  kodeRuang: string;
+  scenarioId: string;
+  tahapIndex: number;
+  jumlahTahap: number;
+  fase: Fase;
+  batasWaktu: string | null;
+  ditutup: boolean;
+  tanggalKejadian: string;
+  zonaWaktu: string;
+  gunung: { kode: string; nama: string; lon: number; lat: number };
+  tahap: {
+    id: string; judul: string; waktu: string; tokoh: string;
+    lokasi: { nama: string; lon: number; lat: number };
+    kamera: { zoom: number; pitch: number; bearing: number };
+    pertanyaan: string | null; pilihan: Pilihan[]; pilihanPerPeran: Record<string, Pilihan[]> | null;
+    timerDetik: number; lapisan: string[]; pertanyaanDiskusi: string[];
+  };
+  konten: { peristiwa: Butir[]; info: Butir[]; rekomendasi?: Butir; panduan: Butir[] };
+  debrief?: { butir: Butir[]; lapisan: string[]; pertanyaanDiskusi: string[] };
+  infoPembuka: Butir[];
+  lapisanPeta: LapisanPeta[];
+  atribusiPeta: string[];
+};
+
+export type HasilSesi = { perPilihan: Record<string, Record<Peran, number>>; tidakMenjawab: Record<Peran, number> };
+
+export type Tampil = { rekomendasi: boolean; panduan: boolean; debrief: boolean; hasil: boolean };
+
+/**
+ * Apa yang boleh tampil di layar proyektor pada fase ini.
+ * Rekomendasi: rekomendasi/panduan/debrief. Panduan: panduan/debrief. Debrief (termasuk
+ * `terbit_kemudian`): hanya debrief. Hasil voting: hasil/rekomendasi/panduan (FR-006: saat voting
+ * hanya jumlah yang menjawab).
+ */
+export function bolehTampil(fase: Fase): Tampil {
+  return {
+    rekomendasi: fase === "rekomendasi" || fase === "panduan" || fase === "debrief",
+    panduan: fase === "panduan" || fase === "debrief",
+    debrief: fase === "debrief",
+    hasil: fase === "hasil" || fase === "rekomendasi" || fase === "panduan",
+  };
+}
+
+export type Aksi = { aksi: AksiFasil; label: string };
+
+/** Tombol aksi utama untuk fase saat ini (selain "Tutup sesi", yang selalu ada dengan konfirmasi). */
+export function aksiUntuk(s: StatusFasil): Aksi[] {
+  const terakhir = s.tahapIndex >= s.jumlahTahap - 1;
+  const lanjut: Aksi = terakhir
+    ? { aksi: "debrief", label: "Buka debrief ▸" }
+    : { aksi: "tahapBerikutnya", label: `Tahap ${s.tahapIndex + 2} ▸` };
+  switch (s.fase) {
+    case "lobi": return [{ aksi: "mulai", label: "Mulai sesi" }];
+    case "pembuka": return [{ aksi: "tahapBerikutnya", label: "Mulai tahap 1 ▸" }];
+    case "pengantar": return s.tahap.pertanyaan ? [{ aksi: "bukaVoting", label: "Buka voting" }] : [lanjut];
+    case "voting": return [{ aksi: "kunci", label: "Kunci voting" }];
+    case "terkunci": return [{ aksi: "bukaHasil", label: "Buka hasil" }];
+    case "hasil": return [{ aksi: "bukaRekomendasi", label: "Buka rekomendasi resmi" }];
+    case "rekomendasi": return [{ aksi: "bukaPanduan", label: "Buka kewenangan dan panduan" }];
+    case "panduan": return [lanjut];
+    case "debrief":
+    case "ditutup":
+      return [];
+  }
+}
+
+const URUTAN_PERAN = Object.keys(LABEL_PERAN) as Peran[];
+
+export type Segmen = { peran: Peran; label: string; jumlah: number; lebarPersen: number };
+export type BarisHasil = { id: string; teks: string; total: number; segmen: Segmen[] };
+
+function segmenDari(perPeran: Record<Peran, number>, totalPeserta: number): Segmen[] {
+  return URUTAN_PERAN.filter((p) => (perPeran[p] ?? 0) > 0).map((p) => ({
+    peran: p, label: LABEL_PERAN[p], jumlah: perPeran[p],
+    lebarPersen: totalPeserta > 0 ? Math.round((perPeran[p] / totalPeserta) * 1000) / 10 : 0,
+  }));
+}
+
+const jumlahkan = (r: Record<Peran, number>) => URUTAN_PERAN.reduce((n, p) => n + (r[p] ?? 0), 0);
+
+/**
+ * Batang hasil per pilihan × peran. Lebar segmen = jumlah / total peserta (termasuk yang tidak
+ * menjawab), jadi panjang batang bisa dibandingkan antarpilihan. Tanpa skor dan tanpa "benar/salah".
+ */
+export function barisHasil(hasil: HasilSesi, pilihan: Pilihan[]): { totalPeserta: number; baris: BarisHasil[]; tidakMenjawab: BarisHasil } {
+  const totalPeserta = Object.values(hasil.perPilihan).reduce((n, r) => n + jumlahkan(r), 0) + jumlahkan(hasil.tidakMenjawab);
+  const teks = new Map(pilihan.map((p) => [p.id, p.teks]));
+  const ids = [...pilihan.map((p) => p.id), ...Object.keys(hasil.perPilihan).filter((id) => !teks.has(id))];
+  const baris = [...new Set(ids)].map((id) => {
+    const perPeran = hasil.perPilihan[id] ?? ({} as Record<Peran, number>);
+    return { id, teks: teks.get(id) ?? "", total: jumlahkan(perPeran), segmen: segmenDari(perPeran, totalPeserta) };
+  });
+  const tidakMenjawab = { id: "-", teks: "Tidak menjawab", total: jumlahkan(hasil.tidakMenjawab), segmen: segmenDari(hasil.tidakMenjawab, totalPeserta) };
+  return { totalPeserta, baris, tidakMenjawab };
+}
+
+/**
+ * Teks waktu butir di zona skenario, dengan jenis waktunya dan `catatanWaktu` di sampingnya
+ * (Prinsip I dan III), mis. "kejadian 4 Des 2021, 14.50 WIB · terbit 4 Des 2021, 15.20 WIB (perkiraan: …)".
+ */
+export function teksWaktuButir(b: Butir, zona: string): string {
+  const f = (iso: string) => formatWaktu(iso, zona);
+  const terbit = `terbit ${f(b.diketahuiPada)}`;
+  let teks: string;
+  if (b.jenisWaktu === "periode") {
+    const rentang = b.periode ? ` ${f(b.periode.mulai)} – ${f(b.periode.selesai)}` : "";
+    teks = `${labelJenisWaktu("periode")}${rentang} · ${terbit}`;
+  } else if (b.jenisWaktu === "kejadian") {
+    teks = `${labelJenisWaktu("kejadian")} ${f(b.waktuKejadian ?? b.diketahuiPada)} · ${terbit}`;
+  } else {
+    teks = terbit;
+  }
+  return b.catatanWaktu ? `${teks} (${b.catatanWaktu})` : teks;
+}
+
+/** Hanya tautan http/https yang dijadikan `href`. */
+export function tautanAman(url: string): boolean {
+  try {
+    const p = new URL(url).protocol;
+    return p === "http:" || p === "https:";
+  } catch {
+    return false;
+  }
+}
+
+export function sisaDetik(batas: string | null, sekarangMs: number): number | null {
+  if (!batas) return null;
+  return Math.max(0, Math.ceil((Date.parse(batas) - sekarangMs) / 1000));
+}
+
+export function formatSisa(detik: number): string {
+  return `${Math.floor(detik / 60)}:${String(detik % 60).padStart(2, "0")}`;
+}
+
+/** Pesan galat socket yang sopan untuk layar proyektor. */
+export function pesanGalat(g: { kode: string; pesan: string }): string {
+  switch (g.kode) {
+    case "terlalu_cepat": return "Tunggu sebentar, permintaan terlalu cepat. Silakan klik lagi.";
+    case "transisi_ilegal": return "Aksi itu tidak bisa dilakukan pada fase ini. Layar sudah diperbarui ke fase terakhir.";
+    case "sesi_auth_habis": return "Sesi fasilitator berakhir. Silakan masuk lagi dengan kode akses.";
+    default: return g.pesan;
+  }
+}
+
+export type RespStatusTerkini = { data: unknown; retrieved_at: string | null; kedaluwarsa: boolean; pembaruanTersedia: boolean };
+
+/**
+ * Panel "Status gunung saat ini": field record MAGMA ditampilkan apa adanya (nama field + nilai),
+ * karena nama field `/v2/volcano/list` belum dipastikan. Objek bersarang diratakan satu tingkat.
+ */
+export function ringkasStatusTerkini(r: RespStatusTerkini, zona: string): { baris: [string, string][]; diambil: string | null; lencana: string[] } {
+  const baris: [string, string][] = [];
+  const skalar = (v: unknown) => typeof v === "string" || typeof v === "number" || typeof v === "boolean";
+  if (r.data && typeof r.data === "object") {
+    for (const [k, v] of Object.entries(r.data as Record<string, unknown>)) {
+      if (skalar(v)) baris.push([k, String(v)]);
+      else if (v && typeof v === "object" && !Array.isArray(v)) {
+        for (const [k2, v2] of Object.entries(v as Record<string, unknown>)) if (skalar(v2)) baris.push([`${k}.${k2}`, String(v2)]);
+      }
+    }
+  }
+  const lencana: string[] = [];
+  if (r.data && r.kedaluwarsa) lencana.push("mungkin kedaluwarsa");
+  if (!r.pembaruanTersedia) lencana.push("pembaruan tidak tersedia");
+  return { baris, diambil: r.retrieved_at ? `diambil ${formatWaktu(r.retrieved_at, zona)}` : null, lencana };
+}

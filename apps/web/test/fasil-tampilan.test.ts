@@ -1,8 +1,8 @@
 import { expect, test } from "vitest";
 import { Fase, type Butir } from "@rewindu/shared";
 import {
-  aksiUntuk, barisHasil, bolehTampil, formatSisa, labelJenisWaktu, pesanGalat, ringkasStatusTerkini,
-  sisaDetik, tautanAman, teksBannerTanpaTanggal, teksWaktuButir, type StatusFasil,
+  aksiUntuk, barisHasil, bolehTampil, formatSisa, pesanGalat, ringkasStatusTerkini,
+  sisaDetik, tautanAman, teksWaktuButir, type StatusFasil,
 } from "../src/fasil/tampilan.js";
 
 const ZONA = "Asia/Jakarta";
@@ -74,12 +74,6 @@ test("barisHasil: per pilihan × peran, lebar relatif terhadap total peserta, ti
   expect(barisHasil({ perPilihan: { A: { ...nol } }, tidakMenjawab: { ...nol } }, [{ id: "A", teks: "a" }]).totalPeserta).toBe(0);
 });
 
-test("labelJenisWaktu: periode tampil sebagai 'periode laporan'", () => {
-  expect(labelJenisWaktu("terbit")).toBe("terbit");
-  expect(labelJenisWaktu("kejadian")).toBe("kejadian");
-  expect(labelJenisWaktu("periode")).toBe("periode laporan");
-});
-
 test("teksWaktuButir: zona skenario, jenis waktu, dan catatanWaktu di samping waktu", () => {
   const b = (p: Partial<Butir>): Butir => ({ id: "b", jenis: "peristiwa", teks: "t", sumber, diketahuiPada: "2021-12-04T08:20:00Z", jenisWaktu: "terbit", ...p }) as Butir;
   expect(teksWaktuButir(b({}), ZONA)).toBe("terbit 4 Des 2021, 15.20 WIB");
@@ -113,10 +107,6 @@ test("pesanGalat sopan, termasuk terlalu_cepat", () => {
   expect(pesanGalat({ kode: "transisi_ilegal", pesan: "Aksi kunci tidak boleh pada fase hasil" })).toMatch(/tidak bisa dilakukan/i);
   expect(pesanGalat({ kode: "sesi_auth_habis", pesan: "x" })).toMatch(/masuk lagi/i);
   expect(pesanGalat({ kode: "lain", pesan: "Pesan server" })).toBe("Pesan server");
-});
-
-test("teksBannerTanpaTanggal untuk layar sebelum sesi", () => {
-  expect(teksBannerTanpaTanggal()).toBe("REPLAY HISTORIS, bukan status terkini, bukan kanal peringatan resmi PVMBG");
 });
 
 test("ringkasStatusTerkini: data apa adanya, waktu ambil di zona skenario, lencana", () => {
