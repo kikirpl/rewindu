@@ -12,5 +12,6 @@
     "dev": "npm run dev -w apps/server",
     "admin": "node apps/server/dist/cli/index.js"
   },
-  "engines": { "node": ">=22.13" }
+  "engines": { "node": ">=22.13" },
+  "overrides": { "engine.io-client": { "ws": "^8.23.2" } }
 }

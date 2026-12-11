@@ -14,9 +14,25 @@ type Baris = {
   tidak_aktif: number;
 };
 
+/**
+ * Fungsi murni: token mati pukul 00.00 UTC sesudah tanggal expired_at. Format yang diterima diawali
+ * "YYYY-MM-DD" (mis. "2026-12-13", "2026-12-13 00:00:00", ISO). Tak terbaca atau kosong = tidak berlaku.
+ * Tidak login dan tidak memanggil MAGMA.
+ */
+export function tokenMasihBerlaku(expiredAt: string | null | undefined, sekarang: Date): boolean {
+  if (!expiredAt) return false;
+  const m = /^(\d{4}-\d{2}-\d{2})(?:$|[T ])/.exec(expiredAt.trim());
+  if (!m) return false;
+  const hari = Date.parse(`${m[1]}T00:00:00Z`);
+  if (Number.isNaN(hari)) return false;
+  return sekarang.getTime() < hari + 24 * 60 * 60 * 1000;
+}
+
 export type LoginFn = () => Promise<{ token: string; expired_at: string }>;
 
 export class TokenManager {
+  private loginBerjalan: Promise<string> | null = null;
+
   constructor(
     private db: Db,
     private jam: Jam,
@@ -34,17 +50,8 @@ export class TokenManager {
     }
   }
 
-  /**
-   * Token mati pukul 00.00 UTC sesudah tanggal expired_at. Format yang diterima diawali
-   * "YYYY-MM-DD" (mis. "2026-12-13", "2026-12-13 00:00:00", ISO). Tak terbaca = tidak berlaku.
-   */
   private masihBerlaku(b: Baris): boolean {
-    if (!b.token || !b.expired_at) return false;
-    const m = /^(\d{4}-\d{2}-\d{2})(?:$|[T ])/.exec(b.expired_at.trim());
-    if (!m) return false;
-    const hari = Date.parse(`${m[1]}T00:00:00Z`);
-    if (Number.isNaN(hari)) return false;
-    return this.jam.now().getTime() < hari + 24 * 60 * 60 * 1000;
+    return !!b.token && tokenMasihBerlaku(b.expired_at, this.jam.now());
   }
 
   private bolehLoginPada(b: Baris | undefined): Date | null {
@@ -64,23 +71,36 @@ export class TokenManager {
       );
     }
 
+    // Panggilan paralel dalam satu proses berbagi satu login.
+    if (this.loginBerjalan) return this.loginBerjalan;
     const boleh = this.bolehLoginPada(b);
     if (boleh && this.jam.now().getTime() < boleh.getTime()) throw new LoginDitolakError(boleh);
 
     const mulai = this.jam.now().toISOString();
-    try {
-      const r = await this.login();
-      this.tulis({ token: r.token, expired_at: r.expired_at, last_login_at: mulai, last_login_ok: 1 });
-      return r.token;
-    } catch (e) {
-      // Kredensial belum diisi bukan percobaan login: tidak dihitung.
-      if (e instanceof LoginKredensialDitolakError) {
-        this.tulis({ last_login_at: mulai, last_login_ok: 0, tidak_aktif: 1 });
-      } else if (!(e instanceof KredensialTidakAktifError)) {
-        this.tulis({ last_login_at: mulai, last_login_ok: 0 });
+    // Reservasi ditulis SEBELUM login: proses lain (atau crash di tengah login) tidak bisa login ulang dalam 60 menit.
+    this.tulis({ last_login_at: mulai });
+    const p = (async () => {
+      await null; // pastikan loginBerjalan terpasang sebelum finally berjalan
+      try {
+        const r = await this.login();
+        this.tulis({ token: r.token, expired_at: r.expired_at, last_login_at: mulai, last_login_ok: 1 });
+        return r.token;
+      } catch (e) {
+        if (e instanceof LoginKredensialDitolakError) {
+          this.tulis({ last_login_at: mulai, last_login_ok: 0, tidak_aktif: 1 });
+        } else if (e instanceof KredensialTidakAktifError) {
+          // Kredensial belum diisi bukan percobaan login: batalkan reservasi.
+          this.tulis({ last_login_at: b?.last_login_at ?? null });
+        } else {
+          this.tulis({ last_login_at: mulai, last_login_ok: 0 });
+        }
+        throw e;
+      } finally {
+        this.loginBerjalan = null;
       }
-      throw e;
-    }
+    })();
+    this.loginBerjalan = p;
+    return p;
   }
 
   tandaiTidakAktif(): void {
