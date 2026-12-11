@@ -356,6 +356,75 @@ describe("CLI skenario", () => {
   });
 });
 
+describe("I-C: sumber.url bukan URL tidak boleh melempar", () => {
+  const denganUrl = (url: string) => {
+    const s = dasar();
+    s.tahap[0].butir[0]!.sumber = { ...sumber, url };
+    return s;
+  };
+  test("url kosong, tanpa skema, dan skema berbahaya menghasilkan ok:false berlokasi, bukan TypeError", () => {
+    for (const url of ["", "esdm.go.id/x", "bukan url", "javascript:alert(1)", "ftp://x.id/a"]) {
+      let r: ReturnType<typeof validasiSkenario> | undefined;
+      expect(() => { r = validasiSkenario(denganUrl(url)); }, JSON.stringify(url)).not.toThrow();
+      expect(r!.ok, JSON.stringify(url)).toBe(false);
+      const g = r!.ok ? [] : r!.galat;
+      expect(g.some((x) => x.includes("tahap.0.butir.0.sumber.url")), `${JSON.stringify(url)}: ${g.join(" | ")}`).toBe(true);
+      expect(g.join(" ")).not.toContain("Invalid URL");
+    }
+  });
+  test("url http/https sah tetap lolos", () => {
+    expect(galat(denganUrl("https://magma.esdm.go.id/x"))).toEqual([]);
+  });
+  test("folder dengan satu berkas ber-url rusak dan satu sah: yang sah tetap termuat dan terbit", () => {
+    const dir = mkdtempSync(join(tmpdir(), "scn-"));
+    writeFileSync(join(dir, "sah.json"), JSON.stringify({ ...dasar(), id: "sah" }));
+    writeFileSync(join(dir, "rusak.json"), JSON.stringify({ ...denganUrl("esdm.go.id/x"), id: "rusak" }));
+    const m = muatSkenario(dir);
+    expect(m.get("sah")!.skenario).toBeDefined();
+    expect(m.get("rusak")!.skenario).toBeUndefined();
+    expect(m.get("rusak")!.galat.some((x) => x.includes("sumber.url"))).toBe(true);
+    const db = openDb(":memory:");
+    expect(terbitkan(db, dir, "sah")).toEqual({ ok: true });
+    const r = terbitkan(db, dir, "rusak");
+    expect(r.ok).toBe(false);
+    expect(skenarioTerbit(db, dir)).toEqual(["sah"]);
+  });
+  test("loader tidak menjatuhkan berkas lain walau validator melempar", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "scn-"));
+    writeFileSync(join(dir, "a-sah.json"), JSON.stringify({ ...dasar(), id: "a-sah" }));
+    writeFileSync(join(dir, "b-lempar.json"), JSON.stringify({ ...dasar(), id: "b-lempar" }));
+    const v = await import("../src/scenario/validator.js");
+    const asli = v.validasiSkenario;
+    const { vi } = await import("vitest");
+    vi.resetModules();
+    vi.doMock("../src/scenario/validator.js", () => ({
+      validasiSkenario: (x: { id: string }) => { if (x.id === "b-lempar") throw new TypeError("Invalid URL"); return asli(x); },
+    }));
+    const { muatSkenario: muat } = await import("../src/scenario/loader.js");
+    const m = muat(dir);
+    vi.doUnmock("../src/scenario/validator.js");
+    vi.resetModules();
+    expect(m.get("a-sah")!.skenario).toBeDefined();
+    expect(m.get("b-lempar")!.skenario).toBeUndefined();
+    expect(m.get("b-lempar")!.galat[0]).toContain("b-lempar.json");
+  });
+  test("CLI validate melaporkan galat berlokasi, bukan Invalid URL, dan berkas lain tetap dicek", async () => {
+    const { jalankan } = await import("../src/cli/index.js");
+    const dir = mkdtempSync(join(tmpdir(), "scn-"));
+    writeFileSync(join(dir, "sah.json"), JSON.stringify({ ...dasar(), id: "sah" }));
+    writeFileSync(join(dir, "rusak.json"), JSON.stringify({ ...denganUrl(""), id: "rusak" }));
+    process.env.SCENARIO_DIR = dir;
+    const keluar: string[] = [];
+    const kode = await jalankan(["validate"], (x) => keluar.push(x));
+    delete process.env.SCENARIO_DIR;
+    const teks = keluar.join("\n");
+    expect(kode).toBe(1);
+    expect(teks).toContain("sah: LOLOS");
+    expect(teks).toContain("sumber.url");
+    expect(teks).not.toContain("Invalid URL");
+  });
+});
+
 describe("aturan tambahan review (T05d)", () => {
   const tambahPilihan = (s: Skenario) => {
     s.tahap[1].pilihanPerPeran = { warga: [{ id: "a", teks: "A" }, { id: "b", teks: "B" }] };

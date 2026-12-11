@@ -7,8 +7,11 @@ export const Sumber = z.object({
   judul: z.string().min(1),
   url: z
     .string()
-    .url()
-    .refine((u) => /^https?:$/.test(new URL(u).protocol), "tautan hanya boleh http: atau https:")
+    .url("tautan harus URL lengkap berawalan http: atau https:")
+    .refine((u) => {
+      // Tidak boleh melempar: bukan URL sama sekali ditolak oleh .url() di atas, di sini hanya cek protokol.
+      try { return /^https?:$/.test(new URL(u).protocol); } catch { return false; }
+    }, "tautan harus URL lengkap berawalan http: atau https:")
     .optional(),
   rujukanSnapshot: z.string().optional(),
 });

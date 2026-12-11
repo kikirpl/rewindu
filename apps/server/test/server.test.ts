@@ -392,6 +392,21 @@ describe("REST dan konfigurasi", () => {
     expect((await fetch(`${s.base}/api/fasil/sessions`, { method: "POST", headers: { cookie, "content-type": "application/json" }, body: JSON.stringify({ scenarioId: 5 }) })).status).toBe(400);
   });
 
+  test("I-C: satu berkas skenario ber-url rusak tidak mematikan daftar skenario fasilitator", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "rewindu-sk-"));
+    writeFileSync(join(dir, "semeru-uji.json"), JSON.stringify(skenario));
+    const rusak = structuredClone(skenario);
+    rusak.id = "rusak";
+    rusak.tahap[1]!.butir[0]!.sumber = { ...sumber, url: "esdm.go.id/x" } as Butir["sumber"];
+    writeFileSync(join(dir, "rusak.json"), JSON.stringify(rusak));
+    const s = await mulai({ dir });
+    const { cookie } = await siapkanFasil(s);
+    const r = await fetch(`${s.base}/api/fasil/scenarios`, { headers: { cookie } });
+    expect(r.status).toBe(200);
+    expect(((await r.json()) as { id: string }[]).map((d) => d.id)).toEqual(["semeru-uji"]);
+    expect(terbitkan(s.db, dir, "rusak").ok).toBe(false);
+  });
+
   test("kode akses dicabut → cookie lama ditolak di REST dan socket", async () => {
     const s = await mulai();
     const { cookie, kode } = await siapkanFasil(s);
