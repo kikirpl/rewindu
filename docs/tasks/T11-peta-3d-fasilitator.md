@@ -292,9 +292,22 @@ Kirim ke koordinator: screenshot langkah 7, 11, dan 12; teks footer "Basemap: �
 
 ## T11e (m9): zona panel status di layar pilih skenario
 
-Keputusan: zona panel status dipilih lewat fungsi murni `zonaUntukGunung(daftar, kodeGunung)` (`apps/web/src/fasil/zona.ts`): `zonaWaktu` skenario pertama dengan `kodeGunung` sama, bukan lagi `Asia/Jakarta` tetap — alasan: gunung di WITA/WIT salah ditampilkan sebagai WIB (Prinsip I) — risiko: kontrak `/api/fasil/scenarios` saat ini TIDAK memuat `zonaWaktu`, sehingga selama server belum menambahkannya panel tetap jatuh ke zona cadangan `Asia/Jakarta` (perlu satu baris di `routes/fasil.ts`: `zonaWaktu: s.zonaWaktu`).
+Keputusan: zona panel status dipilih lewat fungsi murni `zonaUntukGunung(daftar, kodeGunung)` (`apps/web/src/fasil/zona.ts`): `zonaWaktu` skenario pertama dengan `kodeGunung` sama, bukan lagi `Asia/Jakarta` tetap — alasan: gunung di WITA/WIT salah ditampilkan sebagai WIB (Prinsip I) — risiko: skenario lama tanpa `zonaWaktu` di respons jatuh ke zona cadangan `Asia/Jakarta`.
 
-Tes baru: `apps/web/test/fasil-zona.test.ts` (2: WIB, WITA, WIT dan cadangan).
+Keputusan: `GET /api/fasil/scenarios` kini memuat `zonaWaktu` tiap skenario (`apps/server/src/routes/fasil.ts`, satu field) — alasan: klien tidak punya sumber zona lain — risiko: tambahan field publik di respons fasilitator, hanya berisi nama zona IANA.
+
+Tes baru: `apps/web/test/fasil-zona.test.ts` (2: WIB, WITA, WIT dan cadangan); `apps/server/test/server.test.ts` memeriksa `zonaWaktu` di respons (ditulis dulu, gagal `expected undefined to be 'Asia/Jakarta'`, lulus setelah route diubah).
+
+Uji mutasi tes web T11e (kode diubah sementara, lalu dikembalikan):
+
+| Mutasi | Tes yang gagal |
+|---|---|
+| `teksWaktuButir` tanpa tanggal terbit untuk `terbit_kemudian` | waktu-butir (terbit_kemudian), peserta-kartu (terbit_kemudian), fasil-panel (debrief) |
+| `teksWaktuButir` tanpa `catatanWaktu` | waktu-butir (kejadian), peserta-kartu, fasil-panel (2) |
+| `kartuButir` ponsel tanpa `teksWaktuButir` | peserta-kartu (2) |
+| `zonaUntukGunung` selalu `Asia/Jakarta` | fasil-zona (WIB/WITA/WIT) |
+
+Keempat mutasi tertangkap; tidak ada tes tambahan diperlukan.
 
 
 ## Kemungkinan pertanyaan juri
