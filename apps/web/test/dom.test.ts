@@ -24,6 +24,20 @@ test("pasangBanner memuat format banner wajib (Global Constraints)", () => {
   expect(el.textContent).toBe("REPLAY HISTORIS 4 Des 2021 · bukan status terkini · bukan kanal peringatan resmi PVMBG");
 });
 
+test("T14: banner bertanggal punya cap 'REPLAY HISTORIS [tanggal]' tanpa mengubah teks wajib, dan tidak dibangun ulang bila sama", () => {
+  const el = document.createElement("header");
+  pasangBanner(el, "4 Des 2021");
+  expect(el.querySelector(".cap")?.textContent).toBe("REPLAY HISTORIS 4 Des 2021");
+  expect(el.querySelector(".cap *")).toBeNull();
+  const anak = [...el.childNodes];
+  pasangBanner(el, "4 Des 2021"); // status baru dengan tanggal sama: node lama tetap (live region tidak diumumkan ulang)
+  expect([...el.childNodes]).toEqual(anak);
+  expect(el.textContent).toBe("REPLAY HISTORIS 4 Des 2021 · bukan status terkini · bukan kanal peringatan resmi PVMBG");
+  pasangBanner(el); // kembali ke versi tanpa tanggal
+  expect(el.querySelector(".cap")).toBeNull();
+  expect(el.textContent).toBe("REPLAY HISTORIS, bukan status terkini, bukan kanal peringatan resmi PVMBG · MAGMA Indonesia, PVMBG");
+});
+
 test("pasangBanner tanpa tanggal tetap memuat peringatan dan atribusi", () => {
   const el = document.createElement("header");
   pasangBanner(el);

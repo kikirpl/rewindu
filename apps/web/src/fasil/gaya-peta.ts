@@ -134,7 +134,8 @@ const teksLabel = (ukuran = 18): LayerSpecification["layout"] => ({
   "text-field": ["get", "labelTampil"], "text-font": FONT, "text-size": ukuran,
   "text-allow-overlap": true, "text-ignore-placement": true, "text-max-width": 14,
 });
-const catTeks = { "text-color": "#ffffff", "text-halo-color": "#1a1033", "text-halo-width": 2.5 };
+// T14: teks gelap berhalo putih, cocok dengan basemap terang dan tema terang layar fasil.
+const catTeks = { "text-color": "#1d1729", "text-halo-color": "#ffffff", "text-halo-width": 2.5 };
 
 /**
  * Sumber + layer MapLibre untuk satu lapisan skenario. Setiap fitur membawa `labelTampil`
@@ -164,25 +165,25 @@ export function spesifikasiLapisan(l: LapisanPeta, puncak: [number, number]): { 
   switch (l.jenis) {
     case "poligon":
       return { id, data, layers: [
-        { id: `${id}-isi`, type: "fill", source: src, paint: { "fill-color": "#b04dff", "fill-opacity": 0.22 } },
-        { id: `${id}-tepi`, type: "line", source: src, paint: { "line-color": "#d9a6ff", "line-width": 3, "line-dasharray": [2, 1.5] } },
+        { id: `${id}-isi`, type: "fill", source: src, paint: { "fill-color": "#6d3fc0", "fill-opacity": 0.16 } },
+        { id: `${id}-tepi`, type: "line", source: src, paint: { "line-color": "#4b2a8c", "line-width": 3, "line-dasharray": [2, 1.5] } },
         sym(),
       ] };
     case "garis":
       return { id, data, layers: [
-        { id: `${id}-garis`, type: "line", source: src, layout: { "line-cap": "round" }, paint: { "line-color": "#ff3df0", "line-width": 6, "line-dasharray": [1.5, 1] } },
+        { id: `${id}-garis`, type: "line", source: src, layout: { "line-cap": "round" }, paint: { "line-color": "#a0218f", "line-width": 5, "line-dasharray": [1.5, 1] } },
         sym({ "symbol-placement": "line", "text-offset": [0, -1.2] }),
       ] };
     case "titik":
       return { id, data, layers: [
-        { id: `${id}-titik`, type: "circle", source: src, paint: { "circle-radius": 9, "circle-color": "#22d3ee", "circle-stroke-color": "#0b1020", "circle-stroke-width": 3 } },
+        { id: `${id}-titik`, type: "circle", source: src, paint: { "circle-radius": 9, "circle-color": "#a0218f", "circle-stroke-color": "#ffffff", "circle-stroke-width": 3 } },
         sym({ "text-offset": [0, 1.4], "text-anchor": "top" }),
       ] };
     case "kolom":
       // Tinggi kolom di atas permukaan dari properti `tinggiM` (angka resmi, ditulis T09). Tanpa nilai bawaan.
       return { id, data, layers: [
         { id: `${id}-kolom`, type: "fill-extrusion", source: src, paint: {
-          "fill-extrusion-color": "#9c8fb8", "fill-extrusion-opacity": 0.75,
+          "fill-extrusion-color": "#7d6aa8", "fill-extrusion-opacity": 0.7,
           "fill-extrusion-height": ["get", "tinggiM"], "fill-extrusion-base": 0,
         } },
         sym(),

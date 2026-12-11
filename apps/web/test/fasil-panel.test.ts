@@ -178,6 +178,15 @@ test("blokHasil: batang HTML/CSS per pilihan × peran, tanpa skor", () => {
   expect(el.textContent).not.toMatch(/skor|poin|benar|salah|peringkat/i);
 });
 
+test("T14 F9: rincian hasil memberi setiap peran penanda warna yang sama dengan segmennya (tidak hanya warna di batang)", () => {
+  const el = blokHasil(barisHasil(hasil, [{ id: "A", teks: "Tetap bekerja" }, { id: "B", teks: "Naik" }]));
+  const rincianA = el.querySelectorAll(".baris-hasil")[0]!.querySelector(".rincian")!;
+  const chip = rincianA.querySelector(".chip")!;
+  expect(chip.textContent).toBe("Warga 2");
+  expect(chip.querySelector(".swatch.peran-warga")).not.toBeNull();
+  expect(chip.querySelector(".swatch")!.getAttribute("aria-hidden")).toBe("true");
+});
+
 test("blokHasil: Peran lain tampil di batang dan rincian, dengan kelas warna sendiri", () => {
   const el = blokHasil(barisHasil({ perPilihan: { A: { warga: 3, peran_lain: 2 } }, tidakMenjawab: { warga: 0, peran_lain: 1 } }, [{ id: "A", teks: "Tetap bekerja" }]));
   expect(el.textContent).toContain("Peran lain 2");

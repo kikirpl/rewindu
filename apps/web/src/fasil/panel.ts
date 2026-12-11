@@ -62,7 +62,18 @@ export function blokHasil(h: ReturnType<typeof barisHasil>): HTMLElement {
       batang.append(seg);
     }
     baris.append(batang);
-    baris.append(el("p", "rincian", r.segmen.length ? r.segmen.map((sg) => `${sg.label} ${sg.jumlah}`).join(" · ") : "–"));
+    // Setiap peran punya penanda warna sama dengan segmennya, jadi batang terbaca tanpa tooltip (T14 F9).
+    const rincian = el("p", "rincian");
+    if (r.segmen.length === 0) aturTeks(rincian, "–");
+    for (const sg of r.segmen) {
+      const chip = el("span", "chip");
+      const swatch = el("span", `swatch peran-${sg.peran}`);
+      swatch.setAttribute("aria-hidden", "true");
+      chip.append(swatch, document.createTextNode(`${sg.label} ${sg.jumlah}`));
+      if (rincian.childNodes.length) rincian.append(" "); // spasi antarchip untuk pembaca layar (tidak tampil di flex)
+      rincian.append(chip);
+    }
+    baris.append(rincian);
     s.append(baris);
   }
   return s;

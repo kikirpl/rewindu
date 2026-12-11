@@ -1,0 +1,27 @@
+/* Token warna bersama layar fasilitator dan ponsel peserta (T14).
+   Identitas replay = ungu. Sengaja tidak memakai hijau, kuning, oranye, atau merah: itu warna level aktivitas
+   MAGMA (Konstitusi Prinsip II), jadi tidak dipakai untuk banner, aksen, tombol, galat, atau grafik hasil.
+   Netral diberi rona ungu tipis supaya kedua layar terasa satu keluarga. Kontras dicek: lihat docs/tasks/T14. */
+:root {
+  /* permukaan */
+  --kertas: #f6f4f9;          /* latar halaman */
+  --permukaan: #ffffff;       /* kartu */
+  --permukaan-2: #eeebf3;     /* bilah dan panel sekunder */
+  /* teks */
+  --tinta: #1d1729;           /* teks utama */
+  --tinta-2: #4d4560;         /* teks sekunder: sumber, waktu, catatan */
+  /* garis */
+  --garis: #d9d3e3;           /* pemisah dekoratif */
+  --garis-kontrol: #7d7392;   /* tepi tombol/isian: ≥ 3:1 terhadap latar */
+  /* ungu replay */
+  --ungu: #5b2ea6;            /* aksi utama, pilihan terpilih, fokus */
+  --ungu-tekan: #47218a;
+  --ungu-tinta: #4f2996;      /* judul bagian dan tautan di atas latar terang */
+  --ungu-muda: #f0eafb;       /* latar pilihan terpilih */
+  --ungu-pita: #2e1a5c;       /* banner REPLAY HISTORIS */
+  /* catatan netral (koneksi, galat buatan aplikasi): ungu pucat, bukan merah */
+  --catatan: #ece6f6;
+  /* panel cache MAGMA: abu dingin, terpisah jelas dari replay */
+  --cache: #f1f2f4;
+  --cache-garis: #7b8290;
+}
