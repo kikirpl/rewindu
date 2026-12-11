@@ -64,3 +64,16 @@ test("fixture lama tanpa catatanWaktu tetap lolos dan tidak punya field itu", ()
   const r = Skenario.parse(fixture());
   expect(r.tahap[1].butir[0].catatanWaktu).toBeUndefined();
 });
+
+test("sumber.url hanya menerima http dan https (T05d)", () => {
+  for (const url of ["javascript:alert(1)", "data:text/html,x", "file:///etc/passwd", "ftp://x.id/a"]) {
+    const f = fixture();
+    f.tahap[1].butir[0].sumber.url = url;
+    expect(Skenario.safeParse(f).success, url).toBe(false);
+  }
+  for (const url of ["http://esdm.go.id/", "https://esdm.go.id/a?b=1"]) {
+    const f = fixture();
+    f.tahap[1].butir[0].sumber.url = url;
+    expect(Skenario.safeParse(f).success, url).toBe(true);
+  }
+});
