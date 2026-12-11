@@ -165,6 +165,19 @@ describe("validasiSkenario", () => {
   test("I-B: tahap 0 tanpa voting dan tahap 1 bervoting lolos", () => {
     expect(galat(dasar())).toEqual([]);
   });
+  test("m3: waktu tahap yang lebih awal dari tahap sebelumnya ditolak dengan pesan berlokasi; waktu sama atau naik lolos", () => {
+    const s = dasar();
+    s.tahap[1].waktu = "2021-12-04T07:00:00Z"; // lebih awal dari tahap[0] (07:50Z)
+    const g = galat(s).filter((x) => x.includes("tahap[1].waktu"));
+    expect(g).toHaveLength(1);
+    expect(g[0]).toContain("tahap[0]");
+    expect(g[0]).toContain("2021-12-04T07:00:00Z");
+    const sama = dasar(); // sama dengan tahap[0]: lolos
+    expect(galat(sama)).toEqual([]);
+    const naik = dasar();
+    naik.tahap[1].waktu = "2021-12-04T08:30:00Z";
+    expect(galat(naik)).toEqual([]);
+  });
   test("validator menolak jumlah pilihan bukan 2-4", () => {
     const s = dasar();
     s.tahap[1].pilihan = [{ id: "a", teks: "A" }];
