@@ -134,13 +134,15 @@ function tinggiValid(f: Feature): boolean {
 // MapLibre memilih salah satu posisi di sekitar fitur yang tidak bertabrakan. Label yang tetap tidak muat di
 // satu sudut pandang tetap terbaca di legenda "Di peta" pada panel (selalu tampil bila lapisan digambar).
 const POSISI_LABEL = ["top", "bottom", "right", "left", "top-right", "top-left", "bottom-right", "bottom-left"];
-const teksLabel = (ukuran = 17): LayerSpecification["layout"] => ({
+const teksLabel = (ukuran = 18): LayerSpecification["layout"] => ({
   "text-field": ["get", "labelTampil"], "text-font": FONT, "text-size": ukuran,
   "text-allow-overlap": false, "text-ignore-placement": false, "text-max-width": 18, "text-padding": 4,
 });
 const labelBergeser = (jarak: number) => ({ "text-variable-anchor": POSISI_LABEL, "text-radial-offset": jarak, "text-justify": "auto" });
 // T14: teks gelap berhalo putih, cocok dengan basemap terang dan tema terang layar fasil.
-const catTeks = { "text-color": "#1d1729", "text-halo-color": "#ffffff", "text-halo-width": 2.5 };
+// T14b: halo maks. ±3 px per 24 px huruf (buffer glyph SDF); lebih dari itu halo terpotong dan teks tampak bergaris.
+export const CAT_TEKS_PETA = { "text-color": "#1d1729", "text-halo-color": "#ffffff", "text-halo-width": 2, "text-halo-blur": 0.5 };
+const catTeks = CAT_TEKS_PETA;
 
 /**
  * Sumber + layer MapLibre untuk satu lapisan skenario. Setiap fitur membawa `labelTampil`
@@ -157,7 +159,10 @@ export function spesifikasiLapisan(l: LapisanPeta, puncak: [number, number]): { 
   if (l.jenis === "kolom" && fitur.length === 0) return null;
   const data: FeatureCollection = {
     type: "FeatureCollection",
-    features: fitur.map((f) => {
+    features: fitur.map((f, i) => {
+      // T14b: zona berupa beberapa bentuk (lingkaran + sektor) cukup diberi label sekali; label yang sama dua kali
+      // hanya menambah tumpukan teks. Bentuknya tetap digambar semua, dan labelnya juga ada di legenda "Di peta".
+      if (l.jenis === "poligon" && i > 0) return { ...f, properties: { ...(f.properties ?? {}) } };
       const titik = f.geometry?.type === "Point" ? (f.geometry.coordinates as [number, number]) : null;
       const labelTampil = titik ? `${label} · ${jarakKePuncak(puncak, titik)}` : label;
       return { ...f, properties: { ...(f.properties ?? {}), labelTampil } };
@@ -194,6 +199,14 @@ export function spesifikasiLapisan(l: LapisanPeta, puncak: [number, number]): { 
         sym(labelBergeser(1)),
       ] };
   }
+}
+
+/**
+ * Posisi sisip layer lapisan (T14b): isi/garis/kolom di bawah titik dasar; semua label di atas semua garis,
+ * tepat di bawah label dasar, supaya garis lapisan lain tidak mencoret label "ilustrasi"/"perkiraan bentuk".
+ */
+export function sisipSebelum(l: LayerSpecification): "dasar-label" | "dasar-titik" {
+  return l.type === "symbol" ? "dasar-label" : "dasar-titik";
 }
 
 /** Titik dasar: puncak (selalu) + lokasi tokoh dengan jarak "dihitung aplikasi" (hanya saat tahap berjalan). */

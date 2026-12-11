@@ -273,12 +273,13 @@ function terimaStatus(s: StatusFasil): void {
       if (status) p.perbarui(status);
     }).catch(() => aturTeks(elInfoPeta, "Peta 3D tidak bisa dimuat (WebGL tidak tersedia?)"));
   }
-  peta?.perbarui(s);
   if (terkiniUntuk !== s.gunung.kode) {
     terkiniUntuk = s.gunung.kode;
     void muatStatusTerkini(elTerkini, s.gunung.kode, s.gunung.nama, s.zonaWaktu);
   }
   render();
+  // T14b: peta sesudah render, supaya kamera terbang dengan ukuran peta yang baru (bilah bawah bisa berubah tinggi).
+  peta?.perbarui(s);
   if (faseBaru) {
     // Reveal baru ada di atas panel; di fase panduan, lapis 2 yang baru dibuka ada di bawah lapis 1, jadi panel digulir ke sana.
     const panel = elPanel.parentElement!;

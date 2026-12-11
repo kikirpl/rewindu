@@ -6,7 +6,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import urlWorker from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import { Protocol } from "pmtiles";
 import {
-  cekBasemap, daftarAtribusi, fiturDasar, kunciKamera, lapisanAktif, opsiKamera, spesifikasiLapisan, styleLuring, tambahMedan,
+  CAT_TEKS_PETA, cekBasemap, daftarAtribusi, fiturDasar, kunciKamera, lapisanAktif, opsiKamera, sisipSebelum, spesifikasiLapisan, styleLuring, tambahMedan,
   URL_STYLE_DARING, type JenisBasemap,
 } from "./gaya-peta.js";
 import type { StatusFasil } from "./tampilan.js";
@@ -91,7 +91,7 @@ export class PetaFasil {
         // Puncak dan lokasi tokoh selalu tampil dan menjadi penghalang: label lapisan bergeser menghindarinya (T14 F1).
         "text-ignore-placement": false,
       },
-      paint: { "text-color": "#1d1729", "text-halo-color": "#ffffff", "text-halo-width": 2.5 },
+      paint: CAT_TEKS_PETA,
     });
   }
 
@@ -116,13 +116,16 @@ export class PetaFasil {
     for (const x of spek) {
       if (this.lapisanTerpasang.has(x.id)) continue;
       this.peta.addSource(x.id, { type: "geojson", data: x.data });
-      for (const l of x.layers) this.peta.addLayer(l, "dasar-titik"); // di bawah titik dan label dasar
+      for (const l of x.layers) this.peta.addLayer(l, sisipSebelum(l)); // label di atas semua garis, di bawah label dasar
       this.lapisanTerpasang.add(x.id);
     }
 
     const k = kunciKamera(s);
     if (k !== this.kunci) {
       this.kunci = k;
+      // T14b: bilah bawah bisa berubah tinggi pada render yang sama (mis. pembuka → tahap 1). flyTo mengunci tujuan ke
+      // titik tengah peta saat terbang dimulai; tanpa resize dulu, lokasi tokoh berakhir terlalu rendah, di bawah atribusi.
+      this.peta.resize();
       this.peta.flyTo(opsiKamera(s)); // tanpa `essential`: pengguna prefers-reduced-motion langsung melompat
     }
   }
