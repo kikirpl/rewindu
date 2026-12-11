@@ -1,0 +1,224 @@
+// Pembangun DOM panel fasilitator. Semua teks dari server/skenario lewat `aturTeks` (textContent),
+// tidak pernah innerHTML. Apa yang boleh tampil per fase ditentukan `bolehTampil` (tampilan.ts).
+
+import { formatWaktu, type AksiFasil, type Butir } from "@rewindu/shared";
+import { aturTeks } from "../shared-ui/dom.js";
+import { labelLapisan, lapisanAktif } from "./gaya-peta.js";
+import { jarakKePuncak } from "./lapisan.js";
+import {
+  aksiUntuk, barisHasil, bolehTampil, formatSisa, sisaDetik, tautanAman, teksWaktuButir,
+  type HasilSesi, type ringkasStatusTerkini, type StatusFasil,
+} from "./tampilan.js";
+
+export function el<K extends keyof HTMLElementTagNameMap>(tag: K, kelas = "", teks?: string): HTMLElementTagNameMap[K] {
+  const e = document.createElement(tag);
+  if (kelas) e.className = kelas;
+  if (teks !== undefined) aturTeks(e, teks);
+  return e;
+}
+
+const LABEL_JENIS: Record<Butir["jenis"], string> = {
+  peristiwa: "Peristiwa", info_saat_itu: "Info saat itu", rekomendasi: "Rekomendasi resmi", terbit_kemudian: "Terbit kemudian",
+};
+
+/** Kartu satu butir: teks verbatim, sumber (lembaga · judul), waktu + jenis waktu + catatanWaktu, tautan aman. */
+export function kartuButir(b: Butir, zona: string): HTMLElement {
+  const k = el("article", `butir jenis-${b.jenis}`);
+  if (b.jenis === "terbit_kemudian") k.append(el("span", "lencana-kemudian", LABEL_JENIS[b.jenis]));
+  k.append(el("p", "teks", b.teks));
+  k.append(el("p", "sumber", `${b.sumber.lembaga} · ${b.sumber.judul}`));
+  k.append(el("p", "waktu", teksWaktuButir(b, zona)));
+  if (b.diolah) k.append(el("p", "diolah", `Diolah: ${b.diolah}`));
+  if (b.sumber.url && tautanAman(b.sumber.url)) {
+    const a = el("a", "tautan", "Buka sumber");
+    a.href = b.sumber.url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    k.append(a);
+  }
+  return k;
+}
+
+function bagian(judul: string, kelas: string, butir: Butir[], zona: string, kosong?: string): HTMLElement {
+  const s = el("section", `bagian ${kelas}`);
+  s.append(el("h3", "", judul));
+  if (butir.length === 0 && kosong) s.append(el("p", "kosong", kosong));
+  for (const b of butir) s.append(kartuButir(b, zona));
+  return s;
+}
+
+export function blokHasil(h: ReturnType<typeof barisHasil>): HTMLElement {
+  const s = el("section", "bagian hasil");
+  s.append(el("h3", "", `Hasil pilihan (${h.totalPeserta} peserta, dipecah per peran)`));
+  for (const r of [...h.baris, h.tidakMenjawab]) {
+    const baris = el("div", "baris-hasil");
+    baris.append(el("p", "judul-hasil", r.id === "-" ? `${r.teks}: ${r.total}` : `${r.id}. ${r.teks} — ${r.total}`));
+    const batang = el("div", "batang");
+    for (const sg of r.segmen) {
+      const seg = el("span", `segmen peran-${sg.peran}`);
+      seg.style.width = `${sg.lebarPersen}%`; // CSSOM, bukan atribut style (aman untuk CSP)
+      seg.title = `${sg.label} ${sg.jumlah}`;
+      batang.append(seg);
+    }
+    baris.append(batang);
+    baris.append(el("p", "rincian", r.segmen.length ? r.segmen.map((sg) => `${sg.label} ${sg.jumlah}`).join(" · ") : "–"));
+    s.append(baris);
+  }
+  return s;
+}
+
+function blokDiPeta(s: StatusFasil): HTMLElement | null {
+  const aktif = lapisanAktif(s);
+  if (aktif.length === 0) return null;
+  const sec = el("section", "bagian di-peta");
+  sec.append(el("h3", "", "Di peta"));
+  const ul = el("ul");
+  for (const l of aktif) ul.append(el("li", `legenda legenda-${l.jenis}`, `${labelLapisan(l)} · ${l.sumber.lembaga}`));
+  sec.append(ul);
+  return sec;
+}
+
+/** Panel kanan: isi bergantung fase. `hasil` hanya dipakai bila fasenya membolehkan. */
+export function renderPanel(root: HTMLElement, s: StatusFasil, hasil: HasilSesi | null): void {
+  const z = s.zonaWaktu;
+  const boleh = bolehTampil(s.fase);
+  const isi: HTMLElement[] = [];
+  const diTahap = !["lobi", "pembuka", "debrief", "ditutup"].includes(s.fase);
+
+  if (s.fase === "ditutup") {
+    isi.push(el("h2", "judul-panel", "Sesi ditutup"), el("p", "", "Hasil masih bisa diekspor lewat tombol di bawah."));
+    root.replaceChildren(...isi);
+    return;
+  }
+  if (s.fase === "lobi") isi.push(el("h2", "judul-panel", `Lobi · replay ${s.tanggalKejadian}`));
+  else if (s.fase === "pembuka") isi.push(el("h2", "judul-panel", `Pembuka · ${s.gunung.nama}, ${s.tanggalKejadian}`));
+  else if (s.fase === "debrief") isi.push(el("h2", "judul-panel", "Debrief"));
+  else {
+    isi.push(el("h2", "judul-panel", `Tahap ${s.tahapIndex + 1}/${s.jumlahTahap} · ${s.tahap.judul}`));
+    isi.push(el("p", "waktu-tahap", formatWaktu(s.tahap.waktu, z)));
+  }
+
+  if (s.fase !== "debrief") {
+    isi.push(bagian("Status saat itu (dari pembuka)", "status-saat-itu", s.infoPembuka, z, "Belum ada butir status di tahap pembuka."));
+  }
+  if (diTahap) {
+    isi.push(bagian("PERISTIWA", "peristiwa", s.konten.peristiwa, z, "Tidak ada peristiwa tercatat sampai jam ini."));
+    isi.push(bagian("INFO SAAT ITU", "info", s.konten.info, z, "Tidak ada info tambahan pada jam ini."));
+  }
+  if (boleh.hasil && hasil) isi.push(blokHasil(barisHasil(hasil, s.tahap.pilihan)));
+  if (boleh.rekomendasi) {
+    isi.push(bagian("Lapis 1 · Rekomendasi resmi yang berlaku saat itu", "rekomendasi",
+      s.konten.rekomendasi ? [s.konten.rekomendasi] : [], z, "Belum ada rekomendasi tercatat untuk jam ini."));
+  }
+  if (boleh.panduan) {
+    isi.push(bagian("Lapis 2 · Kewenangan dan panduan kesiapsiagaan", "panduan", s.konten.panduan, z, "Belum ada panduan untuk tahap ini."));
+    if (s.fase === "panduan" && s.tahap.pertanyaanDiskusi.length) {
+      const sec = el("section", "bagian diskusi");
+      sec.append(el("h3", "", "Pertanyaan diskusi"));
+      const ol = el("ol");
+      for (const q of s.tahap.pertanyaanDiskusi) ol.append(el("li", "", q));
+      sec.append(ol);
+      isi.push(sec);
+    }
+  }
+  if (boleh.debrief && s.debrief) {
+    isi.push(bagian("Yang terbit kemudian", "debrief", s.debrief.butir, z));
+    if (s.debrief.pertanyaanDiskusi.length) {
+      const sec = el("section", "bagian diskusi");
+      sec.append(el("h3", "", "Pertanyaan diskusi"));
+      const ol = el("ol");
+      for (const q of s.debrief.pertanyaanDiskusi) ol.append(el("li", "", q));
+      sec.append(ol);
+      isi.push(sec);
+    }
+  }
+  const peta = diTahap || s.fase === "debrief" ? blokDiPeta(s) : null;
+  if (peta) isi.push(peta);
+  root.replaceChildren(...isi);
+}
+
+export type OpsiBawah = {
+  jumlah: { menjawab: number; total: number } | null;
+  menunggu: boolean;
+  onAksi: (a: AksiFasil) => void;
+  onTutup: () => void;
+};
+
+/** Bilah bawah: tokoh, pertanyaan, pilihan, timer, jumlah menjawab, tombol aksi. */
+export function renderBawah(root: HTMLElement, s: StatusFasil, o: OpsiBawah): void {
+  const kiri = el("div", "bawah-kiri");
+  const diTahap = !["lobi", "pembuka", "debrief", "ditutup"].includes(s.fase);
+  if (diTahap) {
+    const jarak = jarakKePuncak([s.gunung.lon, s.gunung.lat], [s.tahap.lokasi.lon, s.tahap.lokasi.lat]);
+    kiri.append(el("p", "tokoh", `Kamu: ${s.tahap.tokoh} di ${s.tahap.lokasi.nama}, ${jarak} dari puncak`));
+    if (s.tahap.pertanyaan) kiri.append(el("p", "pertanyaan", s.tahap.pertanyaan));
+    if (["pengantar", "voting", "terkunci"].includes(s.fase) && s.tahap.pilihan.length) {
+      const ol = el("ol", "daftar-pilihan");
+      for (const p of s.tahap.pilihan) ol.append(el("li", "", `${p.id}. ${p.teks}`));
+      kiri.append(ol);
+    }
+  } else if (s.fase === "lobi") {
+    kiri.append(el("p", "tokoh", `Ruang ${s.kodeRuang}: ${o.jumlah?.total ?? 0} peserta bergabung`));
+  }
+  const tengah = el("div", "bawah-tengah");
+  if (s.fase === "voting") {
+    const sisa = sisaDetik(s.batasWaktu, Date.now());
+    tengah.append(el("p", "timer", sisa === null ? "" : formatSisa(sisa)));
+  }
+  if ((s.fase === "voting" || s.fase === "terkunci") && o.jumlah) {
+    tengah.append(el("p", "jumlah", `${o.jumlah.menjawab}/${o.jumlah.total} menjawab`));
+  }
+  const kanan = el("div", "bawah-aksi");
+  for (const a of aksiUntuk(s)) {
+    const t = el("button", "aksi utama", a.label);
+    t.type = "button";
+    t.disabled = o.menunggu;
+    t.addEventListener("click", () => o.onAksi(a.aksi));
+    kanan.append(t);
+  }
+  if (s.fase !== "ditutup") {
+    const t = el("button", "aksi tutup", "Tutup sesi");
+    t.type = "button";
+    t.disabled = o.menunggu;
+    t.addEventListener("click", () => o.onTutup());
+    kanan.append(t);
+  }
+  root.replaceChildren(kiri, tengah, kanan);
+}
+
+/** Dialog konfirmasi (overlay biasa, tanpa window.confirm). */
+export function konfirmasi(root: HTMLElement, teks: string, labelYa = "Ya, tutup sesi"): Promise<boolean> {
+  return new Promise((selesai) => {
+    const latar = el("div", "konfirmasi");
+    latar.setAttribute("role", "dialog");
+    latar.setAttribute("aria-modal", "true");
+    const kotak = el("div", "kotak-konfirmasi");
+    kotak.append(el("p", "", teks));
+    const ya = el("button", "ya", labelYa);
+    const batal = el("button", "batal", "Batal");
+    ya.type = batal.type = "button";
+    const tutup = (hasil: boolean) => { latar.remove(); selesai(hasil); };
+    ya.addEventListener("click", () => tutup(true));
+    batal.addEventListener("click", () => tutup(false));
+    kotak.append(batal, ya);
+    latar.append(kotak);
+    root.append(latar);
+    batal.focus();
+  });
+}
+
+/** Panel "Status gunung saat ini": jelas terpisah dari replay (Prinsip II, US6). */
+export function blokStatusTerkini(namaGunung: string, r: ReturnType<typeof ringkasStatusTerkini>): HTMLElement {
+  const s = el("section", "status-terkini");
+  s.append(el("h3", "", `Status gunung saat ini · ${namaGunung}`));
+  s.append(el("p", "catatan", "Data terkini dari cache MAGMA Indonesia, PVMBG, bukan bagian replay."));
+  for (const l of r.lencana) s.append(el("span", "lencana", l));
+  if (r.baris.length === 0) s.append(el("p", "kosong", "Belum ada data status terkini tersimpan."));
+  else {
+    const dl = el("dl");
+    for (const [k, v] of r.baris) dl.append(el("dt", "", k), el("dd", "", v));
+    s.append(dl);
+  }
+  if (r.diambil) s.append(el("p", "diambil", r.diambil));
+  return s;
+}
