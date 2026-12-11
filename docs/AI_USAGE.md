@@ -43,3 +43,4 @@ Wajib menurut Ketentuan Teknis §9. Tim bertanggung jawab penuh atas seluruh kod
 | T06b Pembuka dan privasi peran | Claude Code, subagent Sonnet 5.5 | Rekomendasi berlaku di layar pembuka, penggabungan peran < 3 peserta ke "Peran lain" di hasil dan ekspor beserta tes |
 | Review akhir kedua | Claude Code, subagent Opus 5.5 | Verifikasi review pertama dan review penuh kedua, uji mutasi dan probe di salinan |
 | T06c Perbaikan review kedua | Claude Code, subagent Sonnet 5.5 | Ambang peran per tahap, larangan tahap 0 bervoting, URL buruk tidak menjatuhkan skenario lain beserta tes |
+| T04f Endpoint dan privasi | Claude Code, subagent Sonnet 5.5 | Route siaran pers aman, login atomik antarproses, salinan db tanpa data peserta, log tanpa IP beserta tes |

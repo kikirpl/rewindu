@@ -12,6 +12,7 @@ Hanya koordinator yang mengubah berkas ini, di `main`, setelah setiap merge. For
 | T03 Basis data | selesai (`1cf39a8..d71c0ad`, 5 tes) | Belum direview; masuk review akhir |
 | T03b SQLite bawaan Node | selesai (`c72e235..bfed427`, +1 tes db; main 90 tes) | Claude Code, subagent Sonnet. better-sqlite3 diganti `node:sqlite`; TDD nyata (tes DatabaseSync terlihat gagal dulu) |
 | T04 Klien MAGMA | langkah 1–5 selesai (`8070ee2..09d687f` + T04b `134bed9` + T04c `0a6340d` + T04d `b783346`, 39 tes magma/snapshot; main 108 tes); langkah 6–7 selesai 11 Des (VAR 149, VEN 21, VONA 0, siaran pers 0; GO Semeru 2021) | Claude Code, subagent Sonnet. Tes ditulis setelah implementasi; koordinator menguji 6 mutasi (penjaga 60 menit, 401 tanpa login ulang, jeda 1 s, Retry-After, secret di log, login gagal dicatat) dan semuanya tertangkap tes |
+| T04f Endpoint dan privasi | selesai (`f8a158b..da173ca`, +13 tes server; main 384 tes) | Claude Code, subagent Sonnet. Review kedua m4, m5, m7, m8. TDD nyata (tes terlihat gagal dulu) |
 | T05 Validator | selesai (`8070ee2..540ca96` + T05b `981e79a` + T05c `045ab4c`, 34 tes skenario; main 123 tes) | Claude Code, subagent Sonnet. Belum direview; masuk review akhir |
 | T04e Token dan salinan db | selesai (`691a689..fc56e85`, +8 tes server) | Claude Code, subagent Sonnet. Review I-2, I-3, Minor 1, Minor 10. TDD nyata (5 tes terlihat gagal dulu) |
 | T05d Validator tambahan | selesai (`8d3a1f4..b20a95b`, +1 tes shared, +12 tes server; main 213 tes) | Claude Code, subagent Sonnet. Review Minor 2, 3. TDD nyata (10 tes terlihat gagal dulu) |
@@ -32,7 +33,7 @@ Hanya koordinator yang mengubah berkas ini, di `main`, setelah setiap merge. For
 | T13 Kepatuhan | belum | |
 | Review akhir | dua kali selesai (`3c4d237`, `66c450c`); semua Critical/Important ditutup (T04e, T05d, T08b, T11c, T06c); rincian `docs/REVIEW_AKHIR.md` | `peninjau-opus` (Opus 5.5) |
 
-Total tes saat ini: 371 lulus (shared 14, server 295, web 56, tools 6) (`npm test`).
+Total tes saat ini: 384 lulus (shared 14, server 308, web 56, tools 6) (`npm test`).
 
 ## Keputusan
 
@@ -136,3 +137,4 @@ Total tes saat ini: 371 lulus (shared 14, server 295, web 56, tools 6) (`npm tes
 - Review akhir kedua: ketiga temuan Important sudah ditutup di T06c; `npm install && npm run build && npm test` penuh di `main` hijau (371 tes).
 - Perbaikan dokumen (koordinator, review kedua m10–m11): lisensi transitif BlueOak-1.0.0 dicatat di `docs/KOMPONEN.md`; baris T04 dan baris "Review akhir" di tabel ini dirapikan; `spec.md` dan `plan.md` kini merujuk konstitusi v1.2.0.
 - Keputusan (koordinator, atas arahan ketua tim "sesuai aturan lomba, tanpa prediksi, sesuai data"): Minor ditunda m1–m9 tetap dikerjakan sebelum pengumpulan karena menyangkut keakuratan dan sumber data (m3, m6, m9), endpoint terdokumentasi (m5), kredensial (m4), privasi (m7, m8), dan alur demo (m1, m2): T06d (m1, m2, m3), T11e (m6, m9), T04f (m4, m5, m7, m8) — risiko: tidak ada; ambang "Peran lain" per tahap tetap dipakai (lebih ketat dari keputusan awal).
+- Keputusan (T04f): `route` siaran pers hanya diterima bila cocok `/^[\w-]+$/` dan masuk path lewat `encodeURIComponent`; yang ditolak dilaporkan `padaGagal` (status 0) tanpa permintaan HTTP (aturan lomba: hanya endpoint terdokumentasi); reservasi login atomik antarproses lewat `UPDATE … WHERE last_login_at IS NULL OR last_login_at <= now−60m` + cek `changes`; `db:salin-tanpa-token` juga mengosongkan `participant`, `vote`, `stage_lock`; log permintaan hanya mencatat `method` dan `url` (tanpa IP, port, host) — risiko: bila slug siaran pers asli memuat karakter di luar `[\w-]`, `snapshot` melaporkannya gagal (cek di laptop saat tarik ulang).
