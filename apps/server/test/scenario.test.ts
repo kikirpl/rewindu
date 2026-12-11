@@ -189,10 +189,10 @@ describe("laporan berperiode (T05b)", () => {
     const s = dasar();
     s.batasRekonstruksi = "2021-12-04T23:00:00Z";
     s.tahap[0].butir.push(var24());
-    s.tahap.push({ ...s.tahap[0], id: "t2", waktu: "2021-12-04T23:00:00Z", butir: [var24(), s.tahap[0].butir[0]] });
+    s.tahap.push({ ...s.tahap[0], id: "t2", waktu: "2021-12-04T23:00:00Z", butir: [var24({ id: "var-0412b" }), { ...s.tahap[0].butir[0], id: "r2" }] });
     expect(galat(s)).toEqual([]);
     expect(kontenTahap(s, 0).peristiwa.map((b) => b.id)).not.toContain("var-0412");
-    expect(kontenTahap(s, 1).peristiwa.map((b) => b.id)).toContain("var-0412");
+    expect(kontenTahap(s, 1).peristiwa.map((b) => b.id)).toContain("var-0412b");
   });
   test("peristiwa jenisWaktu periode tanpa periode ditolak", () => {
     const s = dasar();
@@ -326,5 +326,79 @@ describe("CLI skenario", () => {
     writeFileSync(join(dir, "rusak.json"), "{");
     expect(await jalankan(["validate"], () => {})).toBe(1);
     delete process.env.SCENARIO_DIR;
+  });
+});
+
+describe("aturan tambahan review (T05d)", () => {
+  const tambahPilihan = (s: Skenario) => {
+    s.tahap[0].pilihanPerPeran = { warga: [{ id: "a", teks: "A" }, { id: "b", teks: "B" }] };
+    return s;
+  };
+  test("id pilihan ganda dalam satu tahap ditolak", () => {
+    const s = dasar();
+    s.tahap[0].pilihan = [{ id: "a", teks: "A" }, { id: "a", teks: "B" }];
+    expect(galat(s).some((x) => x.includes("tahap[0].pilihan") && x.includes('"a"') && x.includes("ganda"))).toBe(true);
+  });
+  test("id pilihan ganda di dalam satu daftar pilihanPerPeran ditolak", () => {
+    const s = dasar();
+    s.tahap[0].pilihanPerPeran = { warga: [{ id: "a", teks: "A" }, { id: "a", teks: "B" }] };
+    expect(galat(s).some((x) => x.includes("pilihanPerPeran.warga") && x.includes("ganda"))).toBe(true);
+  });
+  test("id butir ganda dalam skenario ditolak (tahap dan debrief)", () => {
+    const s = dasar();
+    s.tahap[0].butir.push(butir({ id: "r1", jenis: "info_saat_itu" }));
+    expect(galat(s).some((x) => x.includes("tahap[0].butir[1]") && x.includes('"r1"') && x.includes("ganda"))).toBe(true);
+    const s2 = dasar();
+    s2.debrief.butir.push(butir({ id: "r1", jenis: "terbit_kemudian" }));
+    expect(galat(s2).some((x) => x.includes("debrief.butir[0]") && x.includes("ganda"))).toBe(true);
+  });
+  test("butir id sama di tahap berbeda dianggap ganda", () => {
+    const s = dasar();
+    const t2 = structuredClone(s.tahap[0]);
+    t2.id = "t2";
+    s.tahap.push(t2);
+    expect(galat(s).some((x) => x.includes("tahap[1].butir[0]") && x.includes("ganda"))).toBe(true);
+  });
+  test("kunci pilihanPerPeran di luar enum Peran ditolak", () => {
+    const s = tambahPilihan(dasar());
+    s.tahap[0].pilihanPerPeran!["astronot"] = [{ id: "a", teks: "A" }, { id: "b", teks: "B" }];
+    expect(galat(s).some((x) => x.includes("pilihanPerPeran") && x.includes('"astronot"') && x.includes("Peran"))).toBe(true);
+  });
+  test("id pilihanPerPeran yang tidak ada di pilihan tahap ditolak", () => {
+    const s = dasar();
+    s.tahap[0].pilihanPerPeran = { warga: [{ id: "a", teks: "A" }, { id: "z", teks: "Z" }] };
+    expect(galat(s).some((x) => x.includes("pilihanPerPeran.warga") && x.includes('"z"'))).toBe(true);
+  });
+  test("pilihanPerPeran sah (id ada di pilihan tahap) lolos", () => {
+    expect(galat(tambahPilihan(dasar()))).toEqual([]);
+  });
+  test("zonaWaktu tidak dikenal ditolak", () => {
+    const s = dasar();
+    s.zonaWaktu = "Asia/Tokyo";
+    expect(galat(s).some((x) => x.includes("zonaWaktu") && x.includes("Asia/Tokyo"))).toBe(true);
+  });
+  test("zonaWaktu WITA lolos", () => {
+    const s = dasar();
+    s.zonaWaktu = "Asia/Makassar";
+    expect(galat(s)).toEqual([]);
+  });
+  test("debrief.lapisan yang tidak ada di lapisanPeta ditolak", () => {
+    const s = dasar();
+    s.debrief.lapisan = ["tidak-ada"];
+    expect(galat(s).some((x) => x.includes("debrief.lapisan") && x.includes('"tidak-ada"'))).toBe(true);
+  });
+  test("waktuKejadian setelah diketahuiPada ditolak", () => {
+    const s = dasar();
+    s.tahap[0].butir.push(
+      butir({ id: "p9", jenis: "info_saat_itu", jenisWaktu: "kejadian", waktuKejadian: "2021-12-04T06:00:00Z", diketahuiPada: "2021-12-04T05:00:00Z" }),
+    );
+    expect(galat(s).some((x) => x.includes("tahap[0].butir[1]") && x.includes("waktuKejadian") && x.includes("diketahuiPada"))).toBe(true);
+  });
+  test("waktuKejadian sama dengan diketahuiPada lolos", () => {
+    const s = dasar();
+    s.tahap[0].butir.push(
+      butir({ id: "p9", jenis: "info_saat_itu", jenisWaktu: "kejadian", waktuKejadian: "2021-12-04T05:00:00Z", diketahuiPada: "2021-12-04T05:00:00Z" }),
+    );
+    expect(galat(s)).toEqual([]);
   });
 });

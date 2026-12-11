@@ -104,6 +104,20 @@ Catatan: dokumen ini disusun dari membaca kode dan tes. Angka 19 tes dan hasil l
 - T05b (Konstitusi 1.1.0, Prinsip III): validator menegakkan laporan berperiode di `tahap[i].butir`, `tahap[i].panduan`, dan `debrief.butir`. Peristiwa `jenisWaktu: "periode"` wajib punya `periode`; peristiwa yang punya `periode` wajib `waktuKejadian` >= `periode.selesai`; semua butir berperiode wajib `periode.mulai` <= `periode.selesai` dan `diketahuiPada` >= `periode.selesai`. Alasan: jumlah gempa sehari mencakup kejadian sesudah jam tahap, jadi tanpa aturan ini VAR 24 jam bisa tampil di tahap 13.30/14.50 WIB. `filter.ts` tidak diubah. Risiko: bila sumber punya waktu terbit lebih awal dari akhir periode, validator tetap menolak (sengaja, mengikuti konstitusi).
 - T05c (Prinsip III): `cekPeriode` kini mewajibkan `periode` untuk SETIAP butir berjenisWaktu `periode`, semua jenis (peristiwa, info_saat_itu, rekomendasi, terbit_kemudian), di tahap.butir, tahap.panduan, dan debrief.butir. Satu pesan umum untuk semua jenis: `<path> "<id>": butir <jenis> dengan jenisWaktu "periode" wajib punya periode (mulai dan selesai)`. Alasan: butir periode tanpa periode lolos dari aturan diketahuiPada >= periode.selesai. Risiko: skenario yang memberi jenisWaktu periode tanpa mengisi periode kini ditolak (sengaja).
 
+## T05d (perbaikan review)
+
+Dari `docs/REVIEW_AKHIR.md` Minor 2 dan 3. Tes shared 14 (+1), tes server skenario +12 (total server 142). TDD nyata: 1 tes shared dan 9 tes server terlihat gagal dulu (commit `wip:`); 3 tes lain adalah kasus "tetap lolos".
+
+- Keputusan: `Sumber.url` di skema shared diberi `.refine` protokol `http:`/`https:`; `javascript:`, `data:`, `file:`, `ftp:` ditolak — alasan: tautan sumber dirender sebagai `<a href>` — risiko: tautan non-web yang sah (mis. `mailto:`) ditolak (sengaja). `Sumber.url` satu-satunya URL di skema.
+- Keputusan: id butir harus unik di seluruh skenario (tahap.butir, tahap.panduan, debrief.butir), bukan hanya dalam satu tahap — alasan: id dipakai sebagai kunci rujukan dan butir yang sama tidak lagi boleh disalin antartahap dengan id sama — risiko: T09 harus memberi id berbeda bila butir serupa muncul di dua tahap.
+- Keputusan: id pilihan harus unik dalam `pilihan` dan dalam tiap daftar `pilihanPerPeran`; bila `pilihan` ada, id di `pilihanPerPeran` harus ada di sana; kunci `pilihanPerPeran` harus anggota enum `Peran` — risiko: `pilihanPerPeran` tanpa `pilihan` tidak diperiksa silang.
+- Keputusan: `zonaWaktu` diperiksa memakai `labelZona` (shared), jadi hanya Asia/Jakarta, Pontianak, Makassar, Jayapura — alasan: `formatWaktu` melempar untuk zona lain — risiko: zona IANA lain ditolak.
+- Keputusan: `debrief.lapisan` harus ada di `lapisanPeta` (aturan `tahap[i].lapisan` sudah ada sejak T05, tidak digandakan).
+- Keputusan: butir mana pun dengan `waktuKejadian` > `diketahuiPada` ditolak — risiko: butir `peristiwa` berperiode (waktuKejadian = akhir periode, T05b) dan VEN dengan waktu terbit perkiraan harus punya `diketahuiPada` >= `waktuKejadian`.
+- Fixture tes lama diperbaiki satu tempat: tes T05b "akhir periode lolos" menyalin butir dengan id sama ke tahap kedua; kini id dibedakan.
+
+Tes baru: shared `sumber.url hanya menerima http dan https`; server (`describe "aturan tambahan review (T05d)"`) id pilihan ganda, id pilihanPerPeran ganda, id butir ganda (tahap, debrief, antartahap), kunci peran di luar enum, id pilihanPerPeran tak ada di pilihan, pilihanPerPeran sah lolos, zona tak dikenal, zona WITA lolos, debrief.lapisan tak dikenal, waktuKejadian > diketahuiPada, waktuKejadian = diketahuiPada lolos.
+
 ## Komponen baru
 
 Tidak ada paket baru. Satu baris di `package-lock.json` (`hasInstallScript` untuk better-sqlite3) hanya penanda untuk paket yang sudah dipakai sejak T03.

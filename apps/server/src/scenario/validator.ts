@@ -1,4 +1,4 @@
-import { Skenario, type Butir } from "@rewindu/shared";
+import { Skenario, Peran, labelZona, type Butir } from "@rewindu/shared";
 import { kontenTahap } from "./filter.js";
 
 export type HasilValidasi = { ok: true; skenario: Skenario } | { ok: false; galat: string[] };
@@ -16,6 +16,30 @@ export function validasiSkenario(input: unknown): HasilValidasi {
   const galat: string[] = [];
   const batas = Date.parse(s.batasRekonstruksi);
   const idLapisan = new Set(s.lapisanPeta.map((l) => l.id));
+
+  try {
+    labelZona(s.zonaWaktu);
+  } catch {
+    galat.push(`zonaWaktu "${s.zonaWaktu}" tidak dikenal (hanya Asia/Jakarta, Asia/Pontianak, Asia/Makassar, Asia/Jayapura)`);
+  }
+
+  const idButir = new Set<string>();
+  const cekButir = (b: Butir, lokasi: string) => {
+    if (idButir.has(b.id)) galat.push(`${lokasi}: id butir "${b.id}" ganda (id harus unik di seluruh skenario)`);
+    idButir.add(b.id);
+    if (b.waktuKejadian && Date.parse(b.waktuKejadian) > Date.parse(b.diketahuiPada)) {
+      galat.push(
+        `${lokasi}: waktuKejadian (${b.waktuKejadian}) tidak boleh setelah diketahuiPada (${b.diketahuiPada}); informasi tidak bisa diketahui sebelum kejadian`,
+      );
+    }
+  };
+  const cekIdPilihan = (l: { id: string }[], lokasi: string) => {
+    const lihat = new Set<string>();
+    for (const p of l) {
+      if (lihat.has(p.id)) galat.push(`${lokasi}: id pilihan "${p.id}" ganda`);
+      lihat.add(p.id);
+    }
+  };
 
   s.lapisanPeta.forEach((l, k) => {
     if ((l.jenis === "garis" || l.jenis === "poligon" || l.jenis === "kolom") && !l.ilustrasi) {
@@ -56,6 +80,7 @@ export function validasiSkenario(input: unknown): HasilValidasi {
           galat.push(`${lokasi}: butir terbit_kemudian tidak boleh ada di dalam tahap (hanya di debrief)`);
         }
         cekPeriode(b, lokasi);
+        cekButir(b, lokasi);
         if (b.jenis === "peristiwa") {
           if (!b.waktuKejadian) galat.push(`${lokasi}: peristiwa wajib punya waktuKejadian`);
           if (Date.parse(b.diketahuiPada) > batas) {
@@ -73,8 +98,26 @@ export function validasiSkenario(input: unknown): HasilValidasi {
       const cek = (n: number, nama: string) => {
         if (n < 2 || n > 4) galat.push(`tahap[${i}].${nama}: jumlah pilihan harus 2 sampai 4, ditemukan ${n}`);
       };
-      if (t.pilihan) cek(t.pilihan.length, "pilihan");
-      if (t.pilihanPerPeran) for (const [peran, l] of Object.entries(t.pilihanPerPeran)) cek(l.length, `pilihanPerPeran.${peran}`);
+      if (t.pilihan) {
+        cek(t.pilihan.length, "pilihan");
+        cekIdPilihan(t.pilihan, `tahap[${i}].pilihan`);
+      }
+      if (t.pilihanPerPeran) {
+        const idTahap = t.pilihan ? new Set(t.pilihan.map((p) => p.id)) : undefined;
+        for (const [peran, l] of Object.entries(t.pilihanPerPeran)) {
+          const lok = `tahap[${i}].pilihanPerPeran.${peran}`;
+          cek(l.length, `pilihanPerPeran.${peran}`);
+          cekIdPilihan(l, lok);
+          if (!Peran.safeParse(peran).success) {
+            galat.push(`${lok}: kunci "${peran}" bukan nilai enum Peran (${Peran.options.join(", ")})`);
+          }
+          if (idTahap) {
+            for (const p of l) {
+              if (!idTahap.has(p.id)) galat.push(`${lok}: id pilihan "${p.id}" tidak ada di pilihan tahap`);
+            }
+          }
+        }
+      }
       if (!t.pilihan && !t.pilihanPerPeran) galat.push(`tahap[${i}].pilihan: tahap bervoting wajib punya pilihan`);
       if (!kontenTahap(s, i).rekomendasi) {
         galat.push(`tahap[${i}]: tahap bervoting tidak punya rekomendasi yang berlaku pada waktu tahap`);
@@ -82,8 +125,13 @@ export function validasiSkenario(input: unknown): HasilValidasi {
     }
   });
 
+  s.debrief.lapisan.forEach((id) => {
+    if (!idLapisan.has(id)) galat.push(`debrief.lapisan: id "${id}" tidak ada di lapisanPeta`);
+  });
+
   s.debrief.butir.forEach((b, j) => {
     cekPeriode(b, `debrief.butir[${j}].id "${b.id}"`);
+    cekButir(b, `debrief.butir[${j}].id "${b.id}"`);
     if (b.jenis === "peristiwa" && !b.waktuKejadian) {
       galat.push(`debrief.butir[${j}].id "${b.id}": peristiwa wajib punya waktuKejadian`);
     }
