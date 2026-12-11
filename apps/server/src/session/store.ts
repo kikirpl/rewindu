@@ -246,13 +246,16 @@ export class SesiStore {
 
   /**
    * Hasil per pilihan dan per peran yang BOLEH keluar dari server (Prinsip VII): peran dengan peserta
-   * kurang dari `AMBANG_PERAN_MINIMAL` di sesi ini digabung ke `peran_lain` (termasuk `lainnya`). Kunci
+   * kurang dari `AMBANG_PERAN_MINIMAL` yang dihitung di tahap itu (per tahap, bukan seluruh sesi) digabung ke `peran_lain` (termasuk `lainnya`). Kunci
    * `peran_lain` hanya ada bila peran yang digabung berpeserta. Sumber tunggal untuk `sesi:hasil` dan ekspor;
    * `hasil()` mentah tidak boleh dikirim ke klien. Bila gabungan `peran_lain` sendiri < ambang, tetap tampil.
    */
   hasilAman(sessionId: string, tahapIndex: number): HasilSesi {
     const mentah = this.hasil(sessionId, tahapIndex);
-    const jumlah = this.jumlahPerPeran(sessionId);
+    // Ambang per tahap: hanya peserta yang dihitung di tahap ini (memilih + tidak menjawab sebelum kunci).
+    const jumlah = nolPerPeran();
+    for (const r of Object.values(mentah.perPilihan)) for (const p of PeranSchema.options) jumlah[p] += r[p];
+    for (const p of PeranSchema.options) jumlah[p] += mentah.tidakMenjawab[p];
     const tampil = PeranSchema.options.filter((p) => jumlah[p] >= AMBANG_PERAN_MINIMAL);
     const digabung = PeranSchema.options.filter((p) => jumlah[p] < AMBANG_PERAN_MINIMAL);
     const adaLain = digabung.some((p) => jumlah[p] > 0);

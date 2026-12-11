@@ -21,7 +21,14 @@ export function muatSkenario(dir: string): Map<string, HasilMuat> {
       hasil.set(kunciBerkas, { galat: [`${nama}: bukan JSON valid (${(e as Error).message})`], fileHash });
       continue;
     }
-    const v = validasiSkenario(json);
+    let v: ReturnType<typeof validasiSkenario>;
+    try {
+      v = validasiSkenario(json);
+    } catch (e) {
+      // Satu berkas yang membuat validator melempar tidak boleh menjatuhkan berkas lain (review akhir kedua, I-C).
+      v = { ok: false, galat: [`${nama}: validasi gagal tak terduga (${(e as Error).message})`] };
+      console.error(`[skenario] ${nama}: validasi melempar: ${(e as Error).message}`);
+    }
     if (v.ok) hasil.set(v.skenario.id, { skenario: v.skenario, galat: [], fileHash });
     else hasil.set((json as { id?: unknown })?.id && typeof (json as { id: unknown }).id === "string" ? (json as { id: string }).id : kunciBerkas, { galat: v.galat, fileHash });
   }

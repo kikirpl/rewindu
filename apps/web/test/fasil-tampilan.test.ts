@@ -40,6 +40,13 @@ test("bolehTampil: rekomendasi hanya di pembuka/rekomendasi/panduan/debrief, pan
   for (const f of Fase.options) expect(bolehTampil(f), f).toEqual(harapan[f]);
 });
 
+test("I-B: bolehTampil pembuka menahan rekomendasi bila tahap yang tampil bervoting", () => {
+  expect(bolehTampil("pembuka", true).rekomendasi).toBe(false);
+  expect(bolehTampil("pembuka", false).rekomendasi).toBe(true);
+  expect(bolehTampil("pembuka").rekomendasi).toBe(true);
+  expect(bolehTampil("rekomendasi", true).rekomendasi).toBe(true);
+});
+
 test("aksiUntuk: tombol sesuai fase dan tahap", () => {
   const ids = (s: StatusFasil) => aksiUntuk(s).map((a) => a.aksi);
   expect(ids(status({ fase: "lobi" }))).toEqual(["mulai"]);

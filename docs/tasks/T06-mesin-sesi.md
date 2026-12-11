@@ -108,10 +108,10 @@ Dari `PROGRESS.md` (keputusan koordinator):
 Keputusan ketua tim 11 Des 2026. Bagian ini hanya soal privasi hasil per peran; sisi layar pembuka ada di `docs/tasks/T11-peta-3d-fasilitator.md`.
 
 - Keputusan: peran dengan kurang dari 3 peserta di sesi itu (`AMBANG_PERAN_MINIMAL`) digabung ke kelompok `peran_lain` (label "Peran lain", `LABEL_KELOMPOK` di shared). Penggabungan dilakukan server di `SesiStore.hasilAman(sessionId, tahapIndex)`, yang dipakai `sesi:hasil` ke fasil dan `eksporCsv`/`eksporJson` — alasan: Prinsip VII, satu sumber supaya klien dan berkas ekspor tidak pernah menerima angka peran kecil; `hasil()` mentah tetap ada untuk tes dan tidak dikirim ke klien — risiko: pemanggil baru yang memakai `hasil()` mentah akan membocorkan angka per peran; pakai `hasilAman`.
-- Keputusan: jumlah peserta per peran dihitung untuk seluruh sesi (`jumlahPerPeran`, termasuk peserta yang gabung sesudah tahap dikunci), bukan per tahap; peran `lainnya` diperlakukan seperti peran lain — alasan: ambang harus sama di semua tahap supaya tampilan tidak berganti-ganti — risiko: tidak ada.
+- Keputusan (diganti oleh T06c, I-A): semula jumlah per peran dihitung per seluruh sesi; kini per tahap (lihat bagian T06c). Peran `lainnya` tetap diperlakukan seperti peran lain.
 - Keputusan: kunci peran yang digabung tidak ada sama sekali di muatan; kunci `peran_lain` hanya ada bila peran yang digabung punya peserta (peran berpeserta 0 digabung tanpa menimbulkan baris "Peran lain" berisi nol) — alasan: tidak menyebut peran kecil, dan tidak menampilkan baris kosong — risiko: tidak ada.
 - Keputusan: bentuk `HasilSesi` di shared kini `perPilihan: Record<id, Partial<Record<KelompokHasil, number>>>` dan `tidakMenjawab` sama; peran yang tampil selalu punya angka (nol bila tidak ada) — alasan: ekspor tetap memuat baris nol untuk peran yang tampil — risiko: klien lama yang mengandalkan enam kunci peran tidak ada (klien hanya web ini).
-- Keputusan: perilaku T08b dipertahankan: peserta yang gabung sesudah tahap dikunci tidak dihitung "tidak menjawab", tetapi dihitung sebagai peserta perannya untuk ambang — risiko: tidak ada.
+- Keputusan: perilaku T08b dipertahankan: peserta yang gabung sesudah tahap dikunci tidak dihitung "tidak menjawab" (dan, sejak T06c, juga tidak dihitung untuk ambang tahap itu).
 - Risiko diterima (keputusan ketua tim): bila gabungan "Peran lain" sendiri kurang dari 3 peserta (mis. satu guru dan satu pelajar), kelompok itu tetap tampil dan pilihan orangnya masih bisa ditebak. Penutupnya hanya menyatukan peran, tidak menyembunyikan angka.
 - Perubahan kontrak: `sesi:hasil` dan ekspor CSV/JSON memakai kelompok di atas (kolom `peran` berisi label termasuk "Peran lain"); `sesi:status` tidak berubah.
 
@@ -122,11 +122,35 @@ Tes baru (`apps/server/test/session.test.ts`, `server.test.ts`):
 | `0, 1, 2 peserta digabung; tepat 3 tidak` | Ambang tepat di 3. |
 | `beberapa peran kecil menjadi satu Peran lain; …` | Jumlah dijumlahkan per pilihan dan "tidak menjawab"; `lainnya` ikut digabung; nama peran kecil tidak ada di muatan. |
 | `tidak ada peran kecil berpeserta: tidak ada Peran lain` | Tidak ada baris "Peran lain" yang kosong. |
-| `hitungan peran untuk seluruh sesi, bukan per tahap; …` | Ambang memakai seluruh sesi dan T08b tetap benar. |
+| (diganti T06c) `hitungan peran untuk seluruh sesi …` | Diganti dua tes `I-A` di bawah. |
 | `ekspor CSV dan JSON tidak memuat nama peran kecil, hanya Peran lain` | Ekspor sama amannya dengan layar. |
 | `sesi:hasil ke fasil menggabungkan peran < 3 peserta ke peran_lain …` (server, lewat socket) | Muatan socket tidak memuat peran kecil (mutasi kembali ke `hasil()` mentah terdeteksi). |
 
 Tes lama yang disesuaikan karena satu peserta per peran kini digabung: `ekspor CSV tanpa deviceId/participantId`, `ekspor CSV dan JSON memakai angka yang sama` (T08b), dan `ekspor csv dan json hanya untuk fasil`.
+
+## T06c (perbaikan review kedua)
+
+Tiga temuan Important dari review akhir kedua (`docs/REVIEW_AKHIR.md`).
+
+- Keputusan: ambang `AMBANG_PERAN_MINIMAL` di `SesiStore.hasilAman` dihitung per tahap dari peserta yang dihitung di tahap itu (jumlah `perPilihan` + `tidakMenjawab` per peran, mengikuti aturan `stage_lock` T08b), bukan seluruh peserta sesi — alasan: peserta yang bergabung sesudah tahap dikunci tidak boleh "membuka" pilihan satu orang di tahap itu (Prinsip VII); jumlah per tahap selalu <= jumlah sesi, jadi peran < 3 peserta di sesi tetap selalu digabung — risiko: satu peran bisa tampil di satu tahap dan digabung di tahap lain; ketua tim dapat membatalkan. `jumlahPerPeran` tetap ada tetapi tidak dipakai `hasilAman`.
+- Keputusan: validator menolak `tahap[0]` yang punya `pertanyaan`, `pilihan`, atau `pilihanPerPeran` (tahap 0 = pembuka tanpa voting, plan.md); di web `bolehTampil(fase, tahapBervoting)` menahan rekomendasi di fase pembuka bila tahap yang tampil bervoting (pertahanan kedua) — alasan: rekomendasi tahap 0 tampil di pembuka sebelum voting, jadi tahap 0 bervoting membocorkan rekomendasi sebelum peserta memilih (Prinsip III) — risiko: skenario lama dengan tahap 0 bervoting kini ditolak; tim konten T09 harus menyusun tahap 0 sebagai pembuka dan voting mulai dari `tahap[1]`.
+- Keputusan: `sumber.url` yang bukan URL lengkap http/https ditolak sebagai galat skema berlokasi (`tahap.0.butir.0.sumber.url`) tanpa melempar (`try/catch` pada `new URL`); `muatSkenario` juga membungkus `validasiSkenario` dengan `try/catch` per berkas (galat berlokasi + satu baris log), supaya satu berkas tak terduga tidak menjatuhkan berkas lain, `terbitkan`, daftar skenario fasil, atau `validate` — alasan: sebelumnya satu `url: ""` mematikan semua skenario — risiko: `URL.canParse` tidak dipakai agar tidak bergantung versi Node.
+
+Fixture yang disesuaikan: `apps/server/test/server.test.ts` dan `scenario.test.ts` kini memakai tahap 0 pembuka tanpa voting di depan (voting bergeser ke indeks 1; helper `keVoting` memakai satu `tahapBerikutnya` tambahan; `peserta:pilih` memakai `tahapIndex: 1`). Fixture `session.test.ts` tidak divalidasi sehingga tidak berubah, kecuali satu skenario dua-voting (`sk3`) untuk tes I-A.
+
+Tes baru:
+
+| Tes | Yang dibuktikan |
+|---|---|
+| `I-A: ambang dihitung per tahap; guru yang gabung sesudah kunci …` (`session.test.ts`) | Satu guru memilih, dua guru datang sesudah kunci: tahap itu menggabung guru ke "Peran lain"; CSV/JSON tanpa "Guru/Pendidik". |
+| `I-A: tahap berikutnya dengan 3 guru yang dihitung …` | Tahap dengan 3 guru yang dihitung menampilkan "Guru/Pendidik". |
+| `I-B: tahap 0 bervoting ditolak …`, `I-B: tahap 0 tanpa voting … lolos` (`scenario.test.ts`) | Validator menolak tiga bentuk voting di tahap 0, dengan pesan "pembuka tanpa voting". |
+| `I-B: panel pembuka dengan tahap bervoting …`, `I-B: bolehTampil pembuka menahan …` (web) | Panel pembuka tanpa rekomendasi bila tahap bervoting; tetap memuatnya bila tidak. |
+| `I-C: url kosong, tanpa skema, … ok:false berlokasi` | Lima URL buruk menghasilkan `ok:false`, tanpa lempar dan tanpa "Invalid URL". |
+| `I-C: folder dengan satu berkas ber-url rusak …`, `loader tidak menjatuhkan berkas lain walau validator melempar` | Berkas sah tetap dimuat dan diterbitkan. |
+| `I-C: CLI validate …`, `I-C: satu berkas skenario ber-url rusak tidak mematikan daftar …` (server) | `validate` berlokasi; `GET /api/fasil/scenarios` 200 memuat yang sah. |
+
+Tes lama yang disesuaikan: `ekspor CSV dan JSON memakai angka yang sama` (T08b): pelajar yang gabung sesudah kunci tidak muncul sama sekali (bukan baris 0); `hitungan peran untuk seluruh sesi` diganti dua tes I-A.
 
 ## Komponen baru
 

@@ -29,7 +29,11 @@ function jamPalsu(): Jam & { t: number } {
 let db: ReturnType<typeof openDb>;
 let jam: ReturnType<typeof jamPalsu>;
 let store: SesiStore;
-const ambil = (id: string) => { if (id !== "sk") throw new Error("tak ada"); return skenario; };
+const skenarioDuaVoting = {
+  ...skenario, id: "sk3",
+  tahap: [skenario.tahap[0], { ...skenario.tahap[0], id: "t2v", judul: "Dua" }],
+} as unknown as Skenario;
+const ambil = (id: string) => { if (id === "sk3") return skenarioDuaVoting; if (id !== "sk") throw new Error("tak ada"); return skenario; };
 beforeEach(() => { db = openDb(":memory:"); jam = jamPalsu(); store = new SesiStore(db, jam, ambil); });
 
 function keVoting() {
@@ -336,9 +340,10 @@ describe("T08b Minor 5: peserta yang gabung sesudah voting selesai tidak dihitun
     for (let i = 0; i < 3; i++) store.gabung(s.id, `d2-${i}`, "pelajar");
     const csv = eksporCsv(store, s.id);
     expect(csv).toContain("1,Satu,-,Tidak menjawab,Warga,3");
-    expect(csv).toContain("1,Satu,-,Tidak menjawab,Pelajar,0");
+    // I-A: pelajar yang gabung sesudah kunci tidak dihitung di tahap ini, jadi tidak muncul sama sekali (bukan "0").
+    expect(csv).not.toContain("Pelajar");
     const json = JSON.parse(eksporJson(store, s.id)) as { baris: { peran: string; pilihan: string; jumlah: number }[] };
-    expect(json.baris.find((b) => b.pilihan === "-" && b.peran === "Pelajar")!.jumlah).toBe(0);
+    expect(json.baris.find((b) => b.peran === "Pelajar")).toBeUndefined();
   });
 
   test("db lama tanpa catatan kunci: semua peserta tetap dihitung", () => {
@@ -397,18 +402,38 @@ describe("T06b: peran kecil digabung ke Peran lain", () => {
     expect(eksporCsv(store, s.id)).not.toContain("Peran lain");
   });
 
-  test("hitungan peran untuk seluruh sesi, bukan per tahap; peserta yang gabung sesudah kunci tetap dihitung sebagai peserta peran", () => {
+  test("I-A: ambang dihitung per tahap; guru yang gabung sesudah kunci tidak membuka pilihan satu guru", () => {
     const s = sesiVoting();
-    const g = gabungN(s.id, "guru", 2);
+    const g = gabungN(s.id, "guru", 1);
+    gabungN(s.id, "warga", 3);
     store.pilih(s.id, g[0]!, 0, "A");
     jam.t += 1_000;
     store.transisi(s.id, "kunci");
     jam.t += 1_000;
-    gabungN(s.id, "guru", 1, "guru-telat"); // guru ke-3, gabung sesudah dikunci
+    gabungN(s.id, "guru", 2, "guru-telat"); // sesi kini punya 3 guru, tetapi hanya 1 yang dihitung di tahap 0
     const h = store.hasilAman(s.id, 0);
-    expect(h.perPilihan.A!.guru).toBe(1);
-    expect(h.tidakMenjawab.guru).toBe(1); // T08b: yang gabung sesudah kunci tidak dihitung tidak menjawab
-    expect(h.perPilihan.B!.guru).toBe(0);
+    expect(JSON.stringify(h)).not.toContain('"guru"');
+    expect(h.perPilihan.A).toEqual({ warga: 0, peran_lain: 1 });
+    expect(h.tidakMenjawab).toEqual({ warga: 3, peran_lain: 0 });
+    for (const hasil of [eksporCsv(store, s.id), eksporJson(store, s.id)]) {
+      expect(hasil).not.toContain("Guru/Pendidik");
+      expect(hasil).toContain("Peran lain");
+    }
+  });
+
+  test("I-A: tahap berikutnya dengan 3 guru yang dihitung menampilkan Guru/Pendidik", () => {
+    const s = store.buat("sk3", 1);
+    store.transisi(s.id, "mulai"); store.transisi(s.id, "tahapBerikutnya"); store.transisi(s.id, "bukaVoting");
+    jam.t += 1_000;
+    store.transisi(s.id, "kunci");
+    jam.t += 1_000;
+    gabungN(s.id, "guru", 3); // gabung sesudah kunci tahap 0: tidak dihitung di tahap 0
+    expect("guru" in store.hasilAman(s.id, 0).tidakMenjawab).toBe(false);
+    store.transisi(s.id, "bukaHasil"); store.transisi(s.id, "bukaRekomendasi"); store.transisi(s.id, "bukaPanduan");
+    store.transisi(s.id, "tahapBerikutnya"); store.transisi(s.id, "bukaVoting");
+    const h = store.hasilAman(s.id, 1);
+    expect(h.tidakMenjawab.guru).toBe(3);
+    expect(eksporCsv(store, s.id)).toContain("Guru/Pendidik");
   });
 
   test("ekspor CSV dan JSON tidak memuat nama peran kecil, hanya Peran lain", () => {

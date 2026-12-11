@@ -26,6 +26,7 @@ const skenario: Skenario = {
   gunung: { kode: "SMR", nama: "Semeru", lon: 112.92, lat: -8.11 },
   tanggalKejadian: "4 Des 2021", zonaWaktu: "Asia/Jakarta", batasRekonstruksi: "2021-12-04T16:59:59Z",
   tahap: [
+    { ...tahapDasar, id: "t0", judul: "Pembuka", butir: [], panduan: [] }, // tahap 0 = pembuka tanpa voting (plan.md, review akhir kedua I-B)
     {
       ...tahapDasar, id: "t1", judul: "Tahap Satu", pertanyaan: "Apa yang dilakukan?",
       pilihan: [{ id: "A", teks: "Pilihan A" }, { id: "B", teks: "Pilihan B" }],
@@ -125,7 +126,8 @@ async function kirimFasil(f: Rekam, aksi: string, fase: string) {
 }
 async function keVoting(f: Rekam) {
   await kirimFasil(f, "mulai", "pembuka");
-  await kirimFasil(f, "tahapBerikutnya", "pengantar");
+  await kirimFasil(f, "tahapBerikutnya", "pengantar"); // pengantar tahap 0 (pembuka tanpa voting)
+  await kirimFasil(f, "tahapBerikutnya", "pengantar"); // pengantar tahap 1 (voting pertama)
   await kirimFasil(f, "bukaVoting", "voting");
 }
 
@@ -143,9 +145,9 @@ describe("alur dan keamanan peran", () => {
     await keVoting(f);
     const st = await ps[0]!.tunggu("sesi:status", (d) => d.fase === "voting");
     expect(st.batasWaktu).toBe(new Date(s.jam.t + 30_000).toISOString());
-    ps[0]!.socket.emit("peserta:pilih", { tahapIndex: 0, optionId: "A" });
-    ps[1]!.socket.emit("peserta:pilih", { tahapIndex: 0, optionId: "A" });
-    ps[2]!.socket.emit("peserta:pilih", { tahapIndex: 0, optionId: "B" });
+    ps[0]!.socket.emit("peserta:pilih", { tahapIndex: 1, optionId: "A" });
+    ps[1]!.socket.emit("peserta:pilih", { tahapIndex: 1, optionId: "A" });
+    ps[2]!.socket.emit("peserta:pilih", { tahapIndex: 1, optionId: "B" });
     await f.tunggu("sesi:jumlah", (d) => d.menjawab === 3 && d.total === 3);
     // timer server: jam dimajukan, interval 1 detik mengunci
     s.jam.t += 30_000;
@@ -175,9 +177,9 @@ describe("alur dan keamanan peran", () => {
     for (const [i, p] of ps.entries()) { await p.tunggu("sesi:status"); p.socket.emit("peserta:gabung", { peran: peran[i] }); }
     await f.tunggu("sesi:jumlah", (d) => d.total === 6);
     await keVoting(f);
-    ps[0]!.socket.emit("peserta:pilih", { tahapIndex: 0, optionId: "A" });
-    ps[3]!.socket.emit("peserta:pilih", { tahapIndex: 0, optionId: "B" });
-    ps[4]!.socket.emit("peserta:pilih", { tahapIndex: 0, optionId: "B" });
+    ps[0]!.socket.emit("peserta:pilih", { tahapIndex: 1, optionId: "A" });
+    ps[3]!.socket.emit("peserta:pilih", { tahapIndex: 1, optionId: "B" });
+    ps[4]!.socket.emit("peserta:pilih", { tahapIndex: 1, optionId: "B" });
     await f.tunggu("sesi:jumlah", (d) => d.menjawab === 3);
     await kirimFasil(f, "kunci", "terkunci");
     await kirimFasil(f, "bukaHasil", "hasil");
@@ -217,7 +219,7 @@ describe("alur dan keamanan peran", () => {
     await p.tunggu("sesi:status");
     p.socket.emit("peserta:gabung", { peran: "warga" });
     await keVoting(f);
-    for (const bad of [{ tahapIndex: "0", optionId: "A" }, { tahapIndex: 0, optionId: "ZZ" }, { tahapIndex: 7, optionId: "A" }, { tahapIndex: 0 }, null, "x"]) {
+    for (const bad of [{ tahapIndex: "0", optionId: "A" }, { tahapIndex: 1, optionId: "ZZ" }, { tahapIndex: 7, optionId: "A" }, { tahapIndex: 0 }, null, "x"]) {
       p.socket.emit("peserta:pilih", bad);
       await new Promise((r) => setTimeout(r, 220)); // di bawah batas 5 event/detik
     }
@@ -234,7 +236,7 @@ describe("alur dan keamanan peran", () => {
     await p.tunggu("sesi:status");
     p.socket.emit("peserta:gabung", { peran: "guru" });
     await keVoting(f);
-    p.socket.emit("peserta:pilih", { tahapIndex: 0, optionId: "A" });
+    p.socket.emit("peserta:pilih", { tahapIndex: 1, optionId: "A" });
     await f.tunggu("sesi:jumlah", (d) => d.menjawab === 1);
     p.socket.close();
     const p2 = pesertaSock(s, roomCode, "device-cccccccc");
@@ -242,7 +244,7 @@ describe("alur dan keamanan peran", () => {
     expect(st.pilihanSaya).toBe("A");
     expect(st.peran).toBe("guru");
     p2.socket.emit("peserta:gabung", { peran: "guru" });
-    p2.socket.emit("peserta:pilih", { tahapIndex: 0, optionId: "B" });
+    p2.socket.emit("peserta:pilih", { tahapIndex: 1, optionId: "B" });
     await new Promise((r) => setTimeout(r, 300));
     expect((s.db.prepare("select count(*) as n from participant").get() as { n: number }).n).toBe(1);
     expect(s.db.prepare("select count(*) as n, min(option_id) as o from vote").get()).toEqual({ n: 1, o: "B" });
@@ -257,7 +259,7 @@ describe("alur dan keamanan peran", () => {
     await p.tunggu("sesi:status");
     p.socket.emit("peserta:gabung", { peran: "warga" });
     await keVoting(f);
-    p.socket.emit("peserta:pilih", { tahapIndex: 0, optionId: "A" });
+    p.socket.emit("peserta:pilih", { tahapIndex: 1, optionId: "A" });
     await f.tunggu("sesi:jumlah", (d) => d.menjawab === 1);
     expect(f.semua("sesi:hasil")).toHaveLength(0);
     const semuaJson = JSON.stringify(f.events.filter((e) => e.ev === "sesi:status" && e.data.fase === "voting"));
@@ -294,7 +296,7 @@ describe("alur dan keamanan peran", () => {
     expect(st.pilihanSaya).toBeNull();
     p.socket.emit("peserta:gabung", { peran: "pelajar" });
     await p.tunggu("sesi:status", (d) => d.peran === "pelajar");
-    p.socket.emit("peserta:pilih", { tahapIndex: 0, optionId: "A" });
+    p.socket.emit("peserta:pilih", { tahapIndex: 1, optionId: "A" });
     await p.tunggu("galat");
     expect((s.db.prepare("select count(*) as n from vote").get() as { n: number }).n).toBe(0);
   });
@@ -310,7 +312,7 @@ describe("alur dan keamanan peran", () => {
     await p.tunggu("sesi:status");
     p.socket.emit("peserta:gabung", { peran: "warga" });
     await keVoting(f);
-    p.socket.emit("peserta:pilih", { tahapIndex: 0, optionId: "B" });
+    p.socket.emit("peserta:pilih", { tahapIndex: 1, optionId: "B" });
     await f.tunggu("sesi:jumlah", (d) => d.menjawab === 1);
     const sebelum = await p.tunggu("sesi:status", (d) => d.fase === "voting");
     await s1.tutup();
@@ -390,6 +392,21 @@ describe("REST dan konfigurasi", () => {
     expect((await fetch(`${s.base}/api/fasil/sessions`, { method: "POST", headers: { cookie, "content-type": "application/json" }, body: JSON.stringify({ scenarioId: 5 }) })).status).toBe(400);
   });
 
+  test("I-C: satu berkas skenario ber-url rusak tidak mematikan daftar skenario fasilitator", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "rewindu-sk-"));
+    writeFileSync(join(dir, "semeru-uji.json"), JSON.stringify(skenario));
+    const rusak = structuredClone(skenario);
+    rusak.id = "rusak";
+    rusak.tahap[1]!.butir[0]!.sumber = { ...sumber, url: "esdm.go.id/x" } as Butir["sumber"];
+    writeFileSync(join(dir, "rusak.json"), JSON.stringify(rusak));
+    const s = await mulai({ dir });
+    const { cookie } = await siapkanFasil(s);
+    const r = await fetch(`${s.base}/api/fasil/scenarios`, { headers: { cookie } });
+    expect(r.status).toBe(200);
+    expect(((await r.json()) as { id: string }[]).map((d) => d.id)).toEqual(["semeru-uji"]);
+    expect(terbitkan(s.db, dir, "rusak").ok).toBe(false);
+  });
+
   test("kode akses dicabut → cookie lama ditolak di REST dan socket", async () => {
     const s = await mulai();
     const { cookie, kode } = await siapkanFasil(s);
@@ -423,7 +440,7 @@ describe("REST dan konfigurasi", () => {
     await p.tunggu("sesi:status");
     p.socket.emit("peserta:gabung", { peran: "warga" });
     await keVoting(f);
-    p.socket.emit("peserta:pilih", { tahapIndex: 0, optionId: "A" });
+    p.socket.emit("peserta:pilih", { tahapIndex: 1, optionId: "A" });
     await f.tunggu("sesi:jumlah", (d) => d.menjawab === 1);
     const csv = await fetch(`${s.base}/api/fasil/sessions/${sessionId}/export.csv`, { headers: { cookie } });
     expect(csv.headers.get("content-type")).toMatch(/text\/csv/);
@@ -507,7 +524,7 @@ describe("konten dan siklus hidup", () => {
     const { roomCode } = await buatSesi(s, cookie);
     const p = pesertaSock(s, roomCode, "device-iiiiiiii");
     await p.tunggu("sesi:status");
-    for (let i = 0; i < 15; i++) p.socket.emit("peserta:pilih", { tahapIndex: 0, optionId: "A" });
+    for (let i = 0; i < 15; i++) p.socket.emit("peserta:pilih", { tahapIndex: 1, optionId: "A" });
     await new Promise((r) => setTimeout(r, 300));
     expect(p.semua("galat").some((g) => /terlalu/i.test(g.pesan))).toBe(true);
   });
@@ -526,8 +543,8 @@ describe("rekomendasi di layar pembuka (T06b)", () => {
   const skBaru = (tahap0: Butir[], tahap1: Butir[]): Skenario => ({
     ...skenario,
     tahap: [
-      { ...skenario.tahap[0]!, pertanyaan: undefined, pilihan: undefined, butir: tahap0, panduan: [] }, // tahap 0 = pembuka tanpa voting
-      { ...skenario.tahap[1]!, waktu: "2021-12-04T09:00:00Z", butir: tahap1 },
+      { ...skenario.tahap[0]!, butir: tahap0 }, // tahap 0 = pembuka tanpa voting
+      { ...skenario.tahap[2]!, waktu: "2021-12-04T09:00:00Z", butir: tahap1 },
     ],
   });
   async function pembuka(sk: Skenario) {
@@ -570,7 +587,10 @@ describe("data peta untuk layar fasilitator (T11b)", () => {
   const titik = (lon: number, lat: number) => ({ type: "Feature", properties: {}, geometry: { type: "Point", coordinates: [lon, lat] } });
   const skenarioPeta: Skenario = {
     ...skenario,
-    tahap: [{ ...skenario.tahap[0]!, lapisan: ["zona"] }, skenario.tahap[1]!],
+    tahap: [
+      { ...skenario.tahap[0]!, lapisan: ["zona"], butir: [butir({ id: "i0", jenis: "info_saat_itu" })] },
+      skenario.tahap[1]!, skenario.tahap[2]!,
+    ],
     debrief: { ...skenario.debrief, lapisan: ["terdampak"] },
     lapisanPeta: [
       { id: "zona", jenis: "poligon", label: "Zona rekomendasi", sumber, ilustrasi: true,
@@ -596,9 +616,10 @@ describe("data peta untuk layar fasilitator (T11b)", () => {
     expect(awal.atribusiPeta).toEqual(["Data sungai © OpenStreetMap contributors"]);
     expect(awal.lapisanPeta.map((l: { id: string }) => l.id)).toEqual(["zona"]);
     expect(JSON.stringify(awal)).not.toContain("Lokasi terdampak"); // lapisan debrief belum dikirim
-    expect(awal.infoPembuka.map((b: Butir) => b.id)).toEqual(["i1"]);
+    expect(awal.infoPembuka.map((b: Butir) => b.id)).toEqual(["i0"]);
 
     await kirimFasil(f, "mulai", "pembuka");
+    await kirimFasil(f, "tahapBerikutnya", "pengantar");
     await kirimFasil(f, "tahapBerikutnya", "pengantar");
     await kirimFasil(f, "bukaVoting", "voting");
     await kirimFasil(f, "kunci", "terkunci");
@@ -607,10 +628,10 @@ describe("data peta untuk layar fasilitator (T11b)", () => {
     await kirimFasil(f, "bukaPanduan", "panduan");
     await new Promise((r) => setTimeout(r, 210));
     f.socket.emit("fasil:tahapBerikutnya", {});
-    const t2 = await f.tunggu("sesi:status", (d) => d.fase === "pengantar" && d.tahapIndex === 1);
-    expect(t2.tahapIndex).toBe(1);
+    const t2 = await f.tunggu("sesi:status", (d) => d.fase === "pengantar" && d.tahapIndex === 2);
+    expect(t2.tahapIndex).toBe(2);
     expect(t2.lapisanPeta).toEqual([]);
-    expect(t2.infoPembuka.map((b: Butir) => b.id)).toEqual(["i1"]);
+    expect(t2.infoPembuka.map((b: Butir) => b.id)).toEqual(["i0"]);
     await kirimFasil(f, "debrief", "debrief");
     const d = await f.tunggu("sesi:status", (x) => x.fase === "debrief");
     expect(d.lapisanPeta.map((l: { id: string }) => l.id)).toEqual(["terdampak"]);
@@ -700,7 +721,7 @@ describe("T08b perbaikan review: server dan sesi", () => {
     p.socket.emit("peserta:gabung", { peran: "warga" });
     await keVoting(f);
     s.db.exec("drop table vote");
-    p.socket.emit("peserta:pilih", { tahapIndex: 0, optionId: "A" });
+    p.socket.emit("peserta:pilih", { tahapIndex: 1, optionId: "A" });
     await tungguGalat(p, "galat_server");
     expect(p.socket.connected).toBe(true);
     expect(s.app.server.listening).toBe(true);
@@ -780,7 +801,7 @@ describe("T08b perbaikan review: server dan sesi", () => {
     await new Promise((r) => setTimeout(r, 400));
     const sebelum = f.semua("sesi:jumlah").length;
     const t0 = Date.now();
-    for (const p of ps) p.socket.emit("peserta:pilih", { tahapIndex: 0, optionId: "A" });
+    for (const p of ps) p.socket.emit("peserta:pilih", { tahapIndex: 1, optionId: "A" });
     await f.tunggu("sesi:jumlah", (d) => d.menjawab === 40, 4000);
     await new Promise((r) => setTimeout(r, 400));
     const dt = (Date.now() - t0) / 1000;
@@ -840,7 +861,7 @@ describe("T08b perbaikan review: server dan sesi", () => {
     sk.tahap[0]!.butir = [
       butir({ id: "awal", jenis: "info_saat_itu", diketahuiPada: "2021-12-04T05:00:00Z" }),
       butir({ id: "tengah", jenis: "info_saat_itu", diketahuiPada: "2021-12-04T06:30:00Z" }),
-      butir({ id: "r1", jenis: "rekomendasi", teks: "REKOMENDASI-RESMI", diketahuiPada: "2021-12-04T03:00:00Z" }),
+      butir({ id: "r0", jenis: "rekomendasi", teks: "REKOMENDASI-RESMI", diketahuiPada: "2021-12-04T03:00:00Z" }),
     ];
     sk.tahap[0]!.waktu = "2021-12-04T07:00:00Z";
     sk.tahap[1]!.waktu = "2021-12-04T06:00:00Z"; // tahap berjalan lebih awal dari jam tahap 0: "tengah" belum diketahui

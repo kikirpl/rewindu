@@ -46,12 +46,14 @@ export type Tampil = { rekomendasi: boolean; panduan: boolean; debrief: boolean;
  * Apa yang boleh tampil di layar proyektor pada fase ini.
  * Rekomendasi: pembuka (rekomendasi yang berlaku pada jam tahap pembuka, keputusan ketua tim 11 Des;
  * server mengirim `konten` tahap 0 yang sudah disaring diketahui-pada)/rekomendasi/panduan/debrief. Panduan: panduan/debrief. Debrief (termasuk
- * `terbit_kemudian`): hanya debrief. Hasil voting: hasil/rekomendasi/panduan (FR-006: saat voting
+ * `terbit_kemudian`): hanya debrief. `tahapBervoting`: tahap yang tampil punya pertanyaan/pilihan (rekomendasi pembuka ditahan). Hasil voting: hasil/rekomendasi/panduan (FR-006: saat voting
  * hanya jumlah yang menjawab).
  */
-export function bolehTampil(fase: Fase): Tampil {
+export function bolehTampil(fase: Fase, tahapBervoting = false): Tampil {
   return {
-    rekomendasi: fase === "pembuka" || fase === "rekomendasi" || fase === "panduan" || fase === "debrief",
+    // Pertahanan kedua (review akhir kedua, I-B): tahap pembuka seharusnya tanpa voting; bila tahap yang tampil
+    // bervoting, rekomendasinya tidak boleh keluar sebelum voting.
+    rekomendasi: (fase === "pembuka" && !tahapBervoting) || fase === "rekomendasi" || fase === "panduan" || fase === "debrief",
     panduan: fase === "panduan" || fase === "debrief",
     debrief: fase === "debrief",
     hasil: fase === "hasil" || fase === "rekomendasi" || fase === "panduan",

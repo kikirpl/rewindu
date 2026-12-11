@@ -94,6 +94,9 @@ export function validasiSkenario(input: unknown): HasilValidasi {
     });
 
     const bervoting = t.pertanyaan !== undefined || t.pilihan !== undefined || t.pilihanPerPeran !== undefined;
+    if (bervoting && i === 0) {
+      galat.push(`tahap[0]: tahap 0 adalah pembuka tanpa voting; hapus pertanyaan, pilihan, dan pilihanPerPeran dari tahap[0] (voting mulai dari tahap[1])`);
+    }
     if (bervoting) {
       const cek = (n: number, nama: string) => {
         if (n < 2 || n > 4) galat.push(`tahap[${i}].${nama}: jumlah pilihan harus 2 sampai 4, ditemukan ${n}`);
