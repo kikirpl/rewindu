@@ -58,6 +58,10 @@ Dikerjakan koordinator (Claude Code, Opus 5.5) atas kepercayaan ketua tim.
 - **Uji sesi penuh (pengganti otomatis T11b langkah 7):** server dijalankan pada salinan `db:salin-tanpa-token`, dari folder tanpa `.env`. (1) Simulasi socket: 1 fasilitator + 2 peserta melewati 6 tahap dan debrief, lalu ekspor CSV; 0 masalah (tidak ada 11/13/16/17 km, Level III, Siaga, KRB, korban, atau `terbit_kemudian` di muatan sebelum debrief; peserta tidak menerima rekomendasi sebelum fase rekomendasi). (2) Edge headless lewat DevTools Protocol menekan tombol layar fasil dari pilih skenario sampai debrief; 0 galat konsol; tangkapan layar menunjukkan medan 3D, basemap luring, banner, label "ilustrasi"/"perkiraan bentuk"/"dihitung aplikasi".
 - **Temuan untuk tim (belum diubah, menyangkut kode web/server):** label dua titik BNPB di debrief saling menimpa; garis jalur awan panas 4 km dan 11 km berwarna sama dengan garis alur; isi skenario di-cache per proses server, jadi setelah `publish` server harus dijalankan ulang (dicatat di panduan fasilitator).
 
+## T09c: alat konten dipindah ke repo
+
+Skrip penyusun dan penguji dipindah dari folder sementara ke `tools/konten-semeru/` (README di sana). `siapkan-sumber.mjs` + `susun-skenario.mjs` dijalankan ulang dari nol pada 11 Des 2026 dan menghasilkan JSON yang identik dengan versi ter-commit. Skrip ini alat kurasi, bukan fitur aplikasi: tidak di-bundle, tidak punya tes otomatis karena masukannya (`data/app.db`, halaman web, OSM) ada di luar repo; hasilnya dijaga validator dan `git diff`.
+
 ## Komponen baru
 
 Tidak ada paket baru. Data baru: OpenStreetMap (ODbL), dicatat di `docs/DATA_LICENSES.md`.
