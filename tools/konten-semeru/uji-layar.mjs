@@ -1,5 +1,6 @@
 // Uji visual layar fasilitator lewat Edge headless + DevTools Protocol (tanpa paket tambahan).
 import fs from "node:fs";
+import path from "node:path";
 import { spawn } from "node:child_process";
 // Jalankan dari root repo. Butuh server yang sudah berjalan, Microsoft Edge, dan env REWINDU_KODE. Tangkapan layar ke data/uji-layar/.
 const DIR = (process.env.KELUARAN_UJI ?? "data/uji-layar") + "/";
@@ -9,7 +10,8 @@ const BASE = process.env.REWINDU_BASE ?? "http://127.0.0.1:3999";
 const kode = process.env.REWINDU_KODE;
 if (!kode) throw new Error("isi env REWINDU_KODE dengan kode akses fasilitator (npm run admin -- code:create)");
 const jeda = (ms) => new Promise((r) => setTimeout(r, ms));
-const profil = DIR + "edge-profil";
+// Edge menolak --user-data-dir relatif ("requires a non-default data directory"), jadi path dijadikan absolut.
+const profil = path.resolve(DIR, "edge-profil");
 fs.rmSync(profil, { recursive: true, force: true });
 const edge = spawn(EDGE, ["--headless=new", "--remote-debugging-port=9333", `--user-data-dir=${profil}`, "--window-size=1600,900",
   "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--no-first-run", "about:blank"], { stdio: "ignore" });
