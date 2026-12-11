@@ -73,3 +73,31 @@ test("jarakKePuncak memakai koma desimal dan label dihitung aplikasi", () => {
   expect(jarakKePuncak(PUNCAK, [112.922, -8.148])).toBe("±4,4 km (dihitung aplikasi)");
   expect(jarakKePuncak(PUNCAK, PUNCAK)).toBe("±0,0 km (dihitung aplikasi)");
 });
+
+test("jalurApg: garis ±1 km dengan km=4 → panjangKm mengikuti panjang garis yang dikembalikan", () => {
+  const garis: Feature<LineString> = {
+    type: "Feature",
+    properties: {},
+    geometry: { type: "LineString", coordinates: [PUNCAK, [112.922, -8.117]] },
+  };
+  const panjangGaris = panjangKm(garis);
+  expect(panjangGaris).toBeCloseTo(1, 1);
+
+  const jalur = jalurApg(garis, 4);
+  expect(jalur.geometry.coordinates).toEqual(garis.geometry.coordinates);
+  expect(jalur.properties?.panjangKm as number).toBeCloseTo(panjangGaris, 2);
+  expect(jalur.properties?.label).toBe("ilustrasi");
+});
+
+test("jalurApg: garis panjang dengan km=4 → panjangKm = 4", () => {
+  const garis: Feature<LineString> = {
+    type: "Feature",
+    properties: {},
+    geometry: {
+      type: "LineString",
+      coordinates: [PUNCAK, [112.925, -8.13], [112.94, -8.16], [112.96, -8.2], [113.0, -8.25]],
+    },
+  };
+  const jalur = jalurApg(garis, 4);
+  expect(jalur.properties?.panjangKm as number).toBeCloseTo(4, 6);
+});

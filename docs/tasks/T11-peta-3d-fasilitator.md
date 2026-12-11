@@ -208,6 +208,10 @@ Keputusan: kolom abu yang tidak punya `tinggiM` valid tidak digambar, dan bawaan
 
 Hasil tes: `npm test` di root hijau, 198 tes (shared 13, server 130, web 49, tools 6; web sebelumnya 43).
 
+### T11d
+
+Keputusan: `panjangKm` jalur APG dihitung dari panjang garis yang benar-benar dikembalikan (jumlah jarak `@turf/distance` antar titik), bukan dari `km` yang diminta — alasan: bila garis lebih pendek dari `km`, `jalurApg` mengembalikan seluruh garis (keputusan T11a), jadi angka yang ditampilkan harus sesuai geometri — risiko: label lapisan jalur tidak menampilkan `panjangKm` di `gaya-peta.ts` maupun `panel.ts` (diperiksa, tidak dipakai), sehingga tidak ada teks yang berubah; bila tim kelak menampilkannya, angka itu adalah panjang garis, bukan angka resmi.
+
 ## Perlu dicek tim
 
 - **Status langkah 5 (unduh aset).** Catatan T11a di atas menulis bahwa skrip ubin dan panduan ekstrak "sudah dijalankan tim sekali". PROGRESS dan permintaan penulisan dokumen ini menulis bahwa langkah 5 masih menunggu ketua tim. Catatan T11a perlu diperbaiki sesuai kenyataan. Cek di laptop server: `(Get-ChildItem data\tiles\terrarium -Recurse -Filter *.png).Count` harus 253, dan `Test-Path data\basemap.pmtiles` harus True.
