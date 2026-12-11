@@ -8,7 +8,6 @@ import {
   formatWaktu, LABEL_KELOMPOK, LABEL_PERAN, PERAN_LAIN,
   type AksiFasil, type Butir, type Fase, type HasilSesi, type HitunganKelompok, type KelompokHasil, type LapisanPeta, type Peran, type Pilihan,
 } from "@rewindu/shared";
-import { labelJenisWaktu } from "../shared-ui/label-waktu.js";
 
 /** Bentuk `sesi:status` untuk fasilitator (server `statusFasil`). */
 export type StatusFasil = {
@@ -113,24 +112,7 @@ export function barisHasil(hasil: HasilSesi, pilihan: Pilihan[]): { totalPeserta
   return { totalPeserta, baris, tidakMenjawab };
 }
 
-/**
- * Teks waktu butir di zona skenario, dengan jenis waktunya dan `catatanWaktu` di sampingnya
- * (Prinsip I dan III), mis. "kejadian 4 Des 2021, 14.50 WIB · terbit 4 Des 2021, 15.20 WIB (perkiraan: …)".
- */
-export function teksWaktuButir(b: Butir, zona: string): string {
-  const f = (iso: string) => formatWaktu(iso, zona);
-  const terbit = `terbit ${f(b.diketahuiPada)}`;
-  let teks: string;
-  if (b.jenisWaktu === "periode") {
-    const rentang = b.periode ? ` ${f(b.periode.mulai)} – ${f(b.periode.selesai)}` : "";
-    teks = `${labelJenisWaktu("periode")}${rentang} · ${terbit}`;
-  } else if (b.jenisWaktu === "kejadian") {
-    teks = `${labelJenisWaktu("kejadian")} ${f(b.waktuKejadian ?? b.diketahuiPada)} · ${terbit}`;
-  } else {
-    teks = terbit;
-  }
-  return b.catatanWaktu ? `${teks} (${b.catatanWaktu})` : teks;
-}
+export { teksWaktuButir } from "../shared-ui/waktu-butir.js";
 
 export { tautanAman } from "../shared-ui/tautan.js";
 

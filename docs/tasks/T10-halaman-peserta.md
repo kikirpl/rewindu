@@ -158,6 +158,15 @@ Ukuran: halaman `j` total 43.048 byte gzip (sekitar 42 KiB) di `apps/web/dist` (
 `@rewindu/shared` adalah paket workspace internal (bukan paket baru dari luar).
 
 
+## T11e (m6): waktu butir di ponsel
+
+Keputusan: fungsi pembentuk teks waktu butir dipindah ke `apps/web/src/shared-ui/waktu-butir.ts` (`teksWaktuButir`), dipakai layar fasilitator (re-export di `fasil/tampilan.ts`) dan kartu ponsel (`peserta/kartu.ts`, dipisah dari `main.ts` agar bisa dites) — alasan: satu sumber untuk jenis waktu, waktu terbit, dan `catatanWaktu` (Prinsip I) — risiko: perubahan format memengaruhi dua layar sekaligus.
+
+Keputusan: untuk butir `kejadian`/`periode`, waktu terbit tidak diulang bila sama dengan waktu kejadian/akhir periode; untuk `terbit` dan `terbit_kemudian` selalu tampil (US1 #5) — alasan: spec meminta terbit tampil "bila berbeda" — risiko: butir yang kebetulan sama persis tidak menampilkan kata "terbit".
+
+Tes baru: `apps/web/test/waktu-butir.test.ts` (5, termasuk `terbit_kemudian` WIB/WITA), `apps/web/test/peserta-kartu.test.ts` (2, kartu ponsel memuat tanggal terbit dan `catatanWaktu`). Tes `teksWaktuButir` lama di `fasil-tampilan.test.ts` dipindah ke berkas baru.
+
+
 ## Kemungkinan pertanyaan juri
 
 1. **Apa yang disimpan di ponsel peserta?** — Hanya satu nilai di localStorage: ID acak 16 byte yang ditulis sebagai 32 karakter hex, di kunci `rewindu.deviceId`. Tidak ada nama, nomor, atau lokasi.

@@ -2,6 +2,7 @@
 // Logika murni ada di tampilan.ts, gaya-peta.ts, panel.ts (diuji). Berkas ini hanya menyambungkan
 // fetch, Socket.IO, DOM, dan peta. Semua teks data lewat aturTeks. Tanpa alarm, suara, atau notifikasi.
 
+import { zonaUntukGunung } from "./zona.js";
 import { io, type Socket } from "socket.io-client";
 import QRCode from "qrcode";
 import type { AksiFasil } from "@rewindu/shared";
@@ -15,7 +16,7 @@ import {
 } from "./tampilan.js";
 import "./style.css";
 
-type Skenario = { id: string; versi: string; gunung: string; kodeGunung?: string; tanggalKejadian: string; jumlahTahap: number };
+type Skenario = { id: string; versi: string; gunung: string; kodeGunung?: string; zonaWaktu?: string; tanggalKejadian: string; jumlahTahap: number };
 type SesiTersimpan = { sessionId: string; roomCode: string };
 
 const KUNCI_SESI = "rewindu.fasil.sesi";
@@ -154,7 +155,7 @@ async function layarPilih(): Promise<void> {
   kartu.append(terkini);
   layarAwal.replaceChildren(kartu);
   const pertama = daftar.find((s) => s.kodeGunung);
-  if (pertama?.kodeGunung) void muatStatusTerkini(terkini, pertama.kodeGunung, pertama.gunung, "Asia/Jakarta");
+  if (pertama?.kodeGunung) void muatStatusTerkini(terkini, pertama.kodeGunung, pertama.gunung, zonaUntukGunung(daftar, pertama.kodeGunung));
 }
 
 async function buatSesi(scenarioId: string, tombol: HTMLButtonElement): Promise<void> {
