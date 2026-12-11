@@ -25,17 +25,17 @@ Kolom "Ditangani" diisi koordinator.
 | 1 | Penjaga login tidak atomik: dua `client.get` paralel tanpa token menghasilkan 2 login (`token-manager.ts:67-73`) | T04e (selesai) |
 | 2 | Skema menerima tautan `javascript:`/`data:` (klien sudah memfilter) (`shared/src/scenario.ts:8`) | T05d (selesai) |
 | 3 | Validator belum memeriksa: id pilihan/butir ganda, kunci `pilihanPerPeran` di luar enum, `zonaWaktu` tak dikenal, `debrief.lapisan` di luar `lapisanPeta`, `waktuKejadian > diketahuiPada` | T05d (selesai) |
-| 4 | Panel status selalu menulis "Data terkini dari cache…" walau TTL lewat (US6 #2) (`fasil/panel.ts:212`) | T11c |
+| 4 | Panel status selalu menulis "Data terkini dari cache…" walau TTL lewat (US6 #2) (`fasil/panel.ts:212`) | T11c (selesai) |
 | 5 | Peserta yang bergabung belakangan dihitung "tidak menjawab" untuk tahap sebelumnya (`session/store.ts:201-207`) | T08b |
 | 6 | Socket fasil yang kodenya dicabut tetap menerima siaran sampai mencoba aksi (`socket.ts:119-122`) | T08b |
 | 7 | Tidak ada batas koneksi socket per IP; diterima sebagai keterbatasan (Review Focus 1, LAN) | Diterima, lihat PROGRESS |
-| 8 | Halaman peserta macet di layar lama setelah `connect_error` "sudah ditutup" (`peserta/main.ts:325-329`) | T11c |
+| 8 | Halaman peserta macet di layar lama setelah `connect_error` "sudah ditutup" (`peserta/main.ts:325-329`) | T11c (selesai) |
 | 9 | CSP tanpa `base-uri`, `object-src 'none'`, `frame-ancestors`, `form-action` (`server.ts:79-85`) | T08b |
 | 10 | `npm audit`: `ws@8.21.3` di dalam `engine.io-client` (tidak masuk bundle browser; server memakai `ws@8.23.2`) | T04e (selesai, `overrides`) |
-| 11 | Atribusi DEM hanya SRTM/USGS; plan dan DATA_LICENSES juga menyebut ETOPO1/NOAA (`fasil/gaya-peta.ts:14`) | T11c |
-| 12 | Kolom abu tanpa `tinggiM` digambar 1000 m (angka karangan) (`fasil/gaya-peta.ts:172`) | T11c |
-| 13 | Warna banner ponsel `#7a3e00` bisa terbaca mirip oranye Level III (`peserta/style.css:5`) | T11c |
-| 14 | Ringkasan akhir peserta tanpa tautan sumber (flow P9) (`peserta/main.ts:189-191`) | T11c |
+| 11 | Atribusi DEM hanya SRTM/USGS; plan dan DATA_LICENSES juga menyebut ETOPO1/NOAA (`fasil/gaya-peta.ts:14`) | T11c (selesai) |
+| 12 | Kolom abu tanpa `tinggiM` digambar 1000 m (angka karangan) (`fasil/gaya-peta.ts:172`) | T11c (selesai) |
+| 13 | Warna banner ponsel `#7a3e00` bisa terbaca mirip oranye Level III (`peserta/style.css:5`) | T11c (selesai) |
+| 14 | Ringkasan akhir peserta tanpa tautan sumber (flow P9) (`peserta/main.ts:189-191`) | T11c (selesai) |
 | 15 | `scryptSync` memblokir event loop di setiap percobaan login (`auth/kode-akses.ts:149,186`) | T08b |
 | 16 | Filter `infoPembuka` tidak dites (mutasi lolos) (`socket.ts:60`) | T08b |
 | 17 | PROGRESS masih menyebut repo publik | Koordinator (selesai) |
