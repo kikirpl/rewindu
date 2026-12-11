@@ -9,7 +9,7 @@ import { aturTeks } from "../shared-ui/dom.js";
 import { pasangBanner } from "../shared-ui/banner.js";
 import { kartuButir } from "./kartu.js";
 import { tautanAman } from "../shared-ui/tautan.js";
-import { barisRingkasan, bisaPilih, keputusanGalatKoneksi } from "./logika.js";
+import { bisaPilih, kelompokRingkasan, keputusanGalatKoneksi } from "./logika.js";
 import { buatDeviceId } from "../shared-ui/device-id.js";
 import {
   TEKS, teksBaruDibuka, teksFase, teksGalatAwal, teksPengumuman, teksPeranSaya, teksPilihanSaya, teksSisaWaktu, teksTokoh,
@@ -155,28 +155,26 @@ function blokDebrief(st: StatusPeserta): HTMLElement {
 function blokRingkasan(): HTMLElement {
   const blok = el("section", "ringkasan");
   blok.append(el("h3", "", TEKS.judulRingkasan));
-  const baris = barisRingkasan([...riwayat.entries()].map(([tahap, r]) => ({ tahap, ...r })));
-  if (baris.length === 0) {
+  const kelompok = kelompokRingkasan([...riwayat.entries()].map(([tahap, r]) => ({ tahap, ...r })));
+  if (kelompok.length === 0) {
     blok.append(el("p", "", TEKS.ringkasanKosong));
     return blok;
   }
-  const daftar = el("ol");
-  for (const r of baris) {
-    const item = el("li", "", `${labelTahap(r.tahap)} · ${r.judul}`);
-    item.append(el("p", "", r.pilihan ?? teksPilihanSaya(null, [])));
-    if (r.rekomendasi) {
-      item.append(el("p", "meta", `Rekomendasi resmi: ${r.rekomendasi.teks} (${r.rekomendasi.lembaga})`));
-      if (r.rekomendasi.url) {
-        const tautan = el("a", "sumber", TEKS.bukaSumber);
-        tautan.href = r.rekomendasi.url;
-        tautan.target = "_blank";
-        tautan.rel = "noopener noreferrer";
-        item.append(tautan);
-      }
+  // T14 F16: tahap-tahap dengan rekomendasi yang sama dikelompokkan; rekomendasi tampil sekali, verbatim, utuh
+  // dengan sumber, waktu + jenis waktu, dan tautan (kartuButir), bukan teks kecil abu-abu yang diulang.
+  for (const k of kelompok) {
+    const grup = el("div", "grup-ringkasan");
+    const daftar = el("ul", "baris-ringkasan");
+    for (const r of k.baris) {
+      const item = el("li");
+      item.append(el("p", "judul-ringkasan", `${labelTahap(r.tahap)} · ${r.judul}`), el("p", "", r.pilihan ?? teksPilihanSaya(null, [])));
+      daftar.append(item);
     }
-    daftar.append(item);
+    grup.append(daftar);
+    // riwayat hanya terisi dari sesi:status, jadi zona skenario selalu ada di sini (tanpa zona bawaan).
+    if (k.rekomendasi && status) grup.append(el("p", "meta", TEKS.rekomendasiBerlaku), kartuButir(k.rekomendasi, status.zonaWaktu));
+    blok.append(grup);
   }
-  blok.append(daftar);
   return blok;
 }
 
@@ -188,6 +186,7 @@ function blokPilihPeran(): HTMLElement {
   for (const peran of Object.keys(LABEL_PERAN) as Peran[]) {
     const tombol = el("button", "opsi", LABEL_PERAN[peran]);
     tombol.type = "button";
+    tombol.dataset.id = `peran-${peran}`;
     tombol.disabled = menunggu;
     tombol.addEventListener("click", () => gabung(peran));
     daftar.append(tombol);
@@ -271,6 +270,17 @@ function isiLayarFase(st: StatusPeserta): void {
 }
 
 function render(): void {
+  // T14 F18: layar dibangun ulang di setiap status; fokus keyboard/pembaca layar dikembalikan ke tombol yang sama.
+  const aktif = document.activeElement as HTMLElement | null;
+  const fokusId = aktif && app.contains(aktif) ? aktif.dataset.id : undefined;
+  bangunLayar();
+  if (fokusId) {
+    const sama = [...app.querySelectorAll<HTMLElement>("[data-id]")].find((x) => x.dataset.id === fokusId);
+    sama?.focus({ preventScroll: true });
+  }
+}
+
+function bangunLayar(): void {
   elTimer = null;
   app.replaceChildren();
   if (pesanKoneksi) app.append(el("p", "koneksi", pesanKoneksi));
@@ -409,6 +419,13 @@ async function mulai(): Promise<void> {
     return;
   }
   sambung(kode);
+  // Hotspot lemah: bila belum tersambung juga, beri kabar yang menenangkan dan langkahnya.
+  setTimeout(() => {
+    if (!status && !sesiSelesai && pesanAwal === TEKS.menyambung) {
+      pesanAwal = TEKS.masihMenyambung;
+      render();
+    }
+  }, 8000);
 }
 
 // Timer lokal: hanya memperbarui teks sisa waktu, tidak meminta data ke server.

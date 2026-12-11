@@ -24,6 +24,8 @@ export const TEKS = {
   ],
   pratinjauPilihan: "Pilihan yang nanti bisa kamu pilih:",
   dipilih: "Pilihanmu",
+  masihMenyambung: "Masih menyambungkan ke sesi. Jaringan mungkin sedang lambat. Tetap di halaman ini; bila lebih dari satu menit, muat ulang halaman.",
+  rekomendasiBerlaku: "Rekomendasi resmi yang berlaku saat itu:",
   penutup: "Terima kasih sudah ikut berlatih. Satu kebiasaan yang bisa dibawa pulang: baca informasi resmi terbaru sebelum memutuskan.",
 } as const;
 

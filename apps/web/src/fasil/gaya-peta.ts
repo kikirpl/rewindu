@@ -130,10 +130,15 @@ function tinggiValid(f: Feature): boolean {
   return typeof t === "number" && Number.isFinite(t) && t > 0;
 }
 
-const teksLabel = (ukuran = 18): LayerSpecification["layout"] => ({
+// T14 F1: label tidak dipaksa saling menimpa (dulu "Kolom abu … (ilustrasi)" menutupi "Zona … (perkiraan bentuk)").
+// MapLibre memilih salah satu posisi di sekitar fitur yang tidak bertabrakan. Label yang tetap tidak muat di
+// satu sudut pandang tetap terbaca di legenda "Di peta" pada panel (selalu tampil bila lapisan digambar).
+const POSISI_LABEL = ["top", "bottom", "right", "left", "top-right", "top-left", "bottom-right", "bottom-left"];
+const teksLabel = (ukuran = 17): LayerSpecification["layout"] => ({
   "text-field": ["get", "labelTampil"], "text-font": FONT, "text-size": ukuran,
-  "text-allow-overlap": true, "text-ignore-placement": true, "text-max-width": 14,
+  "text-allow-overlap": false, "text-ignore-placement": false, "text-max-width": 18, "text-padding": 4,
 });
+const labelBergeser = (jarak: number) => ({ "text-variable-anchor": POSISI_LABEL, "text-radial-offset": jarak, "text-justify": "auto" });
 // T14: teks gelap berhalo putih, cocok dengan basemap terang dan tema terang layar fasil.
 const catTeks = { "text-color": "#1d1729", "text-halo-color": "#ffffff", "text-halo-width": 2.5 };
 
@@ -167,7 +172,7 @@ export function spesifikasiLapisan(l: LapisanPeta, puncak: [number, number]): { 
       return { id, data, layers: [
         { id: `${id}-isi`, type: "fill", source: src, paint: { "fill-color": "#6d3fc0", "fill-opacity": 0.16 } },
         { id: `${id}-tepi`, type: "line", source: src, paint: { "line-color": "#4b2a8c", "line-width": 3, "line-dasharray": [2, 1.5] } },
-        sym(),
+        sym(labelBergeser(0.6)),
       ] };
     case "garis":
       return { id, data, layers: [
@@ -177,7 +182,7 @@ export function spesifikasiLapisan(l: LapisanPeta, puncak: [number, number]): { 
     case "titik":
       return { id, data, layers: [
         { id: `${id}-titik`, type: "circle", source: src, paint: { "circle-radius": 9, "circle-color": "#a0218f", "circle-stroke-color": "#ffffff", "circle-stroke-width": 3 } },
-        sym({ "text-offset": [0, 1.4], "text-anchor": "top" }),
+        sym(labelBergeser(1.1)),
       ] };
     case "kolom":
       // Tinggi kolom di atas permukaan dari properti `tinggiM` (angka resmi, ditulis T09). Tanpa nilai bawaan.
@@ -186,7 +191,7 @@ export function spesifikasiLapisan(l: LapisanPeta, puncak: [number, number]): { 
           "fill-extrusion-color": "#7d6aa8", "fill-extrusion-opacity": 0.7,
           "fill-extrusion-height": ["get", "tinggiM"], "fill-extrusion-base": 0,
         } },
-        sym(),
+        sym(labelBergeser(1)),
       ] };
   }
 }

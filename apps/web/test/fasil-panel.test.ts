@@ -281,3 +281,14 @@ test("T14 delight: panel sesi ditutup berterima kasih kepada fasilitator dan men
   expect(t).toMatch(/ekspor/i);
   expect(t).not.toMatch(/\p{Extended_Pictographic}/u);
 });
+
+test("T14 F1: legenda 'Di peta' (label + ilustrasi/perkiraan bentuk) tampil di setiap fase yang menggambar lapisan", () => {
+  for (const fase of Fase.options) {
+    if (fase === "ditutup") continue;
+    const root = document.createElement("div");
+    renderPanel(root, status(fase, { debrief: { butir: [], lapisan: ["zona"], pertanyaanDiskusi: [] } }), null);
+    const legenda = root.querySelector(".di-peta");
+    expect(legenda, fase).not.toBeNull();
+    expect(legenda!.textContent, fase).toContain("Zona 5 km (perkiraan bentuk)");
+  }
+});

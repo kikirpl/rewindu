@@ -151,7 +151,8 @@ export function renderPanel(root: HTMLElement, s: StatusFasil, hasil: HasilSesi 
     }
     isi.push(bagian("Status saat itu (dari pembuka)", "status-saat-itu", s.infoPembuka, z, "Belum ada butir status di tahap pembuka."));
   }
-  const peta = diTahap || s.fase === "debrief" ? blokDiPeta(s) : null;
+  // Legenda tampil di setiap fase yang menggambar lapisan (termasuk lobi/pembuka), jadi label wajib selalu terbaca (T14 F1).
+  const peta = blokDiPeta(s);
   if (peta) isi.push(peta);
   root.replaceChildren(...isi);
 }

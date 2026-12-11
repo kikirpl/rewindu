@@ -88,3 +88,8 @@ test("T14 delight: penutup sesi tenang dan sopan, menegaskan kebiasaan membaca i
   expect(TEKS.penutup).not.toMatch(/selamat|hebat|menang|skor|juara/i);
   expect(TEKS.dipilih).toBe("Pilihanmu");
 });
+
+test("T14 harden: koneksi lambat diberi kabar yang menenangkan dan langkah yang jelas", () => {
+  expect(TEKS.masihMenyambung).toMatch(/masih menyambung/i);
+  expect(TEKS.masihMenyambung).toMatch(/tetap di halaman ini|muat ulang/i);
+});

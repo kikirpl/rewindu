@@ -87,7 +87,9 @@ export class PetaFasil {
       id: "dasar-label", type: "symbol", source: "dasar",
       layout: {
         "text-field": ["get", "labelTampil"], "text-font": ["Noto Sans Regular"], "text-size": 20,
-        "text-offset": [0, -1.6], "text-anchor": "bottom", "text-allow-overlap": true, "text-ignore-placement": true,
+        "text-offset": [0, -1.6], "text-anchor": "bottom", "text-allow-overlap": true,
+        // Puncak dan lokasi tokoh selalu tampil dan menjadi penghalang: label lapisan bergeser menghindarinya (T14 F1).
+        "text-ignore-placement": false,
       },
       paint: { "text-color": "#1d1729", "text-halo-color": "#ffffff", "text-halo-width": 2.5 },
     });
