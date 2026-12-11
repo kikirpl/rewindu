@@ -208,10 +208,11 @@ export function konfirmasi(root: HTMLElement, teks: string, labelYa = "Ya, tutup
 /** Panel "Status gunung saat ini": jelas terpisah dari replay (Prinsip II, US6). */
 export function blokStatusTerkini(namaGunung: string, r: ReturnType<typeof ringkasStatusTerkini>): HTMLElement {
   const s = el("section", "status-terkini");
-  s.append(el("h3", "", `Status gunung saat ini · ${namaGunung}`));
-  s.append(el("p", "catatan", "Data terkini dari cache MAGMA Indonesia, PVMBG, bukan bagian replay."));
+  // Netral: data cache tidak disebut "terkini" (US6 #2). Kesegaran hanya lewat waktu "diambil" dan lencana.
+  s.append(el("h3", "", `Status gunung · data cache MAGMA · ${namaGunung}`));
+  s.append(el("p", "catatan", "Data dari cache MAGMA Indonesia, PVMBG, bukan bagian replay."));
   for (const l of r.lencana) s.append(el("span", "lencana", l));
-  if (r.baris.length === 0) s.append(el("p", "kosong", "Belum ada data status terkini tersimpan."));
+  if (r.baris.length === 0) s.append(el("p", "kosong", "Belum ada data status tersimpan dari cache MAGMA."));
   else {
     const dl = el("dl");
     for (const [k, v] of r.baris) dl.append(el("dt", "", k), el("dd", "", v));
