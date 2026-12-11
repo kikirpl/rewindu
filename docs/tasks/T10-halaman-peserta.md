@@ -118,6 +118,17 @@ Tes ini hanya menjaga util. Logika layar di `main.ts` belum punya tes permanen (
 - Keputusan: `vite.config.ts` berada di luar `tsconfig` web sehingga tidak diperiksa tipenya — alasan: tipe Node tidak dimuat di tsconfig web (`types: []`) — risiko: galat tipe di config hanya terlihat saat `vite build`.
 - Keputusan: `src/vite-env.d.ts` berisi referensi `vite/client` supaya impor `style.css` lolos pemeriksaan tipe — alasan: tsconfig web memakai `types: []` — risiko: tidak ada.
 
+## T10b (perbaikan)
+
+Memperbaiki empat temuan dari penulis dokumen T10.
+
+- Keputusan: banner dipasang tanpa tanggal ("REPLAY HISTORIS, bukan status terkini, bukan kanal peringatan resmi PVMBG · MAGMA Indonesia, PVMBG") sejak halaman dimuat, lalu diganti versi bertanggal begitu `/api/join` atau `sesi:status` membawa `tanggalKejadian`; `pasangBanner(root, tanggal?)` tetap kompatibel — alasan: Prinsip II, FR-023 berlaku di setiap layar — risiko: tidak ada.
+- Keputusan: `GET /api/join/:kode` kini memuat `tanggalKejadian` dan `zonaWaktu` untuk ruang terbuka, dan `{ ada: false, ditutup: true }` untuk ruang tertutup (tanpa data lain); kode salah tetap `{ ada: false }` — alasan: US2 #4, data skenario terbit tidak rahasia — risiko: orang yang tahu kode ruang bisa membedakan "ditutup" dari "salah"; kode 6 karakter acak, dampak kecil.
+- Keputusan: label jenis waktu lewat `labelJenisWaktu` (`periode` menjadi "periode laporan") — alasan: Prinsip I — risiko: tidak ada.
+- Keputusan: `bisaPilih(fase, batasWaktu, sekarangMs, menunggu)` di `peserta/logika.ts`; timer 1 detik menonaktifkan tombol saat sisa 0 tanpa render ulang — alasan: tombol tidak boleh aktif setelah waktu habis — risiko: jam ponsel meleset menonaktifkan tombol lebih awal/telat; server tetap yang mengunci.
+
+Tes baru: `apps/web/test/label-waktu.test.ts` (1), `apps/web/test/peserta-logika.test.ts` (1), `pasangBanner tanpa tanggal` di `apps/web/test/dom.test.ts` (1), `/api/join` tiga kasus (ada dengan tanggal, ditutup, salah) di `apps/server/test/server.test.ts` (tes yang ada diperluas).
+
 ## Komponen baru
 
 | Nama | Versi | Lisensi | Dipakai untuk |
