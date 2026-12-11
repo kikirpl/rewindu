@@ -5,6 +5,7 @@ import { openDb } from "../db/index.js";
 import { jamSistem, type Jam } from "../jam.js";
 import { kodeCreate, kodeList, kodeRevoke, type KonteksCli } from "./kode.js";
 import type { Konteks as KonteksMagma, Perintah as PerintahMagma } from "./konteks.js";
+import { perintahDb } from "./db.js";
 import { perintahMagma } from "./magma.js";
 import { perintahSkenario } from "./skenario.js";
 
@@ -40,6 +41,7 @@ function dariMagma(tabel: Record<string, PerintahMagma>): Record<string, Perinta
 // Tabel perintah: tiap modul (kode akses, skenario, magma) menyumbang entrinya ke sini.
 export const PERINTAH: Record<string, Perintah> = {
   ...dariMagma(perintahMagma),
+  ...dariMagma(perintahDb),
   ...dariTulis(perintahSkenario),
   "code:create": kodeCreate,
   "code:revoke": kodeRevoke,
