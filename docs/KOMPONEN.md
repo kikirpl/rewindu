@@ -41,7 +41,7 @@ Dependensi transitif runtime berlisensi BlueOak-1.0.0 (lisensi permisif yang dis
 | happy-dom | 21.0.4 | https://www.npmjs.com/package/happy-dom | MIT | Lingkungan DOM untuk tes web |
 | tsx | 4.23.15 | https://www.npmjs.com/package/tsx | MIT | Menjalankan `tools/fetch-dem-tiles.ts` |
 | @types/qrcode | 1.5.6 | https://www.npmjs.com/package/@types/qrcode | MIT | Tipe qrcode |
-| go-pmtiles (CLI `pmtiles`) | dicatat saat ekstrak basemap | https://github.com/protomaps/go-pmtiles | BSD-3-Clause | Ekstrak basemap `data/basemap.pmtiles` (dijalankan manual, bukan paket npm) |
+| go-pmtiles (CLI `pmtiles`) | 1.31.2 (dipakai 11 Des 2026) | https://github.com/protomaps/go-pmtiles | BSD-3-Clause | Ekstrak basemap `data/basemap.pmtiles` (dijalankan manual, bukan paket npm) |
 
 SQLite sendiri (mesin basis data yang dibundel Node.js di `node:sqlite`) berstatus public domain. better-sqlite3 dan @types/better-sqlite3 dihapus 11 Des 2026 (T03b) karena butuh compiler C++ di Windows.
 
@@ -50,8 +50,8 @@ SQLite sendiri (mesin basis data yang dibundel Node.js di `node:sqlite`) berstat
 | Nama | Sumber | Lisensi / ketentuan | Dipakai untuk |
 |---|---|---|---|
 | API MAGMA Indonesia (PVMBG) | https://documenter.getpostman.com/view/8106830/2sBY4Mu1rW | Akses terbatas peserta MAGMA API Hackathon 2026 | Data VAR, VEN, VONA, siaran pers, status gunung |
-| AWS Terrain Tiles (Terrarium) | https://registry.opendata.aws/terrain-tiles/ | Data terbuka; SRTM courtesy of the U.S. Geological Survey | Ubin elevasi medan 3D, diunduh sekali ke `data/tiles/` |
-| Protomaps basemap (OpenStreetMap) | https://maps.protomaps.com/builds/ | ODbL (© OpenStreetMap contributors) | Basemap luring `data/basemap.pmtiles` (tanggal build dicatat saat ekstrak) |
-| Glyph Noto Sans (basemaps-assets) | https://github.com/protomaps/basemaps-assets | SIL Open Font License 1.1 | Huruf label peta luring, diunduh manual ke `data/tiles/fonts/` |
-| Sprite Protomaps `v4/light` (basemaps-assets) | https://github.com/protomaps/basemaps-assets | MIT (turunan `tangrams/icons`) | Ikon peta luring, diunduh manual ke `data/tiles/sprites/v4/` |
+| AWS Terrain Tiles (Terrarium) | https://registry.opendata.aws/terrain-tiles/ | Data terbuka; SRTM courtesy of the U.S. Geological Survey | Ubin elevasi medan 3D, diunduh sekali ke `data/tiles/` (11 Des 2026: 253 ubin z8–13, 9,7 MB) |
+| Protomaps basemap (OpenStreetMap) | https://maps.protomaps.com/builds/ | ODbL (© OpenStreetMap contributors) | Basemap luring `data/basemap.pmtiles`: build 20261210, diekstrak 11 Des 2026, bbox 112.65,-8.38,113.20,-7.84, z0–15, 3.340 ubin, 14,6 MB |
+| Glyph Noto Sans (basemaps-assets) | https://github.com/protomaps/basemaps-assets | SIL Open Font License 1.1 | Huruf label peta luring, diunduh manual ke `data/tiles/fonts/` (zip cabang `main`, 11 Des 2026) |
+| Sprite Protomaps `v4/light` (basemaps-assets) | https://github.com/protomaps/basemaps-assets | MIT (turunan `tangrams/icons`) | Ikon peta luring, diunduh manual ke `data/tiles/sprites/v4/` (zip cabang `main`, 11 Des 2026) |
 | OpenFreeMap | https://openfreemap.org | Layanan gratis; data OSM (ODbL) | Basemap cadangan daring bila `basemap.pmtiles` tidak ada |

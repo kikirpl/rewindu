@@ -49,6 +49,15 @@ Berkas `scenarios/semeru-2021-12-04.json`: pembuka, 6 tahap bervoting, dan debri
 - Kutipan Permen ESDM 15/2011 dari OCR PDF pindaian JDIH; satu kata dibetulkan ("Oaya" → "Daya") — risiko: kata lain salah baca OCR; cocokkan dengan PDF.
 - `&deg;C` di field klimatologi VAR ditampilkan apa adanya.
 
+## T09b (11 Des 2026 sore): koordinat dan uji sesi penuh
+
+Dikerjakan koordinator (Claude Code, Opus 5.5) atas kepercayaan ketua tim.
+
+- **Koordinat:** OSM ternyata memuat dusun "Curahkobokan" (ditulis tanpa spasi) di Desa Supiturang. Tokoh tahap 3 dipindah ke Dusun Curah Kobokan, sesuai draf spec. Titik debrief "Kampung Renteng" diganti Curah Kobokan, karena titik Renteng di OSM berjarak 2,5 km dari alur dan namanya ganda ("Kampunggrenteng" di Oro-oro Ombo, "Renteng" di Sumbermujur). Alur sungai lewat 0,46 km dari dusun Curahkobokan dan 0,02 km dari jembatan bertanda "Besuk Kobo'an", jadi garis OSM dianggap alur Besuk Kobokan.
+- **Tampilan:** `tanggalKejadian` diubah menjadi "4 Des 2021" (format tampilan, sama dengan fixture tes; sebelumnya banner menampilkan "2021-12-04"). Label lapisan dan nama lokasi dipendekkan karena label panjang saling menimpa di peta. Rincian geometri dipindah ke `konflikSumber`.
+- **Uji sesi penuh (pengganti otomatis T11b langkah 7):** server dijalankan pada salinan `db:salin-tanpa-token`, dari folder tanpa `.env`. (1) Simulasi socket: 1 fasilitator + 2 peserta melewati 6 tahap dan debrief, lalu ekspor CSV; 0 masalah (tidak ada 11/13/16/17 km, Level III, Siaga, KRB, korban, atau `terbit_kemudian` di muatan sebelum debrief; peserta tidak menerima rekomendasi sebelum fase rekomendasi). (2) Edge headless lewat DevTools Protocol menekan tombol layar fasil dari pilih skenario sampai debrief; 0 galat konsol; tangkapan layar menunjukkan medan 3D, basemap luring, banner, label "ilustrasi"/"perkiraan bentuk"/"dihitung aplikasi".
+- **Temuan untuk tim (belum diubah, menyangkut kode web/server):** label dua titik BNPB di debrief saling menimpa; garis jalur awan panas 4 km dan 11 km berwarna sama dengan garis alur; isi skenario di-cache per proses server, jadi setelah `publish` server harus dijalankan ulang (dicatat di panduan fasilitator).
+
 ## Komponen baru
 
 Tidak ada paket baru. Data baru: OpenStreetMap (ODbL), dicatat di `docs/DATA_LICENSES.md`.
@@ -57,5 +66,5 @@ Tidak ada paket baru. Data baru: OpenStreetMap (ODbL), dicatat di `docs/DATA_LIC
 
 1. **Kenapa tahap 2 tidak berisi informasi baru?** — Pada 13.30 WIB laporan resmi yang sudah terbit masih laporan 3 Des. Catatan getaran banjir 13.30 baru tayang di siaran pers 5 Des, jadi ditampilkan di debrief.
 2. **Kenapa tidak ada tinggi kolom abu 15 km?** — Angka itu dari Darwin VAAC, tetapi advisory aslinya tidak bisa dibuka di arsip resmi; yang tersedia hanya kutipan media. Kolom abu yang tampil (tahap 6) dari VEN MAGMA 5 Des 05.03: ±500 m di atas puncak.
-3. **Apakah lokasi tokoh dan dusun pasti benar?** — Koordinat dari OpenStreetMap; jarak ke puncak diberi label "dihitung aplikasi". Dusun tanpa koordinat OSM (Curah Kobokan, Kajar Kuning, Kebondeli) tidak digambar.
+3. **Apakah lokasi tokoh dan dusun pasti benar?** — Koordinat dari OpenStreetMap; jarak ke puncak diberi label "dihitung aplikasi". Dusun tanpa koordinat OSM (Kajar Kuning, Kebondeli, Tambang Satuhan) tidak digambar; Curah Kobokan dan Kamarkajang memakai titik dusun OSM.
 4. **Kenapa rekomendasi tahap 6 dari laporan lain?** — Tahap 6 pukul 06.00 tanggal 5 Des; rekomendasi terakhir yang terbit saat itu ada di VAR 5 Des 00.00–06.00. Teksnya sama dengan sebelumnya.
