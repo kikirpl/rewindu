@@ -72,7 +72,7 @@ Peninjau: Claude Code, subagent `peninjau-opus` (Opus 5.5), pada `main` @ `66c45
 
 Tidak ada temuan Critical.
 
-## Important (diperbaiki dalam satu putaran, T06c)
+## Important (diperbaiki dalam satu putaran, T06c, selesai `361559c..ad93b0b`)
 
 | No | Temuan | Lokasi |
 |---|---|---|
