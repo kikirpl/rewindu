@@ -11,7 +11,7 @@ function jamTetap(awal: string) {
 }
 const JAM = 3600_000;
 
-test("kode ditampilkan sekali dan disimpan sebagai hash", () => {
+test("kode ditampilkan sekali dan disimpan sebagai hash", async () => {
   const db = openDb(":memory:");
   const { id, kode } = buatKodeAkses(db, "Guru SMPN 1", 7);
   expect(kode).toHaveLength(10);
@@ -21,21 +21,21 @@ test("kode ditampilkan sekali dan disimpan sebagai hash", () => {
   expect(JSON.stringify(row)).not.toContain(kode);
   expect(row.salt.length).toBeGreaterThan(0);
   const { jam } = jamTetap("2026-12-10T00:00:00Z");
-  expect(verifikasiKodeAkses(db, kode, jam)).toBe(id);
-  expect(verifikasiKodeAkses(db, "SALAHSALAH", jam)).toBeNull();
+  expect(await verifikasiKodeAkses(db, kode, jam)).toBe(id);
+  expect(await verifikasiKodeAkses(db, "SALAHSALAH", jam)).toBeNull();
 });
 
-test("kode kedaluwarsa atau dicabut ditolak", () => {
+test("kode kedaluwarsa atau dicabut ditolak", async () => {
   const db = openDb(":memory:");
   const a = buatKodeAkses(db, "a", 1);
   const b = buatKodeAkses(db, "b", 7);
   const { jam, maju } = jamTetap(new Date().toISOString());
-  expect(verifikasiKodeAkses(db, a.kode, jam)).toBe(a.id);
+  expect(await verifikasiKodeAkses(db, a.kode, jam)).toBe(a.id);
   maju(25 * JAM);
-  expect(verifikasiKodeAkses(db, a.kode, jam)).toBeNull();
-  expect(verifikasiKodeAkses(db, b.kode, jam)).toBe(b.id);
+  expect(await verifikasiKodeAkses(db, a.kode, jam)).toBeNull();
+  expect(await verifikasiKodeAkses(db, b.kode, jam)).toBe(b.id);
   cabutKodeAkses(db, b.id);
-  expect(verifikasiKodeAkses(db, b.kode, jam)).toBeNull();
+  expect(await verifikasiKodeAkses(db, b.kode, jam)).toBeNull();
 });
 
 test("sesi auth dari kode yang dicabut tidak berlaku lagi", () => {
@@ -83,6 +83,20 @@ test("CLI code:create mencetak kode sekali, code:list tidak menampilkannya, code
   expect(out.join("\n")).toContain("Guru SMPN 1");
   expect(out.join("\n")).not.toContain(kode);
   expect(await jalankan(["code:revoke", "--id", "1"], ctx)).toBe(0);
-  expect(verifikasiKodeAkses(db, kode, { now: () => new Date(), sleep: async () => {} })).toBeNull();
+  expect(await verifikasiKodeAkses(db, kode, { now: () => new Date(), sleep: async () => {} })).toBeNull();
   expect(await jalankan(["code:revoke", "--id", "99"], ctx)).toBe(1);
+});
+
+test("T08b Minor 15: verifikasiKodeAkses async, tidak memblokir event loop, dan tetap memeriksa semua baris", async () => {
+  const db = openDb(":memory:");
+  const kodeKode = [buatKodeAkses(db, "a", 7), buatKodeAkses(db, "b", 7), buatKodeAkses(db, "c", 7)];
+  const jam: Jam = { now: () => new Date(), sleep: async () => {} };
+  let tick = 0;
+  const iv = setInterval(() => { tick++; }, 1);
+  const p = verifikasiKodeAkses(db, kodeKode[0]!.kode, jam);
+  expect(p).toBeInstanceOf(Promise);
+  expect(await p).toBe(kodeKode[0]!.id); // cocok di baris pertama tetap memeriksa baris lain
+  expect(await verifikasiKodeAkses(db, "SALAHSALAH", jam)).toBeNull();
+  clearInterval(iv);
+  expect(tick).toBeGreaterThan(0); // event loop sempat berjalan selama hashing
 });
