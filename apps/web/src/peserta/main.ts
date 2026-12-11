@@ -6,7 +6,7 @@ import {
 } from "@rewindu/shared";
 import { aturTeks } from "../shared-ui/dom.js";
 import { pasangBanner } from "../shared-ui/banner.js";
-import { labelJenisWaktu } from "../shared-ui/label-waktu.js";
+import { kartuButir } from "./kartu.js";
 import { tautanAman } from "../shared-ui/tautan.js";
 import { barisRingkasan, bisaPilih, keputusanGalatKoneksi } from "./logika.js";
 import { buatDeviceId } from "../shared-ui/device-id.js";
@@ -36,12 +36,6 @@ type Riwayat = { judul: string; pilihan: string | null; rekomendasi: Butir | nul
 
 const ALFABET_KODE = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const POLA_KODE = new RegExp(`^[${ALFABET_KODE}]{6}$`);
-const LABEL_JENIS_BUTIR: Record<Butir["jenis"], string> = {
-  peristiwa: "Peristiwa",
-  info_saat_itu: "Info saat itu",
-  rekomendasi: "Rekomendasi",
-  terbit_kemudian: "Terbit kemudian",
-};
 
 const app = document.getElementById("app")!;
 const banner = document.getElementById("banner")!;
@@ -86,25 +80,6 @@ function formatSisa(detik: number): string {
 function sisaDetik(batas: string | null): number | null {
   if (!batas) return null;
   return Math.max(0, Math.ceil((Date.parse(batas) - Date.now()) / 1000));
-}
-
-function kartuButir(b: Butir, zona: string): HTMLElement {
-  const kartu = el("article", "butir");
-  if (b.jenis === "terbit_kemudian") kartu.append(el("span", "label-kemudian", LABEL_JENIS_BUTIR[b.jenis]));
-  kartu.append(el("p", "teks", b.teks));
-  kartu.append(el("p", "meta", `${b.sumber.lembaga} · ${b.sumber.judul}`));
-  const waktu = b.periode ? b.periode.selesai : b.jenisWaktu === "kejadian" ? (b.waktuKejadian ?? b.diketahuiPada) : b.diketahuiPada;
-  kartu.append(el("p", "meta", `${formatWaktu(waktu, zona)} (${labelJenisWaktu(b.jenisWaktu)})`));
-  if (b.catatanWaktu) kartu.append(el("p", "catatan", b.catatanWaktu));
-  if (b.diolah) kartu.append(el("p", "meta", `Diolah: ${b.diolah}`));
-  if (b.sumber.url && tautanAman(b.sumber.url)) {
-    const tautan = el("a", "sumber", "Buka sumber resmi");
-    tautan.href = b.sumber.url;
-    tautan.target = "_blank";
-    tautan.rel = "noopener noreferrer";
-    kartu.append(tautan);
-  }
-  return kartu;
 }
 
 function blokTahap(st: StatusPeserta): HTMLElement {

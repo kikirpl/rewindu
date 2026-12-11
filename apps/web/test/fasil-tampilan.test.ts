@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { Fase, type Butir } from "@rewindu/shared";
 import {
   aksiUntuk, barisHasil, bolehTampil, formatSisa, pesanGalat, ringkasStatusTerkini,
-  sisaDetik, tautanAman, teksWaktuButir, type StatusFasil,
+  sisaDetik, tautanAman, type StatusFasil,
 } from "../src/fasil/tampilan.js";
 
 const ZONA = "Asia/Jakarta";
@@ -90,17 +90,6 @@ test("barisHasil: kelompok Peran lain dari server dirender berlabel 'Peran lain'
   expect(r.baris[0]!.segmen.map((s) => [s.peran, s.label, s.jumlah])).toEqual([["warga", "Warga", 3], ["peran_lain", "Peran lain", 2]]);
   expect(r.baris[1]!.segmen.map((s) => s.label)).toEqual(["Peran lain"]);
   expect(JSON.stringify(r)).not.toContain("Guru");
-});
-
-test("teksWaktuButir: zona skenario, jenis waktu, dan catatanWaktu di samping waktu", () => {
-  const b = (p: Partial<Butir>): Butir => ({ id: "b", jenis: "peristiwa", teks: "t", sumber, diketahuiPada: "2021-12-04T08:20:00Z", jenisWaktu: "terbit", ...p }) as Butir;
-  expect(teksWaktuButir(b({}), ZONA)).toBe("terbit 4 Des 2021, 15.20 WIB");
-  expect(teksWaktuButir(b({ jenisWaktu: "kejadian", waktuKejadian: "2021-12-04T07:50:00Z", catatanWaktu: "perkiraan: waktu kejadian + 30 menit" }), ZONA))
-    .toBe("kejadian 4 Des 2021, 14.50 WIB · terbit 4 Des 2021, 15.20 WIB (perkiraan: waktu kejadian + 30 menit)");
-  expect(teksWaktuButir(b({ jenisWaktu: "periode", diketahuiPada: "2021-12-04T17:00:00Z", periode: { mulai: "2021-12-03T17:00:00Z", selesai: "2021-12-04T17:00:00Z" } }), ZONA))
-    .toBe("periode laporan 4 Des 2021, 00.00 WIB – 5 Des 2021, 00.00 WIB · terbit 5 Des 2021, 00.00 WIB");
-  // periode tanpa objek periode (data lama): tetap aman
-  expect(teksWaktuButir(b({ jenisWaktu: "periode" }), ZONA)).toBe("periode laporan · terbit 4 Des 2021, 15.20 WIB");
 });
 
 test("tautanAman hanya http/https", () => {
