@@ -143,14 +143,24 @@ test("konfirmasi: Batal → false, Ya → true, dialog hilang setelahnya", async
 test("blokStatusTerkini: terpisah dari replay, dengan waktu pengambilan dan lencana", () => {
   const el = blokStatusTerkini("Semeru", ringkasStatusTerkini({ data: { status: "Level III" }, retrieved_at: "2026-12-11T03:05:00Z", kedaluwarsa: true, pembaruanTersedia: false }, ZONA));
   const t = el.textContent ?? "";
-  expect(t).toContain("Status gunung saat ini");
+  expect(t).toContain("Status gunung · data cache MAGMA");
   expect(t).toContain("bukan bagian replay");
   expect(t).toContain("Level III");
   expect(t).toContain("diambil 11 Des 2026, 10.05 WIB");
   expect(t).toContain("mungkin kedaluwarsa");
   expect(t).toContain("pembaruan tidak tersedia");
   const kosong = blokStatusTerkini("Semeru", ringkasStatusTerkini({ data: null, retrieved_at: null, kedaluwarsa: true, pembaruanTersedia: false }, ZONA));
-  expect(kosong.textContent).toContain("Belum ada data status terkini tersimpan");
+  expect(kosong.textContent).toContain("Belum ada data status tersimpan dari cache MAGMA");
+});
+
+test("blokStatusTerkini: data yang melewati TTL tidak pernah disebut 'terkini' atau 'saat ini' (US6 #2)", () => {
+  for (const kedaluwarsa of [true, false]) {
+    const el = blokStatusTerkini("Semeru", ringkasStatusTerkini({ data: { status: "Level II" }, retrieved_at: "2026-12-11T03:05:00Z", kedaluwarsa, pembaruanTersedia: true }, ZONA));
+    const t = el.textContent ?? "";
+    expect(t, `kedaluwarsa=${kedaluwarsa}`).not.toMatch(/terkini|saat ini/i);
+    expect(t).toContain("Data dari cache MAGMA Indonesia, PVMBG");
+    expect(t.includes("mungkin kedaluwarsa"), `lencana kedaluwarsa=${kedaluwarsa}`).toBe(kedaluwarsa);
+  }
 });
 
 test("reveal terbaru di atas konteks tahap; nama lokasi tidak diulang bila sudah ada di teks tokoh", () => {
