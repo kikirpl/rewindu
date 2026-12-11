@@ -45,7 +45,7 @@ test("panel tidak membocorkan rekomendasi, panduan, debrief, atau hasil sebelum 
     const root = document.createElement("div");
     renderPanel(root, s, hasil);
     const t = root.textContent ?? "";
-    const boleh = bolehTampil(fase);
+    const boleh = bolehTampil(fase, true); // tahap bawaan fixture bervoting
     expect(t.includes("REKOMENDASI-RESMI"), `${fase} rekomendasi`).toBe(boleh.rekomendasi);
     expect(t.includes("PANDUAN-RESMI"), `${fase} panduan`).toBe(boleh.panduan);
     expect(t.includes("TERBIT-KEMUDIAN"), `${fase} debrief`).toBe(boleh.debrief);
@@ -60,7 +60,7 @@ test("panel pembuka memuat rekomendasi yang berlaku saat itu beserta sumber, wak
     diketahuiPada: "2021-12-04T06:30:00Z", catatanWaktu: "perkiraan: waktu kejadian + 30 menit",
     sumber: { lembaga: "MAGMA Indonesia, PVMBG", judul: "Rekomendasi Semeru", url: "https://magma.esdm.go.id/rek" },
   });
-  const s = status("pembuka", { tahapIndex: 0, konten: { peristiwa: [], info: [], rekomendasi: rek, panduan: [b("g1", { teks: "PANDUAN-RESMI" })] } });
+  const s = status("pembuka", { tahapIndex: 0, tahap: { ...status("pembuka").tahap, pertanyaan: null, pilihan: [] }, konten: { peristiwa: [], info: [], rekomendasi: rek, panduan: [b("g1", { teks: "PANDUAN-RESMI" })] } });
   const root = document.createElement("div");
   renderPanel(root, s, null);
   const t = root.textContent ?? "";
@@ -74,6 +74,15 @@ test("panel pembuka memuat rekomendasi yang berlaku saat itu beserta sumber, wak
   expect(root.querySelector('a[href="https://magma.esdm.go.id/rek"]')).not.toBeNull();
   expect(t).not.toContain("PANDUAN-RESMI");
   expect(root.querySelector(".hasil")).toBeNull();
+});
+
+test("I-B: panel pembuka dengan tahap bervoting tidak memuat rekomendasi (pertahanan kedua)", () => {
+  const rek = b("r0", { jenis: "rekomendasi", teks: "REKOMENDASI-PEMBUKA", jenisWaktu: "kejadian", waktuKejadian: "2021-12-04T06:00:00Z", diketahuiPada: "2021-12-04T06:30:00Z" });
+  const s = status("pembuka", { tahapIndex: 0, konten: { peristiwa: [], info: [], rekomendasi: rek, panduan: [] } }); // tahap bawaan: bervoting
+  const root = document.createElement("div");
+  renderPanel(root, s, null);
+  expect(root.textContent ?? "").not.toContain("REKOMENDASI-PEMBUKA");
+  expect(root.textContent ?? "").not.toContain("Rekomendasi resmi yang berlaku saat itu");
 });
 
 test("panel tahap: status saat itu dari pembuka, PERISTIWA dan INFO SAAT ITU bersumber, label lapisan", () => {

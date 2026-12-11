@@ -90,7 +90,7 @@ function blokDiPeta(s: StatusFasil): HTMLElement | null {
 /** Panel kanan: isi bergantung fase. `hasil` hanya dipakai bila fasenya membolehkan. */
 export function renderPanel(root: HTMLElement, s: StatusFasil, hasil: HasilSesi | null): void {
   const z = s.zonaWaktu;
-  const boleh = bolehTampil(s.fase);
+  const boleh = bolehTampil(s.fase, s.tahap.pertanyaan !== null || s.tahap.pilihan.length > 0 || s.tahap.pilihanPerPeran !== null);
   const isi: HTMLElement[] = [];
   const diTahap = !["lobi", "pembuka", "debrief", "ditutup"].includes(s.fase);
 
