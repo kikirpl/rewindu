@@ -99,5 +99,5 @@ test("jalurApg: garis panjang dengan km=4 → panjangKm = 4", () => {
     },
   };
   const jalur = jalurApg(garis, 4);
-  expect(jalur.properties?.panjangKm).toBe(4);
+  expect(jalur.properties?.panjangKm as number).toBeCloseTo(4, 6);
 });

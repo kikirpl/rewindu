@@ -58,9 +58,22 @@ export function jalurApg(garis: Feature<LineString>, km: number): Feature<LineSt
   const potong = lineSliceAlong(garis, 0, km, { units: "kilometers" });
   return {
     type: "Feature",
-    properties: { ...(garis.properties ?? {}), label: LABEL_ILUSTRASI, panjangKm: km },
+    properties: {
+      ...(garis.properties ?? {}),
+      label: LABEL_ILUSTRASI,
+      panjangKm: panjangGarisKm(potong.geometry.coordinates),
+    },
     geometry: potong.geometry,
   };
+}
+
+/** Panjang polilinia (km) dari jumlah jarak antar titik berurutan. */
+function panjangGarisKm(titik: number[][]): number {
+  let total = 0;
+  for (let i = 1; i < titik.length; i++) {
+    total += distance(titik[i - 1] as [number, number], titik[i] as [number, number], { units: "kilometers" });
+  }
+  return total;
 }
 
 const formatKm = new Intl.NumberFormat("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
