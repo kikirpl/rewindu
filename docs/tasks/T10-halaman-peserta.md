@@ -129,6 +129,24 @@ Memperbaiki empat temuan dari penulis dokumen T10.
 
 Tes baru: `apps/web/test/label-waktu.test.ts` (1), `apps/web/test/peserta-logika.test.ts` (1), `pasangBanner tanpa tanggal` di `apps/web/test/dom.test.ts` (1), `/api/join` tiga kasus (ada dengan tanggal, ditutup, salah) di `apps/server/test/server.test.ts` (tes yang ada diperluas).
 
+## T11c (perbaikan review)
+
+Perbaikan dari `docs/REVIEW_AKHIR.md` untuk halaman peserta: Minor 8, 13, dan 14. Tes baru di `apps/web/test/peserta-logika.test.ts` (3 tes baru, logika dipisah dari DOM) dan `fasil-tampilan.test.ts` tetap menjaga `tautanAman` lewat re-export.
+
+- **Minor 8 (galat koneksi).** `connect_error` tidak lagi membiarkan layar lama. `keputusanGalatKoneksi` (`logika.ts`) memetakan pesan: "… sudah ditutup" menjadi layar **"Sesi sudah selesai."** walaupun status lama sudah ada; pesan handshake ("tidak valid", "tidak dikenal") menjadi "Tidak bisa masuk ke sesi ini. Pindai ulang QR dari layar fasilitator."; galat lain menjadi "Koneksi terputus, mencoba lagi…". Mulai dari `/api/join` dengan `ditutup: true` juga memakai layar selesai.
+- **Minor 13 (warna).** Banner dan aksen ponsel tidak lagi memakai cokelat `#7a3e00`/`#8a4b00`, yang dekat dengan oranye Level III. Banner memakai gradasi ungu yang sama dengan layar fasil. Kontras teks (WCAG): putih di banner ±15,4:1; `#5b2ea6` di latar `#f6f7f9` ±8,2:1; teks gelap di pilihan terpilih ±13,3:1; `#3d1f66` di putih ±13,2:1. Semua ≥ 4,5:1.
+- **Minor 14 (ringkasan akhir, flow P9).** Setiap tahap di ringkasan menampilkan rekomendasi resmi beserta tautan "Buka sumber resmi" bila `url` berskema http/https (`barisRingkasan`). Teks tetap lewat `aturTeks`. `tautanAman` dipindah ke `shared-ui/tautan.ts` dan diekspor ulang dari `fasil/tampilan.ts`.
+
+Keputusan: galat `connect_error` "sudah ditutup" menampilkan layar "Sesi sudah selesai." walaupun status lama ada — alasan: Minor 8 dan US2 #4, galat tidak boleh diam di layar lama — risiko: server hanya memakai satu pesan untuk ruang tertutup dan ruang tak dikenal di handshake socket. Alur normal tidak terkena karena `/api/join` menolak kode salah sebelum socket dibuka; hanya ruang yang ditutup di tengah jalan yang sampai ke handshake.
+
+Keputusan: galat koneksi lain menampilkan "Koneksi terputus, mencoba lagi…" — alasan: socket.io mencoba lagi sendiri untuk galat transport, dan layar tidak boleh diam — risiko: galat handshake yang bukan transport tidak dicoba ulang, jadi untuk galat handshake dipakai teks khusus "Tidak bisa masuk…" (bukan "mencoba lagi").
+
+Keputusan: warna banner dan aksen ponsel diganti ungu (`#3a1d6e`/`#2d1657` untuk banner, sama dengan layar fasil; `#5b2ea6` untuk timer dan pilihan terpilih; `#3d1f66` untuk status koneksi) — alasan: Prinsip II, warna replay harus berbeda dari warna level MAGMA (hijau/kuning/oranye/merah) — risiko: pilihan warna belum dilihat di ponsel sungguhan (T12); tim bisa mengganti nilainya, tes kontras perlu diulang.
+
+Keputusan: ringkasan akhir menautkan sumber hanya untuk rekomendasi resmi per tahap (riwayat di halaman hanya menyimpan rekomendasi), bukan semua butir — alasan: flow P9 meminta "pilihan saya vs rekomendasi + tautan sumber resmi" — risiko: peserta yang memuat ulang kehilangan riwayat tahap sebelumnya, seperti sebelumnya (sudah dicatat di T10).
+
+Ukuran: halaman `j` total 43.048 byte gzip (sekitar 42 KiB) di `apps/web/dist` (`j-*.js` 3.224 + chunk bersama `tautan-*.js` 38.940 + css 884), di bawah 150 KB.
+
 ## Komponen baru
 
 | Nama | Versi | Lisensi | Dipakai untuk |
