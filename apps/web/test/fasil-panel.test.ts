@@ -125,6 +125,12 @@ test("blokHasil: batang HTML/CSS per pilihan × peran, tanpa skor", () => {
   expect(el.textContent).not.toMatch(/skor|poin|benar|salah|peringkat/i);
 });
 
+test("blokHasil: Peran lain tampil di batang dan rincian, dengan kelas warna sendiri", () => {
+  const el = blokHasil(barisHasil({ perPilihan: { A: { warga: 3, peran_lain: 2 } }, tidakMenjawab: { warga: 0, peran_lain: 1 } }, [{ id: "A", teks: "Tetap bekerja" }]));
+  expect(el.textContent).toContain("Peran lain 2");
+  expect(el.querySelector(".segmen.peran-peran_lain")).not.toBeNull();
+});
+
 test("renderBawah: tokoh, jarak dihitung aplikasi, timer, jumlah menjawab, tombol nonaktif saat menunggu, tutup ada", () => {
   const root = document.createElement("div");
   const s = status("voting", { batasWaktu: new Date(Date.now() + 42_000).toISOString() });

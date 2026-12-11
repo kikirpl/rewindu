@@ -74,6 +74,17 @@ test("barisHasil: per pilihan × peran, lebar relatif terhadap total peserta, ti
   expect(barisHasil({ perPilihan: { A: { ...nol } }, tidakMenjawab: { ...nol } }, [{ id: "A", teks: "a" }]).totalPeserta).toBe(0);
 });
 
+test("barisHasil: kelompok Peran lain dari server dirender berlabel 'Peran lain' di urutan terakhir; peran yang tidak dikirim tidak muncul", () => {
+  const r = barisHasil(
+    { perPilihan: { A: { peran_lain: 2, warga: 3 }, B: { warga: 0, peran_lain: 1 } }, tidakMenjawab: { warga: 1, peran_lain: 0 } },
+    [{ id: "A", teks: "a" }, { id: "B", teks: "b" }],
+  );
+  expect(r.totalPeserta).toBe(7);
+  expect(r.baris[0]!.segmen.map((s) => [s.peran, s.label, s.jumlah])).toEqual([["warga", "Warga", 3], ["peran_lain", "Peran lain", 2]]);
+  expect(r.baris[1]!.segmen.map((s) => s.label)).toEqual(["Peran lain"]);
+  expect(JSON.stringify(r)).not.toContain("Guru");
+});
+
 test("teksWaktuButir: zona skenario, jenis waktu, dan catatanWaktu di samping waktu", () => {
   const b = (p: Partial<Butir>): Butir => ({ id: "b", jenis: "peristiwa", teks: "t", sumber, diketahuiPada: "2021-12-04T08:20:00Z", jenisWaktu: "terbit", ...p }) as Butir;
   expect(teksWaktuButir(b({}), ZONA)).toBe("terbit 4 Des 2021, 15.20 WIB");
