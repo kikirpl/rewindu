@@ -119,15 +119,15 @@ function sambung(base: string, auth: object, headers?: Record<string, string>): 
 const fasilSock = (s: Srv, cookie: string, sessionId: string) => sambung(s.base, { peran: "fasil", sessionId }, { cookie });
 const pesertaSock = (s: Srv, roomCode: string, deviceId: string) => sambung(s.base, { peran: "peserta", roomCode, deviceId });
 
-async function kirimFasil(f: Rekam, aksi: string, fase: string) {
+async function kirimFasil(f: Rekam, aksi: string, fase: string, tahapIndex?: number) {
   await new Promise((r) => setTimeout(r, 210)); // fasilitator manusia: di bawah batas 5 event/detik
   f.socket.emit(`fasil:${aksi}`, {});
-  await f.tunggu("sesi:status", (d) => d.fase === fase);
+  // tahapIndex (T06d): cocokkan juga indeks tahap, supaya status lama dengan fase sama tidak dianggap jawaban.
+  await f.tunggu("sesi:status", (d) => d.fase === fase && (tahapIndex === undefined || d.tahapIndex === tahapIndex));
 }
 async function keVoting(f: Rekam) {
   await kirimFasil(f, "mulai", "pembuka");
-  await kirimFasil(f, "tahapBerikutnya", "pengantar"); // pengantar tahap 0 (pembuka tanpa voting)
-  await kirimFasil(f, "tahapBerikutnya", "pengantar"); // pengantar tahap 1 (voting pertama)
+  await kirimFasil(f, "tahapBerikutnya", "pengantar", 1); // T06d: dari pembuka langsung ke pengantar tahap 1 (voting pertama)
   await kirimFasil(f, "bukaVoting", "voting");
 }
 
@@ -507,6 +507,28 @@ describe("konten dan siklus hidup", () => {
     expect(pd.debrief.butir[0].teks).toBe("RAHASIA-KEMUDIAN");
   });
 
+  test("T06d (m2): pembuka langsung ke pengantar tahap 1, tidak ada pengantar tahap 0, nomor tahap tidak bergeser; alur lengkap sampai debrief", async () => {
+    const s = await mulai();
+    const { cookie } = await siapkanFasil(s);
+    const { sessionId } = await buatSesi(s, cookie);
+    const f = fasilSock(s, cookie, sessionId);
+    await f.tunggu("sesi:status");
+    await kirimFasil(f, "mulai", "pembuka", 0);
+    await kirimFasil(f, "tahapBerikutnya", "pengantar", 1);
+    for (const [aksi, fase] of [["bukaVoting", "voting"], ["kunci", "terkunci"], ["bukaHasil", "hasil"], ["bukaRekomendasi", "rekomendasi"], ["bukaPanduan", "panduan"]] as const) {
+      await kirimFasil(f, aksi, fase, 1);
+    }
+    await kirimFasil(f, "tahapBerikutnya", "pengantar", 2); // tahap 2 tanpa pertanyaan
+    await kirimFasil(f, "tahapBerikutnya", "debrief", 2);
+    // urutan (fase, tahapIndex) yang pernah dikirim: pembuka hanya sekali, tidak pernah pengantar pada index 0
+    const urut = f.semua("sesi:status").map((d) => `${d.fase}:${d.tahapIndex}`);
+    expect(urut).not.toContain("pengantar:0");
+    expect(urut.filter((u) => u.startsWith("pembuka")).every((u) => u === "pembuka:0")).toBe(true);
+    expect(urut.indexOf("pembuka:0")).toBeLessThan(urut.indexOf("pengantar:1"));
+    // transisi hanya maju: dari pengantar tahap 1 (bervoting) tahapBerikutnya ditolak
+    expect(s.db.prepare("select phase, stage_index from session where id = ?").get(sessionId)).toEqual({ phase: "debrief", stage_index: 2 });
+  });
+
   test("fasil:tutup dari fase voting, dan tutup() menghentikan timer", async () => {
     const s = await mulai();
     const { cookie } = await siapkanFasil(s);
@@ -619,8 +641,7 @@ describe("data peta untuk layar fasilitator (T11b)", () => {
     expect(awal.infoPembuka.map((b: Butir) => b.id)).toEqual(["i0"]);
 
     await kirimFasil(f, "mulai", "pembuka");
-    await kirimFasil(f, "tahapBerikutnya", "pengantar");
-    await kirimFasil(f, "tahapBerikutnya", "pengantar");
+    await kirimFasil(f, "tahapBerikutnya", "pengantar", 1);
     await kirimFasil(f, "bukaVoting", "voting");
     await kirimFasil(f, "kunci", "terkunci");
     await kirimFasil(f, "bukaHasil", "hasil");
@@ -830,6 +851,28 @@ describe("T08b perbaikan review: server dan sesi", () => {
     expect(baru).toEqual([]);
   });
 
+  test("m1 (T06d): kode fasil A dicabut, fasil B yang sah memicu perubahan fase lewat siarkan; socket A diputus dan tidak menerima sesi:status baru", async () => {
+    const s = await mulai();
+    const { cookie: cookieA } = await siapkanFasil(s);
+    const { kode: kodeB } = buatKodeAkses(s.db, "uji-b", 7, s.jam);
+    const rB = await fetch(`${s.base}/api/fasil/login`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kode: kodeB }) });
+    expect(rB.status).toBe(200);
+    const cookieB = rB.headers.get("set-cookie")!.split(";")[0]!;
+    const { sessionId } = await buatSesi(s, cookieA);
+    const a = fasilSock(s, cookieA, sessionId);
+    const b = fasilSock(s, cookieB, sessionId);
+    await a.tunggu("sesi:status");
+    await b.tunggu("sesi:status");
+    const idA = (s.db.prepare("select id from facilitator_code where label = 'uji'").get() as { id: number }).id;
+    cabutKodeAkses(s.db, idA, s.jam);
+    const jumlahEvent = a.events.length;
+    await kirimFasil(b, "mulai", "pembuka"); // siarkan lewat aksi fasil sah, bukan lewat peserta
+    await new Promise((r) => setTimeout(r, 400));
+    expect(a.socket.connected).toBe(false);
+    expect(a.events.slice(jumlahEvent).map((e) => e.ev).filter((e) => e.startsWith("sesi:"))).toEqual([]);
+    expect(b.socket.connected).toBe(true);
+  });
+
   test("Minor 6: cookie fasil kedaluwarsa menurut jam juga diputus saat siaran", async () => {
     const s = await mulai();
     const { cookie } = await siapkanFasil(s);
@@ -856,15 +899,18 @@ describe("T08b perbaikan review: server dan sesi", () => {
     expect(csp).not.toContain("upgrade-insecure-requests");
   });
 
-  test("Minor 16: infoPembuka hanya butir tahap 0 yang diketahui pada jam tahap berjalan", async () => {
+  test("Minor 16: infoPembuka hanya butir tahap 0 yang diketahui pada jam tahap berjalan (jam tahap tidak menurun)", async () => {
     const sk: Skenario = structuredClone(skenario);
     sk.tahap[0]!.butir = [
       butir({ id: "awal", jenis: "info_saat_itu", diketahuiPada: "2021-12-04T05:00:00Z" }),
       butir({ id: "tengah", jenis: "info_saat_itu", diketahuiPada: "2021-12-04T06:30:00Z" }),
       butir({ id: "r0", jenis: "rekomendasi", teks: "REKOMENDASI-RESMI", diketahuiPada: "2021-12-04T03:00:00Z" }),
     ];
-    sk.tahap[0]!.waktu = "2021-12-04T07:00:00Z";
-    sk.tahap[1]!.waktu = "2021-12-04T06:00:00Z"; // tahap berjalan lebih awal dari jam tahap 0: "tengah" belum diketahui
+    // T06d (m3): validator menolak urutan waktu menurun, jadi skenario tak-urut tidak bisa dimuat lagi dan batas
+    // "jam tahap berjalan" di socket.ts tinggal pertahanan kedua. Yang tetap diuji lewat jalur sah: info pembuka dibatasi
+    // jam tahap 0 (06:00) dan tidak bertambah ketika tahap berjalan (jam 07:00) lebih akhir.
+    sk.tahap[0]!.waktu = "2021-12-04T06:00:00Z";
+    sk.tahap[1]!.waktu = "2021-12-04T07:00:00Z";
     const dir = mkdtempSync(join(tmpdir(), "rewindu-sk-"));
     writeFileSync(join(dir, "semeru-uji.json"), JSON.stringify(sk));
     const s = await mulai({ dir });
@@ -872,7 +918,7 @@ describe("T08b perbaikan review: server dan sesi", () => {
     const { sessionId } = await buatSesi(s, cookie);
     const f = fasilSock(s, cookie, sessionId);
     const awal = await f.tunggu("sesi:status");
-    expect(awal.infoPembuka.map((b: Butir) => b.id)).toEqual(["awal", "tengah"]);
+    expect(awal.infoPembuka.map((b: Butir) => b.id)).toEqual(["awal"]);
     s.db.prepare("update session set stage_index = 1, phase = 'pengantar' where id = ?").run(sessionId);
     const f2 = fasilSock(s, cookie, sessionId);
     const st = await f2.tunggu("sesi:status", (d) => d.tahapIndex === 1);
