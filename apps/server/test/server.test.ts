@@ -494,6 +494,50 @@ describe("konten dan siklus hidup", () => {
   });
 });
 
+describe("rekomendasi di layar pembuka (T06b)", () => {
+  const skBaru = (tahap0: Butir[], tahap1: Butir[]): Skenario => ({
+    ...skenario,
+    tahap: [
+      { ...skenario.tahap[0]!, pertanyaan: undefined, pilihan: undefined, butir: tahap0, panduan: [] }, // tahap 0 = pembuka tanpa voting
+      { ...skenario.tahap[1]!, waktu: "2021-12-04T09:00:00Z", butir: tahap1 },
+    ],
+  });
+  async function pembuka(sk: Skenario) {
+    const dir = mkdtempSync(join(tmpdir(), "rewindu-sk-"));
+    writeFileSync(join(dir, "semeru-uji.json"), JSON.stringify(sk));
+    const s = await mulai({ dir });
+    const { cookie } = await siapkanFasil(s);
+    const { sessionId } = await buatSesi(s, cookie);
+    const f = fasilSock(s, cookie, sessionId);
+    await f.tunggu("sesi:status");
+    await kirimFasil(f, "mulai", "pembuka");
+    return { f, status: await f.tunggu("sesi:status", (d) => d.fase === "pembuka") };
+  }
+
+  test("di pembuka hanya rekomendasi yang diketahui pada jam tahap pembuka; yang terbit sesudahnya dan milik tahap berikutnya tidak terkirim", async () => {
+    const { f, status } = await pembuka(skBaru(
+      [
+        butir({ id: "r-awal", jenis: "rekomendasi", teks: "REK-PEMBUKA-SAH", diketahuiPada: "2021-12-04T05:00:00Z" }),
+        butir({ id: "r-nanti", jenis: "rekomendasi", teks: "REK-TERBIT-SETELAH-PEMBUKA", diketahuiPada: "2021-12-04T08:30:00Z" }),
+      ],
+      [butir({ id: "r2", jenis: "rekomendasi", teks: "REK-TAHAP-BERIKUTNYA", diketahuiPada: "2021-12-04T08:50:00Z" })],
+    ));
+    expect(status.konten.rekomendasi.teks).toBe("REK-PEMBUKA-SAH");
+    const semua = JSON.stringify(f.events);
+    expect(semua).not.toContain("REK-TERBIT-SETELAH-PEMBUKA");
+    expect(semua).not.toContain("REK-TAHAP-BERIKUTNYA");
+  });
+
+  test("bila satu-satunya rekomendasi tahap pembuka terbit setelah jamnya, tidak ada rekomendasi di pembuka", async () => {
+    const { f, status } = await pembuka(skBaru(
+      [butir({ id: "r-nanti", jenis: "rekomendasi", teks: "REK-TERBIT-SETELAH-PEMBUKA", diketahuiPada: "2021-12-04T08:30:00Z" })],
+      [],
+    ));
+    expect(status.konten.rekomendasi).toBeUndefined();
+    expect(JSON.stringify(f.events)).not.toContain("REK-TERBIT-SETELAH-PEMBUKA");
+  });
+});
+
 describe("data peta untuk layar fasilitator (T11b)", () => {
   const titik = (lon: number, lat: number) => ({ type: "Feature", properties: {}, geometry: { type: "Point", coordinates: [lon, lat] } });
   const skenarioPeta: Skenario = {
