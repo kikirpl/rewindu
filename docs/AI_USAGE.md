@@ -50,3 +50,4 @@ Wajib menurut Ketentuan Teknis §9. Tim bertanggung jawab penuh atas seluruh kod
 | T09b dan uji sesi penuh | Claude Code, Opus 5.5 (sesi utama) | Reverse geocoding koordinat lewat OSM, perbaikan label peta, simulasi sesi lewat socket, uji layar fasil dengan Edge headless (DevTools Protocol) dan pemeriksaan tangkapan layar |
 | T11a langkah 5 | Claude Code, Opus 5.5 (sesi utama) | Menjalankan unduh ubin DEM, ekstrak basemap `pmtiles`, dan salin glyph/sprite di laptop server |
 | T13 langkah 1–4 (draf) | Claude Code, Opus 5.5 (sesi utama) | Audit dependensi, SBOM, pemeriksaan lisensi dari `npm ls`, penulisan ulang README, uji clone bersih, pindai kredensial di riwayat git |
+| T09c Alat konten | Claude Code, Opus 5.5 (sesi utama) | Memindahkan skrip kurasi dan uji konten ke `tools/konten-semeru/`, membuat skrip penyiap sumber, membuktikan hasil susun ulang identik |
