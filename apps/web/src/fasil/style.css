@@ -46,30 +46,37 @@ input.kode { font: inherit; font-size: 1.6rem; font-variant-numeric: tabular-num
 /* Layar sesi: peta kiri, panel kanan, bilah bawah */
 .layar-sesi {
   flex: 1; min-height: 0; display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(22rem, 36%);
+  grid-template-columns: minmax(0, 1fr) minmax(22rem, 38%);
   grid-template-rows: minmax(0, 1fr) auto;
   grid-template-areas: "peta panel" "bawah bawah";
+}
+/* Fase yang isinya teks resmi panjang: panel mendapat ruang lebih, peta tetap terlihat. */
+.layar-sesi:is([data-fase="pembuka"], [data-fase="rekomendasi"], [data-fase="panduan"], [data-fase="debrief"]) {
+  grid-template-columns: minmax(0, 1fr) minmax(24rem, 50%);
 }
 .wadah-peta { grid-area: peta; position: relative; min-height: 0; }
 .peta { position: absolute; inset: 0; }
 .peta .maplibregl-ctrl-attrib { font-size: 0.85rem; background: rgba(255, 255, 255, 0.9); color: #111; }
 .peta .maplibregl-ctrl-attrib a { color: #111; }
 .lobi {
-  position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  background: rgba(15, 11, 26, 0.88); text-align: center; gap: 0.3rem;
+  position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: safe center;
+  background: rgba(15, 11, 26, 0.88); text-align: center; gap: 0.5rem; padding: 1.5rem 1rem; overflow-y: auto;
 }
 .lobi h2 { font-size: 1.8rem; line-height: 1.2; margin: 0; }
-.lobi .qr { background: #fff; border-radius: 8px; width: min(420px, 42vh) !important; height: auto !important; }
+.lobi .qr { background: #fff; border-radius: 8px; width: min(400px, 34vh) !important; height: auto !important; flex-shrink: 0; }
 .kode-ruang { font-size: 3.6rem; font-weight: 800; letter-spacing: 0.2em; line-height: 1.1; margin: 0.2rem 0; font-variant-numeric: tabular-nums; }
 .url-gabung { font-size: 1.3rem; color: var(--redup); margin: 0; }
 .jumlah-lobi { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
 
-.panel { grid-area: panel; display: flex; flex-direction: column; min-height: 0; overflow-y: auto; background: var(--panel); border-left: 2px solid var(--garis); padding: 0.8rem 1rem; gap: 1rem; }
+.panel { grid-area: panel; display: flex; flex-direction: column; min-height: 0; overflow-y: auto; background: var(--panel); border-left: 2px solid var(--garis); padding: 1rem 1.25rem 1.5rem; gap: 1.5rem; }
+.panel-isi { display: flex; flex-direction: column; gap: 1.5rem; }
+.panel-isi > .judul-panel + .waktu-tahap { margin-top: -1.25rem; }
 .judul-panel { margin: 0; font-size: 1.5rem; line-height: 1.2; }
 .waktu-tahap { margin: 0.1rem 0 0; font-size: 1.25rem; font-weight: 700; color: var(--aksen); font-variant-numeric: tabular-nums; }
-.bagian h3 { margin: 0.3rem 0; font-size: 1.1rem; font-weight: 700; line-height: 1.25; color: var(--aksen); }
-.butir { background: var(--kartu); border-left: 5px solid var(--aksen); border-radius: 6px; padding: 0.6rem 0.8rem; margin: 0.4rem 0; }
-.butir p { margin: 0.15rem 0; }
+.bagian h3 { margin: 0 0 0.5rem; font-size: 1.1rem; font-weight: 700; line-height: 1.25; color: var(--aksen); }
+.butir { background: var(--kartu); border-left: 5px solid var(--aksen); border-radius: 6px; padding: 0.8rem 1rem; margin: 0 0 0.75rem; }
+.butir p { margin: 0; }
+.butir .teks { margin-bottom: 0.5rem; }
 .butir .teks { font-size: 1.15rem; line-height: 1.45; white-space: pre-wrap; }
 /* Label wajib (sumber, waktu + catatanWaktu, diolah) harus terbaca dari belakang ruangan: lantai 1rem. */
 .butir .sumber, .butir .waktu, .butir .diolah { font-size: 1rem; line-height: 1.35; color: var(--redup); font-variant-numeric: tabular-nums; }
@@ -104,8 +111,8 @@ input.kode { font: inherit; font-size: 1.6rem; font-variant-numeric: tabular-num
 .status-terkini dd { margin: 0; overflow-wrap: anywhere; }
 
 .bawah {
-  grid-area: bawah; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 1rem; align-items: center;
-  padding: 0.6rem 1rem; background: #150f27; border-top: 2px solid var(--garis);
+  grid-area: bawah; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 1.5rem; align-items: center;
+  padding: 0.75rem 1.25rem; background: #150f27; border-top: 2px solid var(--garis);
 }
 .bawah p { margin: 0.1rem 0; }
 .tokoh { font-size: 1.1rem; color: var(--redup); }
@@ -113,7 +120,17 @@ input.kode { font: inherit; font-size: 1.6rem; font-variant-numeric: tabular-num
 .daftar-pilihan { margin: 0.2rem 0 0; padding-left: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0.3rem 1.4rem; font-size: 1.15rem; }
 .timer { font-size: 3rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
 .jumlah { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-.bawah-aksi { display: flex; gap: 0.6rem; flex-wrap: wrap; justify-content: flex-end; }
+.bawah-aksi { display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: flex-end; }
+.bawah-kiri { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
+
+/* Ringkasan pilihan ruangan di bilah bawah (fase hasil–panduan): huruf + teks, jumlah, batang total. */
+.ringkas-hasil { list-style: none; margin: 0.35rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.35rem 1.5rem; }
+.ringkas-hasil li { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 0.5rem; column-gap: 0.75rem; align-items: baseline; }
+.ringkas-hasil .label { font-size: 1.05rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ringkas-hasil .angka { font-size: 1.4rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.ringkas-hasil .batang-ringkas { grid-column: 1 / -1; height: 0.5rem; border-radius: 999px; background: var(--garis); overflow: hidden; }
+.ringkas-hasil .isi { display: block; height: 100%; background: var(--aksen); border-radius: inherit; }
+.ringkas-hasil .tidak-menjawab .label, .ringkas-hasil .tidak-menjawab .angka { color: var(--redup); }
 
 button, a.aksi {
   font: inherit; font-size: 1.05rem; padding: 0.6rem 1.1rem; border-radius: 8px; cursor: pointer;

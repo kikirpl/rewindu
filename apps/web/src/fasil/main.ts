@@ -236,8 +236,9 @@ function renderEkspor(s: StatusFasil): void {
 function render(): void {
   if (!status) return;
   const s = status;
+  layarSesi.dataset.fase = s.fase; // CSS memberi panel lebih lebar pada fase yang berisi teks resmi panjang
   renderPanel(elPanel, s, hasil);
-  renderBawah(elBawah, s, { jumlah, menunggu, onAksi: kirimAksi, onTutup: () => void tutupSesi() });
+  renderBawah(elBawah, s, { jumlah, hasil, menunggu, onAksi: kirimAksi, onTutup: () => void tutupSesi() });
   renderLobi(s);
   renderEkspor(s);
 }

@@ -100,6 +100,49 @@ test("panel tahap: status saat itu dari pembuka, PERISTIWA dan INFO SAAT ITU ber
   expect(t).toContain("Zona 5 km (perkiraan bentuk)");
 });
 
+test("T14 F3: di tahap, peristiwa dan info tahap ini tampil sebelum status pembuka yang berulang", () => {
+  const root = document.createElement("div");
+  renderPanel(root, status("pengantar"), null);
+  const judul = [...root.querySelectorAll("h3")].map((h) => h.textContent ?? "");
+  const iPeristiwa = judul.findIndex((t) => /peristiwa/i.test(t));
+  const iInfo = judul.findIndex((t) => /info saat itu/i.test(t));
+  const iStatus = judul.findIndex((t) => t.startsWith("Status saat itu"));
+  expect(iPeristiwa).toBeGreaterThanOrEqual(0);
+  expect(iPeristiwa).toBeLessThan(iInfo);
+  expect(iInfo).toBeLessThan(iStatus);
+});
+
+test("T14 F5: debrief dimulai dari yang terbit kemudian dan pertanyaan diskusi, lalu rekomendasi terakhir", () => {
+  const root = document.createElement("div");
+  renderPanel(root, status("debrief"), null);
+  const judul = [...root.querySelectorAll("h3")].map((h) => h.textContent ?? "");
+  const iKemudian = judul.findIndex((t) => t.startsWith("Yang terbit kemudian"));
+  const iDiskusi = judul.findIndex((t) => t.startsWith("Pertanyaan diskusi"));
+  const iRek = judul.findIndex((t) => t.startsWith("Lapis 1"));
+  expect(iKemudian).toBe(0);
+  expect(iDiskusi).toBeLessThan(iRek);
+});
+
+test("T14 F2: bilah bawah meringkas hasil per pilihan hanya pada fase yang membolehkan hasil", () => {
+  for (const fase of Fase.options) {
+    const root = document.createElement("div");
+    renderBawah(root, status(fase), { jumlah: null, menunggu: false, onAksi: () => {}, onTutup: () => {}, hasil });
+    const ringkas = root.querySelector(".ringkas-hasil");
+    expect(ringkas !== null, `${fase}`).toBe(bolehTampil(fase, true).hasil);
+    if (!ringkas) continue;
+    const t = ringkas.textContent ?? "";
+    expect(t).toContain("A. Tetap bekerja");
+    expect(t).toContain("B. Naik");
+    expect(t).toContain("Tidak menjawab");
+    expect(t).not.toMatch(/skor|poin|benar|salah|peringkat/i);
+    const angka = [...ringkas.querySelectorAll(".angka")].map((e) => e.textContent);
+    expect(angka).toEqual(["2", "1", "0"]);
+    // Ruang untuk ringkasan: baris tokoh hanya sampai voting dikunci; pertanyaan tetap ada.
+    expect(root.querySelector(".tokoh"), `${fase} tokoh`).toBeNull();
+    expect(root.querySelector(".pertanyaan")).not.toBeNull();
+  }
+});
+
 test("debrief: butir terbit kemudian berlabel dan bertanggal", () => {
   const root = document.createElement("div");
   renderPanel(root, status("debrief"), null);
