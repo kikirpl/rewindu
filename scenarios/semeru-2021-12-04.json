@@ -1,0 +1,3214 @@
+{
+  "id": "semeru-2021-12-04",
+  "versi": "0.1.0-draf",
+  "gunung": {
+    "kode": "SMR",
+    "nama": "Semeru",
+    "lon": 112.92,
+    "lat": -8.108
+  },
+  "tanggalKejadian": "2021-12-04",
+  "zonaWaktu": "Asia/Jakarta",
+  "batasRekonstruksi": "2021-12-04T23:00:00Z",
+  "tahap": [
+    {
+      "id": "t0-pembuka",
+      "judul": "Pembuka: Sabtu, 4 Desember 2021 pagi",
+      "waktu": "2021-12-03T23:00:00Z",
+      "tokoh": "",
+      "lokasi": {
+        "nama": "Puncak Semeru (koordinat MAGMA)",
+        "lon": 112.92,
+        "lat": -8.108
+      },
+      "kamera": {
+        "zoom": 11,
+        "pitch": 55,
+        "bearing": 315
+      },
+      "butir": [
+        {
+          "id": "t0-status",
+          "jenis": "info_saat_itu",
+          "teks": "Level II (Waspada)",
+          "sumber": {
+            "lembaga": "MAGMA Indonesia, PVMBG",
+            "judul": "Tingkat aktivitas dalam Laporan 24 Jam Aktivitas Gunung Api Semeru. Tanggal 2021-12-03 pukul 00:00-24:00 WIB.",
+            "url": "https://magma.esdm.go.id/volcano/activity-report/7fc9eb19-6e67-4502-a538-b6e4717e4f37/detail",
+            "rujukanSnapshot": "61d33cc5042312146dad60311145f23763b4fabf333ad414539ccc757b4c82f8"
+          },
+          "diketahuiPada": "2021-12-03T17:00:00Z",
+          "jenisWaktu": "periode",
+          "periode": {
+            "mulai": "2021-12-02T17:00:00Z",
+            "selesai": "2021-12-03T17:00:00Z"
+          },
+          "diolah": "Teks level diolah dari kode gunung_api.status = 2 pada VAR ini; penulisannya mengikuti field tingkat_aktivitas pada VEN MAGMA untuk kode yang sama."
+        },
+        {
+          "id": "t0-rek",
+          "jenis": "rekomendasi",
+          "teks": "1. Masyarakat/pengunjung/wisatawan tidak beraktivitas dalam radius 1 Km dari kawah/puncak G. Semeru dan jarak 5 Km arah bukaan kawah di sektor tenggara -  selatan, serta mewaspadai awan panas guguran, guguran lava, dan lahar di sepanjang aliran sungai/lembah yang berhulu di puncak G. Semeru. Radius dan jarak rekomendasi ini akan dievaluasi terus untuk antisipasi jika terjadi gejala perubahan ancaman bahaya.\n2. Agar Masyarakat menjauhi atau tidak beraktivitas di area terdampak material awan panas karena saat ini suhunya masih tinggi.\n3. Perlu diwaspadai  potensi luncuran di sepanjang lembah  jalur awan panas Besuk Kobokan.\n4. Mewaspadai ancaman lahar di  alur sungai/lembah yg berhulu di G. Semeru (mengingat banyaknya material vulkanik yg sudah terbentuk).",
+          "sumber": {
+            "lembaga": "MAGMA Indonesia, PVMBG",
+            "judul": "Rekomendasi dalam Laporan 24 Jam Aktivitas Gunung Api Semeru. Tanggal 2021-12-03 pukul 00:00-24:00 WIB.",
+            "url": "https://magma.esdm.go.id/volcano/activity-report/7fc9eb19-6e67-4502-a538-b6e4717e4f37/detail",
+            "rujukanSnapshot": "61d33cc5042312146dad60311145f23763b4fabf333ad414539ccc757b4c82f8"
+          },
+          "diketahuiPada": "2021-12-03T17:00:00Z",
+          "jenisWaktu": "periode",
+          "periode": {
+            "mulai": "2021-12-02T17:00:00Z",
+            "selesai": "2021-12-03T17:00:00Z"
+          }
+        }
+      ],
+      "timerDetik": 60,
+      "lapisan": [
+        "zona-rek-level2",
+        "alur-besuk-kobokan"
+      ],
+      "panduan": [],
+      "pertanyaanDiskusi": [
+        "Dari layar ini, apa saja yang kamu ketahui tentang Semeru pada Sabtu pagi itu?"
+      ]
+    },
+    {
+      "id": "t1-pagi",
+      "judul": "Sabtu pagi: laporan 1–3 Desember sudah terbit",
+      "waktu": "2021-12-03T23:00:00Z",
+      "tokoh": "Penambang pasir yang biasa bekerja di aliran Besuk Kobokan",
+      "lokasi": {
+        "nama": "Alur Besuk Kobokan, hulu jembatan Gladak Perak",
+        "lon": 113.015836,
+        "lat": -8.177373
+      },
+      "kamera": {
+        "zoom": 13,
+        "pitch": 60,
+        "bearing": 315
+      },
+      "butir": [
+        {
+          "id": "t1-var-0112",
+          "jenis": "info_saat_itu",
+          "teks": "Laporan 24 Jam Aktivitas Gunung Api Semeru. Tanggal 2021-12-01 pukul 00:00-24:00 WIB.\nVisual: Gunung api terlihat jelas hingga tertutup Kabut 0-III.  Asap kawah nihil. \nKlimatologi: Cuaca cerah hingga hujan, angin lemah hingga sedang ke arah utara, timur laut dan timur. Suhu udara sekitar 22.0-24.0&deg;C. \nGempa:\n27 kali gempa Hembusan dengan amplitudo 2.0-9.0 mm dan lama gempa 35.0-75.0 detik. \n4 kali gempa Guguran dengan amplitudo 1.0-10.0 mm dan lama gempa 48.0-125.0 detik. \n61 kali gempa Letusan/Erupsi dengan amplitudo 10.0-22.0 mm, dan lama gempa 60.0-130.0 detik. \n1 kali gempa Awan Panas Guguran dengan amplitudo 22.0 mm dan lama gempa 1977.0 detik. ",
+          "sumber": {
+            "lembaga": "MAGMA Indonesia, PVMBG",
+            "judul": "Laporan 24 Jam Aktivitas Gunung Api Semeru. Tanggal 2021-12-01 pukul 00:00-24:00 WIB.",
+            "url": "https://magma.esdm.go.id/volcano/activity-report/57e0157a-f967-4488-b70f-dbf36772586d/detail",
+            "rujukanSnapshot": "61d33cc5042312146dad60311145f23763b4fabf333ad414539ccc757b4c82f8"
+          },
+          "diketahuiPada": "2021-12-01T17:00:00Z",
+          "jenisWaktu": "periode",
+          "periode": {
+            "mulai": "2021-11-30T17:00:00Z",
+            "selesai": "2021-12-01T17:00:00Z"
+          }
+        },
+        {
+          "id": "t1-var-0212",
+          "jenis": "info_saat_itu",
+          "teks": "Laporan 24 Jam Aktivitas Gunung Api Semeru. Tanggal 2021-12-02 pukul 00:00-24:00 WIB.\nVisual: Gunung api tertutup Kabut 0-II.  Teramati asap kawah utama berwarna putih dan kelabu dengan intensitas sedang tinggi sekitar 300 meter dari puncak. \nKlimatologi: Cuaca cerah, angin lemah ke arah utara. Suhu udara sekitar 20.0-29.0&deg;C. \nGempa:\n61 kali gempa Letusan/Erupsi dengan amplitudo 10.0-22.0 mm, dan lama gempa 50.0-100.0 detik. \n23 kali gempa Hembusan dengan amplitudo 2.0-9.0 mm dan lama gempa 25.0-50.0 detik. \n1 kali gempa Tektonik Jauh dengan amplitudo 24.0 mm, S-P 13.0 detik dan lama gempa 50.0 detik. ",
+          "sumber": {
+            "lembaga": "MAGMA Indonesia, PVMBG",
+            "judul": "Laporan 24 Jam Aktivitas Gunung Api Semeru. Tanggal 2021-12-02 pukul 00:00-24:00 WIB.",
+            "url": "https://magma.esdm.go.id/volcano/activity-report/c1953aaf-f768-45e4-8f51-c769ad69bb9a/detail",
+            "rujukanSnapshot": "61d33cc5042312146dad60311145f23763b4fabf333ad414539ccc757b4c82f8"
+          },
+          "diketahuiPada": "2021-12-02T17:00:00Z",
+          "jenisWaktu": "periode",
+          "periode": {
+            "mulai": "2021-12-01T17:00:00Z",
+            "selesai": "2021-12-02T17:00:00Z"
+          }
+        },
+        {
+          "id": "t1-var-0312",
+          "jenis": "info_saat_itu",
+          "teks": "Laporan 24 Jam Aktivitas Gunung Api Semeru. Tanggal 2021-12-03 pukul 00:00-24:00 WIB.\nVisual: Gunung api terlihat jelas hingga tertutup Kabut 0-III.  Asap kawah tidak teramati. \nKlimatologi: Cuaca berawan hingga hujan, angin lemah ke arah barat. Suhu udara sekitar 22.0-26.0&deg;C. \nGempa:\n54 kali gempa Letusan/Erupsi dengan amplitudo 11.0-22.0 mm, dan lama gempa 85.0-130.0 detik. \n18 kali gempa Hembusan dengan amplitudo 2.0-7.0 mm dan lama gempa 60.0-155.0 detik. \n4 kali gempa Guguran dengan amplitudo 3.0-4.0 mm dan lama gempa 40.0-75.0 detik. ",
+          "sumber": {
+            "lembaga": "MAGMA Indonesia, PVMBG",
+            "judul": "Laporan 24 Jam Aktivitas Gunung Api Semeru. Tanggal 2021-12-03 pukul 00:00-24:00 WIB.",
+            "url": "https://magma.esdm.go.id/volcano/activity-report/7fc9eb19-6e67-4502-a538-b6e4717e4f37/detail",
+            "rujukanSnapshot": "61d33cc5042312146dad60311145f23763b4fabf333ad414539ccc757b4c82f8"
+          },
+          "diketahuiPada": "2021-12-03T17:00:00Z",
+          "jenisWaktu": "periode",
+          "periode": {
+            "mulai": "2021-12-02T17:00:00Z",
+            "selesai": "2021-12-03T17:00:00Z"
+          }
+        },
+        {
+          "id": "t1-rek",
+          "jenis": "rekomendasi",
+          "teks": "1. Masyarakat/pengunjung/wisatawan tidak beraktivitas dalam radius 1 Km dari kawah/puncak G. Semeru dan jarak 5 Km arah bukaan kawah di sektor tenggara -  selatan, serta mewaspadai awan panas guguran, guguran lava, dan lahar di sepanjang aliran sungai/lembah yang berhulu di puncak G. Semeru. Radius dan jarak rekomendasi ini akan dievaluasi terus untuk antisipasi jika terjadi gejala perubahan ancaman bahaya.\n2. Agar Masyarakat menjauhi atau tidak beraktivitas di area terdampak material awan panas karena saat ini suhunya masih tinggi.\n3. Perlu diwaspadai  potensi luncuran di sepanjang lembah  jalur awan panas Besuk Kobokan.\n4. Mewaspadai ancaman lahar di  alur sungai/lembah yg berhulu di G. Semeru (mengingat banyaknya material vulkanik yg sudah terbentuk).",
+          "sumber": {
+            "lembaga": "MAGMA Indonesia, PVMBG",
+            "judul": "Rekomendasi dalam Laporan 24 Jam Aktivitas Gunung Api Semeru. Tanggal 2021-12-03 pukul 00:00-24:00 WIB.",
+            "url": "https://magma.esdm.go.id/volcano/activity-report/7fc9eb19-6e67-4502-a538-b6e4717e4f37/detail",
+            "rujukanSnapshot": "61d33cc5042312146dad60311145f23763b4fabf333ad414539ccc757b4c82f8"
+          },
+          "diketahuiPada": "2021-12-03T17:00:00Z",
+          "jenisWaktu": "periode",
+          "periode": {
+            "mulai": "2021-12-02T17:00:00Z",
+            "selesai": "2021-12-03T17:00:00Z"
+          }
+        }
+      ],
+      "pertanyaan": "Sabtu pagi, kamu bersiap berangkat menambang. Apa yang kamu lakukan hari ini?",
+      "pilihan": [
+        {
+          "id": "A",
+          "teks": "Berangkat menambang seperti biasa."
+        },
+        {
+          "id": "B",
+          "teks": "Berangkat, tetapi bekerja di bagian sungai yang lebih jauh dari puncak."
+        },
+        {
+          "id": "C",
+          "teks": "Cari kabar dulu: tanya pos pengamatan, perangkat desa, atau cek kanal resmi."
+        },
+        {
+          "id": "D",
+          "teks": "Tidak menambang hari ini."
+        }
+      ],
+      "timerDetik": 60,
+      "lapisan": [
+        "zona-rek-level2",
+        "alur-besuk-kobokan"
+      ],
+      "panduan": [
+        {
+          "id": "t1-pd-waspada",
+          "jenis": "info_saat_itu",
+          "teks": "b. Waspada\nBerdasarkan hasil pengamatan secara visual dan/atau instrumental mulai teramati atau terekam gejala peningkatan aktivitas gunungapi. Pada beberapa gunungapi dapat terjadi erupsi, tetapi hanya menimbulkan ancaman bahaya di sekitar pusat erupsi berdasarkan karakteristik masing-masing gunungapi.",
+          "sumber": {
+            "lembaga": "Kementerian ESDM",
+            "judul": "Peraturan Menteri ESDM Nomor 15 Tahun 2011 tentang Pedoman Mitigasi Bencana Gunungapi, Gerakan Tanah, Gempa Bumi, dan Tsunami, Lampiran I, Lampiran I, angka 4 huruf b (tingkat aktivitas Waspada)",
+            "url": "https://jdih.esdm.go.id/storage/document/permen%20ESDM%2015%202011.pdf"
+          },
+          "diketahuiPada": "2011-09-09T16:59:59Z",
+          "jenisWaktu": "terbit",
+          "catatanWaktu": "ditetapkan dan diundangkan 9 September 2011; jam tidak tercantum"
+        },
+        {
+          "id": "t1-pd-peringatan",
+          "jenis": "info_saat_itu",
+          "teks": "Peringatan dini terhadap tingkat aktivitas gunungapi kepada masyarakat dikeluarkan oleh Kementerian Energi dan Sumber Daya Mineral, disampaikan melalui pemerintah daerah sesuai dengan Prosedur Tetap yang ditetapkan oleh Kepala Badan Geologi.",
+          "sumber": {
+            "lembaga": "Kementerian ESDM",
+            "judul": "Peraturan Menteri ESDM Nomor 15 Tahun 2011 tentang Pedoman Mitigasi Bencana Gunungapi, Gerakan Tanah, Gempa Bumi, dan Tsunami, Lampiran I, Lampiran I, angka 4 (Pemantauan dan peringatan dini bencana gunungapi)",
+            "url": "https://jdih.esdm.go.id/storage/document/permen%20ESDM%2015%202011.pdf"
+          },
+          "diketahuiPada": "2011-09-09T16:59:59Z",
+          "jenisWaktu": "terbit",
+          "catatanWaktu": "ditetapkan dan diundangkan 9 September 2011; jam tidak tercantum"
+        }
+      ],
+      "pertanyaanDiskusi": [
+        "Baris mana di laporan 1–3 Desember yang menurutmu paling penting untuk penambang? Mengapa?",
+        "Lokasi tokoh ada di dalam atau di luar zona rekomendasi di peta? Jaraknya dihitung aplikasi, bukan informasi resmi PVMBG.",
+        "Siapa yang berwenang memberi rekomendasi teknis, dan siapa yang berwenang memerintahkan warga mengungsi?"
+      ]
+    },
+    {
+      "id": "t2-siang",
+      "judul": "Sabtu 13.30 WIB: sedang bekerja di sungai",
+      "waktu": "2021-12-04T06:30:00Z",
+      "tokoh": "Penambang pasir yang sedang bekerja di aliran Besuk Kobokan",
+      "lokasi": {
+        "nama": "Alur Besuk Kobokan, hulu jembatan Gladak Perak",
+        "lon": 113.015836,
+        "lat": -8.177373
+      },
+      "kamera": {
+        "zoom": 13,
+        "pitch": 60,
+        "bearing": 315
+      },
+      "butir": [
+        {
+          "id": "t2-var-0312",
+          "jenis": "info_saat_itu",
+          "teks": "Laporan 24 Jam Aktivitas Gunung Api Semeru. Tanggal 2021-12-03 pukul 00:00-24:00 WIB.\nVisual: Gunung api terlihat jelas hingga tertutup Kabut 0-III.  Asap kawah tidak teramati. \nKlimatologi: Cuaca berawan hingga hujan, angin lemah ke arah barat. Suhu udara sekitar 22.0-26.0&deg;C. \nGempa:\n54 kali gempa Letusan/Erupsi dengan amplitudo 11.0-22.0 mm, dan lama gempa 85.0-130.0 detik. \n18 kali gempa Hembusan dengan amplitudo 2.0-7.0 mm dan lama gempa 60.0-155.0 detik. \n4 kali gempa Guguran dengan amplitudo 3.0-4.0 mm dan lama gempa 40.0-75.0 detik. ",
+          "sumber": {
+            "lembaga": "MAGMA Indonesia, PVMBG",
+            "judul": "Laporan 24 Jam Aktivitas Gunung Api Semeru. Tanggal 2021-12-03 pukul 00:00-24:00 WIB.",
+            "url": "https://magma.esdm.go.id/volcano/activity-report/7fc9eb19-6e67-4502-a538-b6e4717e4f37/detail",
+            "rujukanSnapshot": "61d33cc5042312146dad60311145f23763b4fabf333ad414539ccc757b4c82f8"
+          },
+          "diketahuiPada": "2021-12-03T17:00:00Z",
+          "jenisWaktu": "periode",
+          "periode": {
+            "mulai": "2021-12-02T17:00:00Z",
+            "selesai": "2021-12-03T17:00:00Z"
+          }
+        },
+        {
+          "id": "t2-rek",
+          "jenis": "rekomendasi",
+          "teks": "1. Masyarakat/pengunjung/wisatawan tidak beraktivitas dalam radius 1 Km dari kawah/puncak G. Semeru dan jarak 5 Km arah bukaan kawah di sektor tenggara -  selatan, serta mewaspadai awan panas guguran, guguran lava, dan lahar di sepanjang aliran sungai/lembah yang berhulu di puncak G. Semeru. Radius dan jarak rekomendasi ini akan dievaluasi terus untuk antisipasi jika terjadi gejala perubahan ancaman bahaya.\n2. Agar Masyarakat menjauhi atau tidak beraktivitas di area terdampak material awan panas karena saat ini suhunya masih tinggi.\n3. Perlu diwaspadai  potensi luncuran di sepanjang lembah  jalur awan panas Besuk Kobokan.\n4. Mewaspadai ancaman lahar di  alur sungai/lembah yg berhulu di G. Semeru (mengingat banyaknya material vulkanik yg sudah terbentuk).",
+          "sumber": {
+            "lembaga": "MAGMA Indonesia, PVMBG",
+            "judul": "Rekomendasi dalam Laporan 24 Jam Aktivitas Gunung Api Semeru. Tanggal 2021-12-03 pukul 00:00-24:00 WIB.",
+            "url": "https://magma.esdm.go.id/volcano/activity-report/7fc9eb19-6e67-4502-a538-b6e4717e4f37/detail",
+            "rujukanSnapshot": "61d33cc5042312146dad60311145f23763b4fabf333ad414539ccc757b4c82f8"
+          },
+          "diketahuiPada": "2021-12-03T17:00:00Z",
+          "jenisWaktu": "periode",
+          "periode": {
+            "mulai": "2021-12-02T17:00:00Z",
+            "selesai": "2021-12-03T17:00:00Z"
+          }
+        }
+      ],
+      "pertanyaan": "Pukul 13.30 WIB kamu sedang bekerja di sungai. Laporan resmi terbaru yang terbit adalah laporan 3 Desember. Apa yang kamu lakukan sekarang?",
+      "pilihan": [
+        {
+          "id": "A",
+          "teks": "Tetap bekerja, karena belum ada perintah apa pun."
+        },
+        {
+          "id": "B",
+          "teks": "Naik ke tempat yang lebih tinggi dan menjauh dari aliran sungai."
+        },
+        {
+          "id": "C",
+          "teks": "Cari kabar dulu: tanya pos pengamatan, perangkat desa, atau cek aplikasi resmi."
+        },
+        {
+          "id": "D",
+          "teks": "Pulang dan bersiap mengungsi bersama keluarga."
+        }
+      ],
+      "timerDetik": 60,
+      "lapisan": [
+        "zona-rek-level2",
+        "alur-besuk-kobokan"
+      ],
+      "panduan": [
+        {
+          "id": "t2-pd-peringatan",
+          "jenis": "info_saat_itu",
+          "teks": "Peringatan dini terhadap tingkat aktivitas gunungapi kepada masyarakat dikeluarkan oleh Kementerian Energi dan Sumber Daya Mineral, disampaikan melalui pemerintah daerah sesuai dengan Prosedur Tetap yang ditetapkan oleh Kepala Badan Geologi.",
+          "sumber": {
+            "lembaga": "Kementerian ESDM",
+            "judul": "Peraturan Menteri ESDM Nomor 15 Tahun 2011 tentang Pedoman Mitigasi Bencana Gunungapi, Gerakan Tanah, Gempa Bumi, dan Tsunami, Lampiran I, Lampiran I, angka 4 (Pemantauan dan peringatan dini bencana gunungapi)",
+            "url": "https://jdih.esdm.go.id/storage/document/permen%20ESDM%2015%202011.pdf"
+          },
+          "diketahuiPada": "2011-09-09T16:59:59Z",
+          "jenisWaktu": "terbit",
+          "catatanWaktu": "ditetapkan dan diundangkan 9 September 2011; jam tidak tercantum"
+        },
+        {
+          "id": "t2-pd-tanggap",
+          "jenis": "info_saat_itu",
+          "teks": "Kegiatan tanggap darurat letusan gunungapi dari Kementerian Energi dan Sumber Daya Mineral antara lain melakukan pemantauan lebih intensif terhadap aktivitas gunungapi, berkoordinasi dengan pemerintah daerah dan/atau Badan Penanggulangan Bencana Daerah, dan melakukan diseminasi kepada masyarakat dalam upaya penyelamatan.",
+          "sumber": {
+            "lembaga": "Kementerian ESDM",
+            "judul": "Peraturan Menteri ESDM Nomor 15 Tahun 2011 tentang Pedoman Mitigasi Bencana Gunungapi, Gerakan Tanah, Gempa Bumi, dan Tsunami, Lampiran I, Lampiran I, bagian B (Saat Tanggap Darurat)",
+            "url": "https://jdih.esdm.go.id/storage/document/permen%20ESDM%2015%202011.pdf"
+          },
+          "diketahuiPada": "2011-09-09T16:59:59Z",
+          "jenisWaktu": "terbit",
+          "catatanWaktu": "ditetapkan dan diundangkan 9 September 2011; jam tidak tercantum"
+        }
+      ],
+      "pertanyaanDiskusi": [
+        "Informasi resmi apa yang tersedia pada jam ini? Informasi apa yang belum tersedia?",
+        "Dari mana saja seorang penambang bisa mendapat kabar terbaru di lapangan?",
+        "Siapa yang berwenang memberi rekomendasi teknis, dan siapa yang berwenang memerintahkan warga mengungsi?"
+      ]
+    },
+    {
+      "id": "t3-1450",
+      "judul": "Sabtu 14.47–14.50 WIB: sinyal di pos pengamatan",
+      "waktu": "2021-12-04T07:50:00Z",
+      "tokoh": "Warga yang sedang di rumah",
+      "lokasi": {
+        "nama": "Desa Supiturang, Kec. Pronojiwo",
+        "lon": 113.00734,
+        "lat": -8.18832
+      },
+      "kamera": {
+        "zoom": 13,
+        "pitch": 60,
+        "bearing": 315
+      },
+      "butir": [
+        {
+          "id": "t3-bnpb-1447",
+          "jenis": "peristiwa",
+          "teks": "Kronologi kejadian yang diamati dari Pos Pengamatan Gunung Api (PPGA) Gunung Semeru di Pos Gunung Sawur, Dusun Poncosumo, Desa Sumberwuluh, Kecamatan Candipuro, getaran banjir lahar atau guguran awan panas tercatat mulai pukul 14.47 WIB dengan amplitudo maksimal 20 milimeter.",
+          "sumber": {
+            "lembaga": "BNPB",
+            "judul": "Aktifitas Awan Panas Guguran (APG) Gunung Semeru Berdampak pada Masyarakat di Kecamatan Pronojiwo, Kabupaten Lumajang",
+            "url": "https://www.bnpb.go.id/berita/aktifitas-awan-panas-guguran-apg-gunung-semeru-berdampak-pada-masyarakat-di-kecamatan-pronojiwo-kabupaten-lumajang-"
+          },
+          "diketahuiPada": "2021-12-04T11:31:00Z",
+          "jenisWaktu": "kejadian",
+          "waktuKejadian": "2021-12-04T07:47:00Z"
+        },
+        {
+          "id": "t3-ven-1450",
+          "jenis": "peristiwa",
+          "teks": "Telah terjadi erupsi G. Semeru,Jawa Timur pada hari Sabtu, 04 Desember 2021, pukul 14:50 WIB. Visual letusan tidak teramati. Letusan ini terekam di seismogram dengan amplitudo maksimum 25.0 mm dan durasi sementara +/- 5160.0 detik.",
+          "sumber": {
+            "lembaga": "MAGMA Indonesia, PVMBG",
+            "judul": "VEN Gunung Api Semeru 2021-12-04 14:50 WIB",
+            "url": "https://magma.esdm.go.id/volcano/eruption-notice/25f3b463-1844-467a-9fdd-93c7a2d6327a/detail",
+            "rujukanSnapshot": "50f270fea235c03c96bb68c9008c8fd4d6823bee6f82de910779658444803e89"
+          },
+          "diketahuiPada": "2021-12-04T10:22:13Z",
+          "catatanWaktu": "perkiraan waktu terbit dari nama berkas foto VEN",
+          "jenisWaktu": "kejadian",
+          "waktuKejadian": "2021-12-04T07:50:00Z"
+        },
+        {
+          "id": "t3-rek",
+          "jenis": "rekomendasi",
+          "teks": "1. Masyarakat/pengunjung/wisatawan tidak beraktivitas dalam radius 1 Km dari kawah/puncak G. Semeru dan jarak 5 Km arah bukaan kawah di sektor tenggara -  selatan, serta mewaspadai awan panas guguran, guguran lava, dan lahar di sepanjang aliran sungai/lembah yang berhulu di puncak G. Semeru. Radius dan jarak rekomendasi ini akan dievaluasi terus untuk antisipasi jika terjadi gejala perubahan ancaman bahaya.\n2. Agar Masyarakat menjauhi atau tidak beraktivitas di area terdampak material awan panas karena saat ini suhunya masih tinggi.\n3. Perlu diwaspadai  potensi luncuran di sepanjang lembah  jalur awan panas Besuk Kobokan.\n4. Mewaspadai ancaman lahar di  alur sungai/lembah yg berhulu di G. Semeru (mengingat banyaknya material vulkanik yg sudah terbentuk).",
+          "sumber": {
+            "lembaga": "MAGMA Indonesia, PVMBG",
+            "judul": "Rekomendasi dalam Laporan 24 Jam Aktivitas Gunung Api Semeru. Tanggal 2021-12-03 pukul 00:00-24:00 WIB.",
+            "url": "https://magma.esdm.go.id/volcano/activity-report/7fc9eb19-6e67-4502-a538-b6e4717e4f37/detail",
+            "rujukanSnapshot": "61d33cc5042312146dad60311145f23763b4fabf333ad414539ccc757b4c82f8"
+          },
+          "diketahuiPada": "2021-12-03T17:00:00Z",
+          "jenisWaktu": "periode",
+          "periode": {
+            "mulai": "2021-12-02T17:00:00Z",
+            "selesai": "2021-12-03T17:00:00Z"
+          }
+        }
+      ],
+      "pertanyaan": "Kamu di rumah di Desa Supiturang. Apa yang kamu lakukan sekarang?",
+      "pilihan": [
+        {
+          "id": "A",
+          "teks": "Tetap di rumah dan menunggu kabar."
+        },
+        {
+          "id": "B",
+          "teks": "Keluar melihat ke arah sungai."
+        },
+        {
+          "id": "C",
+          "teks": "Menghubungi perangkat desa atau BPBD untuk menanyakan keadaan."
+        },
+        {
+          "id": "D",
+          "teks": "Mengajak keluarga menjauh dari aliran sungai."
+        }
+      ],
+      "timerDetik": 60,
+      "lapisan": [
+        "zona-rek-level2",
+        "alur-besuk-kobokan"
+      ],
+      "panduan": [
+        {
+          "id": "t3-pd-awanpanas",
+          "jenis": "info_saat_itu",
+          "teks": "1. Saat terjadi awan panas\nMasyarakat menjauhkan diri dari kawasan rawan bencana awan panas terutama di lembah sungai dan sekitarnya.",
+          "sumber": {
+            "lembaga": "Kementerian ESDM",
+            "judul": "Peraturan Menteri ESDM Nomor 15 Tahun 2011 tentang Pedoman Mitigasi Bencana Gunungapi, Gerakan Tanah, Gempa Bumi, dan Tsunami, Lampiran I, Lampiran I, bagian B angka 1",
+            "url": "https://jdih.esdm.go.id/storage/document/permen%20ESDM%2015%202011.pdf"
+          },
+          "diketahuiPada": "2011-09-09T16:59:59Z",
+          "jenisWaktu": "terbit",
+          "catatanWaktu": "ditetapkan dan diundangkan 9 September 2011; jam tidak tercantum"
+        },
+        {
+          "id": "t3-pd-peringatan",
+          "jenis": "info_saat_itu",
+          "teks": "Peringatan dini terhadap tingkat aktivitas gunungapi kepada masyarakat dikeluarkan oleh Kementerian Energi dan Sumber Daya Mineral, disampaikan melalui pemerintah daerah sesuai dengan Prosedur Tetap yang ditetapkan oleh Kepala Badan Geologi.",
+          "sumber": {
+            "lembaga": "Kementerian ESDM",
+            "judul": "Peraturan Menteri ESDM Nomor 15 Tahun 2011 tentang Pedoman Mitigasi Bencana Gunungapi, Gerakan Tanah, Gempa Bumi, dan Tsunami, Lampiran I, Lampiran I, angka 4 (Pemantauan dan peringatan dini bencana gunungapi)",
+            "url": "https://jdih.esdm.go.id/storage/document/permen%20ESDM%2015%202011.pdf"
+          },
+          "diketahuiPada": "2011-09-09T16:59:59Z",
+          "jenisWaktu": "terbit",
+          "catatanWaktu": "ditetapkan dan diundangkan 9 September 2011; jam tidak tercantum"
+        }
+      ],
+      "pertanyaanDiskusi": [
+        "Kartu peristiwa di tahap ini dicatat kapan, dan terbit kapan? Apa artinya bagi orang yang berada di lokasi pada jam itu?",
+        "Bagian mana dari rekomendasi yang berlaku yang menyebut lembah sungai?",
+        "Siapa yang berwenang memberi rekomendasi teknis, dan siapa yang berwenang memerintahkan warga mengungsi?"
+      ]
+    },
+    {
+      "id": "t4-1520",
+      "judul": "Sabtu 15.10–15.20 WIB: abu teramati menuju Besuk Kobokan",
+      "waktu": "2021-12-04T08:20:00Z",
+      "tokoh": "Perangkat desa",
+      "lokasi": {
+        "nama": "Desa Sumberwuluh, Kec. Candipuro",
+        "lon": 113.044656,
+        "lat": -8.185369
+      },
+      "kamera": {
+        "zoom": 13,
+        "pitch": 60,
+        "bearing": 315
+      },
+      "butir": [
+        {
+          "id": "t4-bnpb-1510",
+          "jenis": "peristiwa",
+          "teks": "Pada pukul 15.10 WIB, PPGA Pos Gunung Sawur kemudian melaporkan visual abu vulkanik dari guguran awan panas sangat jelas teramati mengarah ke Besuk Kobokan dan beraroma belerang. Selain itu, laporan visual dari beberapa titik lokasi juga mengalami kegelapan akibat kabut dari abu vulkanik.",
+          "sumber": {
+            "lembaga": "BNPB",
+            "judul": "Aktifitas Awan Panas Guguran (APG) Gunung Semeru Berdampak pada Masyarakat di Kecamatan Pronojiwo, Kabupaten Lumajang",
+            "url": "https://www.bnpb.go.id/berita/aktifitas-awan-panas-guguran-apg-gunung-semeru-berdampak-pada-masyarakat-di-kecamatan-pronojiwo-kabupaten-lumajang-"
+          },
+          "diketahuiPada": "2021-12-04T11:31:00Z",
+          "jenisWaktu": "kejadian",
+          "waktuKejadian": "2021-12-04T08:10:00Z"
+        },
+        {
+          "id": "t4-bnpb-1520",
+          "jenis": "peristiwa",
+          "teks": "JAKARTA - Gunung Semeru mengalami peningkatan aktivitas vulkanik yang ditunjukkan dengan terjadinya guguran awan panas mengarah ke Besuk Kobokan, Desa Sapiturang, Kecamatan Pronojiwo, Kabupaten Lumajang, Jawa Timur, pada Sabtu (4/12) pukul 15.20 WIB.",
+          "sumber": {
+            "lembaga": "BNPB",
+            "judul": "Aktifitas Awan Panas Guguran (APG) Gunung Semeru Berdampak pada Masyarakat di Kecamatan Pronojiwo, Kabupaten Lumajang",
+            "url": "https://www.bnpb.go.id/berita/aktifitas-awan-panas-guguran-apg-gunung-semeru-berdampak-pada-masyarakat-di-kecamatan-pronojiwo-kabupaten-lumajang-"
+          },
+          "diketahuiPada": "2021-12-04T11:31:00Z",
+          "jenisWaktu": "kejadian",
+          "waktuKejadian": "2021-12-04T08:20:00Z"
+        },
+        {
+          "id": "t4-rek",
+          "jenis": "rekomendasi",
+          "teks": "1. Masyarakat/pengunjung/wisatawan tidak beraktivitas dalam radius 1 Km dari kawah/puncak G. Semeru dan jarak 5 Km arah bukaan kawah di sektor tenggara -  selatan, serta mewaspadai awan panas guguran, guguran lava, dan lahar di sepanjang aliran sungai/lembah yang berhulu di puncak G. Semeru. Radius dan jarak rekomendasi ini akan dievaluasi terus untuk antisipasi jika terjadi gejala perubahan ancaman bahaya.\n2. Agar Masyarakat menjauhi atau tidak beraktivitas di area terdampak material awan panas karena saat ini suhunya masih tinggi.\n3. Perlu diwaspadai  potensi luncuran di sepanjang lembah  jalur awan panas Besuk Kobokan.\n4. Mewaspadai ancaman lahar di  alur sungai/lembah yg berhulu di G. Semeru (mengingat banyaknya material vulkanik yg sudah terbentuk).",
+          "sumber": {
+            "lembaga": "MAGMA Indonesia, PVMBG",
+            "judul": "Rekomendasi dalam Laporan 24 Jam Aktivitas Gunung Api Semeru. Tanggal 2021-12-03 pukul 00:00-24:00 WIB.",
+            "url": "https://magma.esdm.go.id/volcano/activity-report/7fc9eb19-6e67-4502-a538-b6e4717e4f37/detail",
+            "rujukanSnapshot": "61d33cc5042312146dad60311145f23763b4fabf333ad414539ccc757b4c82f8"
+          },
+          "diketahuiPada": "2021-12-03T17:00:00Z",
+          "jenisWaktu": "periode",
+          "periode": {
+            "mulai": "2021-12-02T17:00:00Z",
+            "selesai": "2021-12-03T17:00:00Z"
+          }
+        }
+      ],
+      "pertanyaan": "Kamu perangkat desa di Desa Sumberwuluh. Apa yang kamu lakukan untuk warga sekarang?",
+      "pilihan": [
+        {
+          "id": "A",
+          "teks": "Menunggu arahan dari kecamatan atau BPBD sebelum bertindak."
+        },
+        {
+          "id": "B",
+          "teks": "Mengumumkan ke warga agar menjauh dari aliran sungai."
+        },
+        {
+          "id": "C",
+          "teks": "Menghubungi BPBD dan pos pengamatan untuk meminta informasi."
+        },
+        {
+          "id": "D",
+          "teks": "Mendatangi warga di dekat sungai satu per satu."
+        }
+      ],
+      "timerDetik": 60,
+      "lapisan": [
+        "zona-rek-level2",
+        "alur-besuk-kobokan"
+      ],
+      "panduan": [
+        {
+          "id": "t4-pd-mengungsi",
+          "jenis": "info_saat_itu",
+          "teks": "4) pada tingkat Awas, masyarakat segera mengungsi berdasarkan perintah dari pemerintah daerah sesuai rekomendasi teknis dari Kementerian Energi dan Sumber Daya Mineral.",
+          "sumber": {
+            "lembaga": "Kementerian ESDM",
+            "judul": "Peraturan Menteri ESDM Nomor 15 Tahun 2011 tentang Pedoman Mitigasi Bencana Gunungapi, Gerakan Tanah, Gempa Bumi, dan Tsunami, Lampiran I, Lampiran I, angka 5 huruf b butir 4) (kewaspadaan masyarakat di kawasan rawan bencana II)",
+            "url": "https://jdih.esdm.go.id/storage/document/permen%20ESDM%2015%202011.pdf"
+          },
+          "diketahuiPada": "2011-09-09T16:59:59Z",
+          "jenisWaktu": "terbit",
+          "catatanWaktu": "ditetapkan dan diundangkan 9 September 2011; jam tidak tercantum"
+        },
+        {
+          "id": "t4-pd-tanggap",
+          "jenis": "info_saat_itu",
+          "teks": "Kegiatan tanggap darurat letusan gunungapi dari Kementerian Energi dan Sumber Daya Mineral antara lain melakukan pemantauan lebih intensif terhadap aktivitas gunungapi, berkoordinasi dengan pemerintah daerah dan/atau Badan Penanggulangan Bencana Daerah, dan melakukan diseminasi kepada masyarakat dalam upaya penyelamatan.",
+          "sumber": {
+            "lembaga": "Kementerian ESDM",
+            "judul": "Peraturan Menteri ESDM Nomor 15 Tahun 2011 tentang Pedoman Mitigasi Bencana Gunungapi, Gerakan Tanah, Gempa Bumi, dan Tsunami, Lampiran I, Lampiran I, bagian B (Saat Tanggap Darurat)",
+            "url": "https://jdih.esdm.go.id/storage/document/permen%20ESDM%2015%202011.pdf"
+          },
+          "diketahuiPada": "2011-09-09T16:59:59Z",
+          "jenisWaktu": "terbit",
+          "catatanWaktu": "ditetapkan dan diundangkan 9 September 2011; jam tidak tercantum"
+        },
+        {
+          "id": "t4-pd-awanpanas",
+          "jenis": "info_saat_itu",
+          "teks": "1. Saat terjadi awan panas\nMasyarakat menjauhkan diri dari kawasan rawan bencana awan panas terutama di lembah sungai dan sekitarnya.",
+          "sumber": {
+            "lembaga": "Kementerian ESDM",
+            "judul": "Peraturan Menteri ESDM Nomor 15 Tahun 2011 tentang Pedoman Mitigasi Bencana Gunungapi, Gerakan Tanah, Gempa Bumi, dan Tsunami, Lampiran I, Lampiran I, bagian B angka 1",
+            "url": "https://jdih.esdm.go.id/storage/document/permen%20ESDM%2015%202011.pdf"
+          },
+          "diketahuiPada": "2011-09-09T16:59:59Z",
+          "jenisWaktu": "terbit",
+          "catatanWaktu": "ditetapkan dan diundangkan 9 September 2011; jam tidak tercantum"
+        }
+      ],
+      "pertanyaanDiskusi": [
+        "Apa beda peran PVMBG, BPBD, dan perangkat desa pada jam ini?",
+        "Saluran apa yang dimiliki perangkat desa untuk menyampaikan informasi ke warga dengan cepat?",
+        "Siapa yang berwenang memberi rekomendasi teknis, dan siapa yang berwenang memerintahkan warga mengungsi?"
+      ]
+    },
+    {
+      "id": "t5-malam",
+      "judul": "Sabtu 19.00 WIB: imbauan BPBD sudah tersiar",
+      "waktu": "2021-12-04T12:00:00Z",
+      "tokoh": "Pengendara di jalan Lumajang–Malang",
+      "lokasi": {
+        "nama": "Jalan Lumajang–Malang di jembatan Gladak Perak (Besuk Kobokan)",
+        "lon": 113.019303,
+        "lat": -8.181508
+      },
+      "kamera": {
+        "zoom": 13,
+        "pitch": 60,
+        "bearing": 315
+      },
+      "butir": [
+        {
+          "id": "t5-bnpb-imbauan",
+          "jenis": "info_saat_itu",
+          "teks": "Sebagai respon cepat dari adanya kejadian guguran awan panas tersebut, Badan Penanggulangan Bencana Daerah (BPBD) Kabupaten Lumajang telah mengeluarkan imbauan kepada masyarakat dan para penambang untuk tidak beraktivitas di sepajang Daerah Aliran Sungai (DAS) Mujur dan Curah Kobokan.",
+          "sumber": {
+            "lembaga": "BNPB",
+            "judul": "Aktifitas Awan Panas Guguran (APG) Gunung Semeru Berdampak pada Masyarakat di Kecamatan Pronojiwo, Kabupaten Lumajang",
+            "url": "https://www.bnpb.go.id/berita/aktifitas-awan-panas-guguran-apg-gunung-semeru-berdampak-pada-masyarakat-di-kecamatan-pronojiwo-kabupaten-lumajang-"
+          },
+          "diketahuiPada": "2021-12-04T11:31:00Z",
+          "jenisWaktu": "terbit"
+        },
+        {
+          "id": "t5-bnpb-pengungsian",
+          "jenis": "info_saat_itu",
+          "teks": "Tim BPBD Kabupaten Lumajang saat ini tengah mengupayakan untuk mendirikan titik pengungsian sektoral di Lapangan Kamarkajang, Desa Sumberwuluh, Kecamatan Candipuro, Kabupaten Lumajang.",
+          "sumber": {
+            "lembaga": "BNPB",
+            "judul": "Aktifitas Awan Panas Guguran (APG) Gunung Semeru Berdampak pada Masyarakat di Kecamatan Pronojiwo, Kabupaten Lumajang",
+            "url": "https://www.bnpb.go.id/berita/aktifitas-awan-panas-guguran-apg-gunung-semeru-berdampak-pada-masyarakat-di-kecamatan-pronojiwo-kabupaten-lumajang-"
+          },
+          "diketahuiPada": "2021-12-04T11:31:00Z",
+          "jenisWaktu": "terbit"
+        },
+        {
+          "id": "t5-rek",
+          "jenis": "rekomendasi",
+          "teks": "1. Masyarakat/pengunjung/wisatawan tidak beraktivitas dalam radius 1 Km dari kawah/puncak G. Semeru dan jarak 5 Km arah bukaan kawah di sektor tenggara -  selatan, serta mewaspadai awan panas guguran, guguran lava, dan lahar di sepanjang aliran sungai/lembah yang berhulu di puncak G. Semeru. Radius dan jarak rekomendasi ini akan dievaluasi terus untuk antisipasi jika terjadi gejala perubahan ancaman bahaya.\n2. Agar Masyarakat menjauhi atau tidak beraktivitas di area terdampak material awan panas karena saat ini suhunya masih tinggi.\n3. Perlu diwaspadai  potensi luncuran di sepanjang lembah  jalur awan panas Besuk Kobokan.\n4. Mewaspadai ancaman lahar di  alur sungai/lembah yg berhulu di G. Semeru (mengingat banyaknya material vulkanik yg sudah terbentuk).",
+          "sumber": {
+            "lembaga": "MAGMA Indonesia, PVMBG",
+            "judul": "Rekomendasi dalam Laporan 24 Jam Aktivitas Gunung Api Semeru. Tanggal 2021-12-03 pukul 00:00-24:00 WIB.",
+            "url": "https://magma.esdm.go.id/volcano/activity-report/7fc9eb19-6e67-4502-a538-b6e4717e4f37/detail",
+            "rujukanSnapshot": "61d33cc5042312146dad60311145f23763b4fabf333ad414539ccc757b4c82f8"
+          },
+          "diketahuiPada": "2021-12-03T17:00:00Z",
+          "jenisWaktu": "periode",
+          "periode": {
+            "mulai": "2021-12-02T17:00:00Z",
+            "selesai": "2021-12-03T17:00:00Z"
+          }
+        }
+      ],
+      "pertanyaan": "Malam itu kamu berkendara di jalan Lumajang–Malang dan mendekati jembatan di atas Besuk Kobokan. Apa yang kamu lakukan?",
+      "pilihan": [
+        {
+          "id": "A",
+          "teks": "Tetap melanjutkan perjalanan lewat jalan ini."
+        },
+        {
+          "id": "B",
+          "teks": "Berhenti dan mencari informasi kondisi jalan dari petugas atau kanal resmi."
+        },
+        {
+          "id": "C",
+          "teks": "Putar balik dan mencari jalan lain."
+        },
+        {
+          "id": "D",
+          "teks": "Menepi di tempat yang jauh dari aliran sungai dan menunggu."
+        }
+      ],
+      "timerDetik": 60,
+      "lapisan": [
+        "zona-rek-level2",
+        "alur-besuk-kobokan"
+      ],
+      "panduan": [
+        {
+          "id": "t5-pd-hujanabu",
+          "jenis": "info_saat_itu",
+          "teks": "5. Saat terjadi hujan abu\nMasyarakat menjauhkan diri dari kawasan rawan bencana hujan abu atau berlindung di dalam bangunan permanen beratap kokoh, menggunakan masker, dan kaca mata.",
+          "sumber": {
+            "lembaga": "Kementerian ESDM",
+            "judul": "Peraturan Menteri ESDM Nomor 15 Tahun 2011 tentang Pedoman Mitigasi Bencana Gunungapi, Gerakan Tanah, Gempa Bumi, dan Tsunami, Lampiran I, Lampiran I, bagian B angka 5",
+            "url": "https://jdih.esdm.go.id/storage/document/permen%20ESDM%2015%202011.pdf"
+          },
+          "diketahuiPada": "2011-09-09T16:59:59Z",
+          "jenisWaktu": "terbit",
+          "catatanWaktu": "ditetapkan dan diundangkan 9 September 2011; jam tidak tercantum"
+        },
+        {
+          "id": "t5-pd-tanggap",
+          "jenis": "info_saat_itu",
+          "teks": "Kegiatan tanggap darurat letusan gunungapi dari Kementerian Energi dan Sumber Daya Mineral antara lain melakukan pemantauan lebih intensif terhadap aktivitas gunungapi, berkoordinasi dengan pemerintah daerah dan/atau Badan Penanggulangan Bencana Daerah, dan melakukan diseminasi kepada masyarakat dalam upaya penyelamatan.",
+          "sumber": {
+            "lembaga": "Kementerian ESDM",
+            "judul": "Peraturan Menteri ESDM Nomor 15 Tahun 2011 tentang Pedoman Mitigasi Bencana Gunungapi, Gerakan Tanah, Gempa Bumi, dan Tsunami, Lampiran I, Lampiran I, bagian B (Saat Tanggap Darurat)",
+            "url": "https://jdih.esdm.go.id/storage/document/permen%20ESDM%2015%202011.pdf"
+          },
+          "diketahuiPada": "2011-09-09T16:59:59Z",
+          "jenisWaktu": "terbit",
+          "catatanWaktu": "ditetapkan dan diundangkan 9 September 2011; jam tidak tercantum"
+        }
+      ],
+      "pertanyaanDiskusi": [
+        "Imbauan di tahap ini dikeluarkan oleh lembaga apa? Apa bedanya dengan rekomendasi PVMBG?",
+        "Informasi apa yang kamu butuhkan sebelum melintasi jembatan di atas sungai yang berhulu di puncak?",
+        "Siapa yang berwenang memberi rekomendasi teknis, dan siapa yang berwenang memerintahkan warga mengungsi?"
+      ]
+    },
+    {
+      "id": "t6-pagi",
+      "judul": "Minggu, 5 Desember 2021 06.00 WIB: laporan semalam sudah terbit",
+      "waktu": "2021-12-04T23:00:00Z",
+      "tokoh": "Warga yang semalam menginap di titik pengungsian",
+      "lokasi": {
+        "nama": "Dusun Kamarkajang, Desa Sumberwuluh (titik pengungsian sektoral BPBD)",
+        "lon": 113.028891,
+        "lat": -8.176212
+      },
+      "kamera": {
+        "zoom": 13,
+        "pitch": 60,
+        "bearing": 315
+      },
+      "butir": [
+        {
+          "id": "t6-var-0412",
+          "jenis": "peristiwa",
+          "teks": "Laporan 24 Jam Aktivitas Gunung Api Semeru. Tanggal 2021-12-04 pukul 00:00-24:00 WIB.\nVisual: Gunung api tertutup Kabut 0-II hingga tertutup Kabut 0-III.  Asap kawah tidak teramati. \nKlimatologi: Cuaca mendung hingga hujan, angin lemah hingga sedang ke arah utara, timur laut dan selatan. Suhu udara sekitar 22.0-26.0&deg;C. \nGempa:\n15 kali gempa Hembusan dengan amplitudo 2.0-8.0 mm dan lama gempa 35.0-70.0 detik. \n1 kali gempa Getaran Banjir dengan amplitudo 25.0 mm dan lama gempa 7740.0 detik. \n2 kali gempa Awan Panas Guguran dengan amplitudo 21.0-25.0 mm dan lama gempa 480.0-5160.0 detik. \n13 kali gempa Guguran dengan amplitudo 2.0-12.0 mm dan lama gempa 40.0-180.0 detik. \n34 kali gempa Letusan/Erupsi dengan amplitudo 10.0-21.0 mm, dan lama gempa 50.0-150.0 detik. \n1 kali gempa Tektonik Jauh dengan amplitudo 5.0 mm, S-P 17.0 detik dan lama gempa 30.0 detik. ",
+          "sumber": {
+            "lembaga": "MAGMA Indonesia, PVMBG",
+            "judul": "Laporan 24 Jam Aktivitas Gunung Api Semeru. Tanggal 2021-12-04 pukul 00:00-24:00 WIB.",
+            "url": "https://magma.esdm.go.id/volcano/activity-report/428a9e7a-5479-48a2-b82f-d6ee26d8fe9a/detail",
+            "rujukanSnapshot": "61d33cc5042312146dad60311145f23763b4fabf333ad414539ccc757b4c82f8"
+          },
+          "diketahuiPada": "2021-12-04T17:00:00Z",
+          "jenisWaktu": "periode",
+          "periode": {
+            "mulai": "2021-12-03T17:00:00Z",
+            "selesai": "2021-12-04T17:00:00Z"
+          },
+          "waktuKejadian": "2021-12-04T17:00:00Z"
+        },
+        {
+          "id": "t6-ven-0412-2359",
+          "jenis": "peristiwa",
+          "teks": "Telah terjadi erupsi G. Semeru,Jawa Timur pada hari Sabtu, 04 Desember 2021, pukul 23:59 WIB. Visual letusan tidak teramati. Letusan ini terekam di seismogram dengan amplitudo maksimum 21.0 mm dan durasi sementara +/- 480.0 detik.",
+          "sumber": {
+            "lembaga": "MAGMA Indonesia, PVMBG",
+            "judul": "VEN Gunung Api Semeru 2021-12-04 23:59 WIB",
+            "url": "https://magma.esdm.go.id/volcano/eruption-notice/40cd6ae0-820f-4057-ae53-0cc3922f7086/detail",
+            "rujukanSnapshot": "50f270fea235c03c96bb68c9008c8fd4d6823bee6f82de910779658444803e89"
+          },
+          "diketahuiPada": "2021-12-04T17:29:00Z",
+          "catatanWaktu": "perkiraan: waktu kejadian + 30 menit (waktu terbit tidak tercatat)",
+          "jenisWaktu": "kejadian",
+          "waktuKejadian": "2021-12-04T16:59:00Z"
+        },
+        {
+          "id": "t6-ven-0512-0503",
+          "jenis": "peristiwa",
+          "teks": "Telah terjadi erupsi G. Semeru,Jawa Timur pada hari Minggu, 05 Desember 2021, pukul 05:03 WIB dengan tinggi kolom abu teramati ± 500 m di atas puncak (± 4176.0 m di atas permukaan laut). Kolom abu teramati berwarna putih dengan intensitas tebal ke arah utara dan tenggara. \n\nLetusan ini terekam di seismogram dengan amplitudo maksimum 10.0 mm dan durasi sementara +/- 201.0 detik.",
+          "sumber": {
+            "lembaga": "MAGMA Indonesia, PVMBG",
+            "judul": "VEN Gunung Api Semeru 2021-12-05 05:03 WIB",
+            "url": "https://magma.esdm.go.id/volcano/eruption-notice/eebaffbe-2eab-406a-92db-de09d6d1eb45/detail",
+            "rujukanSnapshot": "50f270fea235c03c96bb68c9008c8fd4d6823bee6f82de910779658444803e89"
+          },
+          "diketahuiPada": "2021-12-04T22:08:39Z",
+          "catatanWaktu": "perkiraan waktu terbit dari nama berkas foto VEN",
+          "jenisWaktu": "kejadian",
+          "waktuKejadian": "2021-12-04T22:03:00Z"
+        },
+        {
+          "id": "t6-var-0512-0006",
+          "jenis": "peristiwa",
+          "teks": "Laporan 6 Jam Aktivitas Gunung Api Semeru. Tanggal 2021-12-05 pukul 00:00-06:00 WIB.\nVisual: Gunung api terlihat jelas hingga tertutup Kabut 0-III.  Teramati asap kawah utama berwarna putih dengan intensitas tebal tinggi sekitar 300-500 meter dari puncak. \nKlimatologi: Cuaca cerah hingga mendung, angin lemah ke arah utara. Suhu udara sekitar 22.0&deg;C. \nGempa:\n1 kali gempa Awan Panas Guguran dengan amplitudo 10.0 mm dan lama gempa 201.0 detik. \n3 kali gempa Guguran dengan amplitudo 7.0-10.0 mm dan lama gempa 100.0-200.0 detik. \n1 kali gempa Letusan/Erupsi dengan amplitudo 14.0 mm, dan lama gempa 40.0 detik. \n2 kali gempa Hembusan dengan amplitudo 3.0-6.0 mm dan lama gempa 40.0-45.0 detik. ",
+          "sumber": {
+            "lembaga": "MAGMA Indonesia, PVMBG",
+            "judul": "Laporan 6 Jam Aktivitas Gunung Api Semeru. Tanggal 2021-12-05 pukul 00:00-06:00 WIB.",
+            "url": "https://magma.esdm.go.id/volcano/activity-report/4ffa663e-c6f8-4f8c-a22a-8a6d60a9c2a2/detail",
+            "rujukanSnapshot": "61d33cc5042312146dad60311145f23763b4fabf333ad414539ccc757b4c82f8"
+          },
+          "diketahuiPada": "2021-12-04T23:00:00Z",
+          "jenisWaktu": "periode",
+          "periode": {
+            "mulai": "2021-12-04T17:00:00Z",
+            "selesai": "2021-12-04T23:00:00Z"
+          },
+          "waktuKejadian": "2021-12-04T23:00:00Z"
+        },
+        {
+          "id": "t6-rek",
+          "jenis": "rekomendasi",
+          "teks": "1. Masyarakat/pengunjung/wisatawan tidak beraktivitas dalam radius 1 Km dari kawah/puncak G. Semeru dan jarak 5 Km arah bukaan kawah di sektor tenggara -  selatan, serta mewaspadai awan panas guguran, guguran lava, dan lahar di sepanjang aliran sungai/lembah yang berhulu di puncak G. Semeru. Radius dan jarak rekomendasi ini akan dievaluasi terus untuk antisipasi jika terjadi gejala perubahan ancaman bahaya.\n2. Agar Masyarakat menjauhi atau tidak beraktivitas di area terdampak material awan panas karena saat ini suhunya masih tinggi.\n3. Perlu diwaspadai  potensi luncuran di sepanjang lembah  jalur awan panas Besuk Kobokan.\n4. Mewaspadai ancaman lahar di  alur sungai/lembah yg berhulu di G. Semeru (mengingat banyaknya material vulkanik yg sudah terbentuk).",
+          "sumber": {
+            "lembaga": "MAGMA Indonesia, PVMBG",
+            "judul": "Rekomendasi dalam Laporan 6 Jam Aktivitas Gunung Api Semeru. Tanggal 2021-12-05 pukul 00:00-06:00 WIB.",
+            "url": "https://magma.esdm.go.id/volcano/activity-report/4ffa663e-c6f8-4f8c-a22a-8a6d60a9c2a2/detail",
+            "rujukanSnapshot": "61d33cc5042312146dad60311145f23763b4fabf333ad414539ccc757b4c82f8"
+          },
+          "diketahuiPada": "2021-12-04T23:00:00Z",
+          "jenisWaktu": "periode",
+          "periode": {
+            "mulai": "2021-12-04T17:00:00Z",
+            "selesai": "2021-12-04T23:00:00Z"
+          }
+        }
+      ],
+      "pertanyaan": "Minggu pagi. Rumahmu ada di dekat aliran Besuk Kobokan dan kamu ingin melihat keadaannya. Apa yang kamu lakukan?",
+      "pilihan": [
+        {
+          "id": "A",
+          "teks": "Pulang sekarang untuk melihat rumah."
+        },
+        {
+          "id": "B",
+          "teks": "Menunggu kabar dari perangkat desa atau BPBD sebelum pulang."
+        },
+        {
+          "id": "C",
+          "teks": "Membaca dulu laporan resmi terbaru, lalu memutuskan."
+        },
+        {
+          "id": "D",
+          "teks": "Tetap di tempat pengungsian hari ini."
+        }
+      ],
+      "timerDetik": 60,
+      "lapisan": [
+        "zona-rek-level2",
+        "alur-besuk-kobokan",
+        "kolom-abu-ven-0512-0503"
+      ],
+      "panduan": [
+        {
+          "id": "t6-pd-awanpanas",
+          "jenis": "info_saat_itu",
+          "teks": "1. Saat terjadi awan panas\nMasyarakat menjauhkan diri dari kawasan rawan bencana awan panas terutama di lembah sungai dan sekitarnya.",
+          "sumber": {
+            "lembaga": "Kementerian ESDM",
+            "judul": "Peraturan Menteri ESDM Nomor 15 Tahun 2011 tentang Pedoman Mitigasi Bencana Gunungapi, Gerakan Tanah, Gempa Bumi, dan Tsunami, Lampiran I, Lampiran I, bagian B angka 1",
+            "url": "https://jdih.esdm.go.id/storage/document/permen%20ESDM%2015%202011.pdf"
+          },
+          "diketahuiPada": "2011-09-09T16:59:59Z",
+          "jenisWaktu": "terbit",
+          "catatanWaktu": "ditetapkan dan diundangkan 9 September 2011; jam tidak tercantum"
+        },
+        {
+          "id": "t6-pd-mengungsi",
+          "jenis": "info_saat_itu",
+          "teks": "4) pada tingkat Awas, masyarakat segera mengungsi berdasarkan perintah dari pemerintah daerah sesuai rekomendasi teknis dari Kementerian Energi dan Sumber Daya Mineral.",
+          "sumber": {
+            "lembaga": "Kementerian ESDM",
+            "judul": "Peraturan Menteri ESDM Nomor 15 Tahun 2011 tentang Pedoman Mitigasi Bencana Gunungapi, Gerakan Tanah, Gempa Bumi, dan Tsunami, Lampiran I, Lampiran I, angka 5 huruf b butir 4) (kewaspadaan masyarakat di kawasan rawan bencana II)",
+            "url": "https://jdih.esdm.go.id/storage/document/permen%20ESDM%2015%202011.pdf"
+          },
+          "diketahuiPada": "2011-09-09T16:59:59Z",
+          "jenisWaktu": "terbit",
+          "catatanWaktu": "ditetapkan dan diundangkan 9 September 2011; jam tidak tercantum"
+        }
+      ],
+      "pertanyaanDiskusi": [
+        "Laporan mana yang baru terbit pagi ini? Apa isinya yang belum diketahui pada Sabtu sore?",
+        "Butir rekomendasi mana yang berkaitan dengan area yang terkena awan panas?",
+        "Siapa yang berwenang memberi rekomendasi teknis, dan siapa yang berwenang memerintahkan warga mengungsi?"
+      ]
+    }
+  ],
+  "debrief": {
+    "butir": [
+      {
+        "id": "d-pr428-kronologi",
+        "jenis": "terbit_kemudian",
+        "teks": "Pada 1 Desember 2021 terjadi awan panas guguran dengan jarak luncur 1700 m dari puncak, atau 700 m dari ujung aliran lava, dengan arah luncuran ke tenggara. Pasca kejadian awan panas guguran terjadi guguran lava dengan jarak dan arah luncur tidak teramati. Pada 4 Desember 2021 mulai pukul 13.30 WIB terekam getaran banjir, kemudianpada pukul 14.50WIB teramati awan panas guguran dengan jarak luncur 4 km dari puncak atau 2 km dari ujung aliran lava ke arah tenggara (Besuk Kobokan), tetapi hingga saat ini sebaran dan jarak luncur detail belum dapat dipastikan.",
+        "sumber": {
+          "lembaga": "Kementerian ESDM",
+          "judul": "Siaran Pers Nomor 428.Pers/04/SJI/2021: Aktivitas Vulkanik Gunung Semeru, Jawa Timur 4 Desember 2021",
+          "url": "https://www.esdm.go.id/id/media-center/arsip-berita/aktivitas-vulkanik-gunung-semeru-jawa-timur-4-desember-2021"
+        },
+        "diketahuiPada": "2021-12-05T16:59:59Z",
+        "jenisWaktu": "terbit",
+        "catatanWaktu": "jam terbit tidak tercantum di halaman sumber; dipakai akhir hari tayang (23.59 WIB)"
+      },
+      {
+        "id": "d-pr428-analisis",
+        "jenis": "terbit_kemudian",
+        "teks": "Pengamatan visual menunjukkan pemunculan guguran dan awan panas guguran dikibatkan oleh ketidakstabilan endapan lidah lava. Aktivitas yang terjadi pada 1 dan 4 Desember merupakan aktivitas permukaan (erupsi sekunder). Dari kegempaan tidak menunjukkan adanya kenaikkan jumlah dan jenis gempa yang berasosiasi dengan suplai magma/batuan segar ke permukaan.",
+        "sumber": {
+          "lembaga": "Kementerian ESDM",
+          "judul": "Siaran Pers Nomor 428.Pers/04/SJI/2021: Aktivitas Vulkanik Gunung Semeru, Jawa Timur 4 Desember 2021",
+          "url": "https://www.esdm.go.id/id/media-center/arsip-berita/aktivitas-vulkanik-gunung-semeru-jawa-timur-4-desember-2021"
+        },
+        "diketahuiPada": "2021-12-05T16:59:59Z",
+        "jenisWaktu": "terbit",
+        "catatanWaktu": "jam terbit tidak tercantum di halaman sumber; dipakai akhir hari tayang (23.59 WIB)"
+      },
+      {
+        "id": "d-pr431-wa",
+        "jenis": "terbit_kemudian",
+        "teks": "\"Sudah ada peningkatan (aktivitas Gunungapi Semeru) pada tanggal 1 Desember 2021. Sudah terjadi awan panas guguran dan hal ini sudah kami sampaikan kepada para stakeholder di daerah melalui grup WhatsApp. Selain itu pada 2 Desember 2021 kami juga mengeluarkan surat yang ditujukan kepada Kepala BNPB, Gubernur Jatim, Bupati Lumajang, dan Bupati Malang mengenai kondisi kekinian beserta imbauan yang kami sampaikan di dalam surat tersebut,\" jelas Kepala Pusat Vulkanologi dan Mitigasi Bencana Geologi (PVMBG) Andiani.",
+        "sumber": {
+          "lembaga": "Kementerian ESDM",
+          "judul": "Siaran Pers Nomor 431.Pers/04/SJI/2021: Pascaerupsi Gunungapi Semeru, Masyarakat Diimbau Beraktivitas di Luar Radius 1 Km dari Kawah dan 5 Km Arah Bukaan Kawah Sektor Selatan-Tenggara",
+          "url": "https://www.esdm.go.id/id/media-center/arsip-berita/pascaerupsi-gunungapi-semeru-masyarakat-diimbau-beraktivitas-di-luar-radius-1-km-dari-kawah-dan-5-km-arah-bukaan-kawah-sektor-selatan-tenggara"
+        },
+        "diketahuiPada": "2021-12-05T16:59:59Z",
+        "jenisWaktu": "terbit",
+        "catatanWaktu": "jam terbit tidak tercantum di halaman sumber; dipakai akhir hari tayang (23.59 WIB)"
+      },
+      {
+        "id": "d-pr431-pos",
+        "jenis": "terbit_kemudian",
+        "teks": "PVMBG melalui Pos Pengamatan Gunungapi Semeru melakukan pemantauan selama 24 jam dalam satu hari dan melaporkan hasil pengamatan tersebut setiap 6 jam. Hasil pengamatan tersebut juga disampaikan melalui grup WA yang beranggotakan Muspida, Pemerintah Daerah, penambang, relawan, tokoh masyarakat, dan BPBD setempat.",
+        "sumber": {
+          "lembaga": "Kementerian ESDM",
+          "judul": "Siaran Pers Nomor 431.Pers/04/SJI/2021: Pascaerupsi Gunungapi Semeru, Masyarakat Diimbau Beraktivitas di Luar Radius 1 Km dari Kawah dan 5 Km Arah Bukaan Kawah Sektor Selatan-Tenggara",
+          "url": "https://www.esdm.go.id/id/media-center/arsip-berita/pascaerupsi-gunungapi-semeru-masyarakat-diimbau-beraktivitas-di-luar-radius-1-km-dari-kawah-dan-5-km-arah-bukaan-kawah-sektor-selatan-tenggara"
+        },
+        "diketahuiPada": "2021-12-05T16:59:59Z",
+        "jenisWaktu": "terbit",
+        "catatanWaktu": "jam terbit tidak tercantum di halaman sumber; dipakai akhir hari tayang (23.59 WIB)"
+      },
+      {
+        "id": "d-bnpb09-lokasi",
+        "jenis": "terbit_kemudian",
+        "teks": "JAKARTA - Hari ke lima paska erupsi Gunung Semeru atau Kamis (9/12), tim gabungan terus melakukan upaya pencarian dan pertolongan lanjutan di beberapa lokasi seperti Curah Kobokan, Kajar Kuning, Tambang Satuhan/Kebondeli Utara, Kampung Renteng dan Kebondeli Selatan. Selain itu, tim lainnya juga terus melakukan pembersihan dan asesmen lanjutan yang difokuskan di Kamar Kajang, Desa Sumberwuluh.",
+        "sumber": {
+          "lembaga": "BNPB",
+          "judul": "[Update] - Hari Kelima Paska Erupsi Semeru, Tim Gabungan Temukan Total 43 Korban Meninggal Dunia",
+          "url": "https://www.bnpb.go.id/berita/-update-hari-kelima-paska-erupsi-semeru-tim-gabungan-temukan-total-43-korban-meninggal-dunia"
+        },
+        "diketahuiPada": "2021-12-09T09:02:00Z",
+        "jenisWaktu": "terbit"
+      },
+      {
+        "id": "d-bnpb09-korban",
+        "jenis": "terbit_kemudian",
+        "teks": "Rangkuman laporan dari tim pencarian dan pertolongan di lapangan per pukul 12.00 WIB, jumlah korban meninggal dari erupsi Gunung Semeru bertambah empat orang sehingga totalnya menjadi 43 orang. Sementara itu, warga luka-luka ada 104 orang, yang mana sebanyak 32 orang mengalami luka berat dan 82 lainnya luka sedang.",
+        "sumber": {
+          "lembaga": "BNPB",
+          "judul": "[Update] - Hari Kelima Paska Erupsi Semeru, Tim Gabungan Temukan Total 43 Korban Meninggal Dunia",
+          "url": "https://www.bnpb.go.id/berita/-update-hari-kelima-paska-erupsi-semeru-tim-gabungan-temukan-total-43-korban-meninggal-dunia"
+        },
+        "diketahuiPada": "2021-12-09T09:02:00Z",
+        "jenisWaktu": "terbit"
+      },
+      {
+        "id": "d-pr451-landaan",
+        "jenis": "terbit_kemudian",
+        "teks": "Pusat Vulkanologi dan Mitigasi Bencana Geologi (PVMBG), Badan Geologi Kementerian ESDM telah melakukan pemeriksaan lapangan untuk mengecek seberapa jauh dan daerah yang terdampak aliran Awan Panas Guguran (APG) dan lahar yang terjadi sejak tanggal 4 Desember 2021. Hasil pemeriksaan menunjukkan landaan awan panas mencapai 11 km serta landaan aliran lahar mencapai jarak 16 km dari puncak Gunung Semeru pada alur Sungai Besuk Kobokan dan mengalami overflow/meluber keluar dari jalur sungai karena material yang telah penuh mengisi Besuk Kobokan.",
+        "sumber": {
+          "lembaga": "Kementerian ESDM",
+          "judul": "Siaran Pers Nomor 451.Pers/04/SJI/2021: Kepala PVMBG : Waspadai Awan Panas, Erupsi Sekunder dan Lahar",
+          "url": "https://www.esdm.go.id/id/media-center/arsip-berita/kepala-pvmbg-waspadai-awan-panas-erupsi-sekunder-dan-lahar"
+        },
+        "diketahuiPada": "2021-12-11T16:59:59Z",
+        "jenisWaktu": "terbit",
+        "catatanWaktu": "jam terbit tidak tercantum di halaman sumber; dipakai akhir hari tayang (23.59 WIB)"
+      },
+      {
+        "id": "d-pr463-level3",
+        "jenis": "terbit_kemudian",
+        "teks": "Badan Geologi Kementerian Energi dan Sumber Daya Mineral (ESDM) menaikkan status Gunung Semeru, Kabupaten Lumajang, Jawa Timur, dari Level II (Waspada) menjadi Level III (Siaga) terhitung mulai tanggal 16 Desember 2021 pukul 23.00.",
+        "sumber": {
+          "lembaga": "Kementerian ESDM",
+          "judul": "Siaran Pers Nomor 463.Pers/04/SJI/2021: Status Gunung Semeru Naik Menjadi Level III (SIAGA), Jarak Rawan Bencana Diperluas",
+          "url": "https://www.esdm.go.id/id/media-center/arsip-berita/status-gunung-semeru-naik-menjadi-level-iii-siaga-jarak-rawan-bencana-diperluas"
+        },
+        "diketahuiPada": "2021-12-17T16:59:59Z",
+        "jenisWaktu": "terbit",
+        "catatanWaktu": "jam terbit tidak tercantum di halaman sumber; dipakai akhir hari tayang (23.59 WIB)"
+      },
+      {
+        "id": "d-ven-1812-status",
+        "jenis": "terbit_kemudian",
+        "teks": "Level III (Siaga)",
+        "sumber": {
+          "lembaga": "MAGMA Indonesia, PVMBG",
+          "judul": "Tingkat aktivitas dalam VEN Gunung Api Semeru 2021-12-18 18:42 WIB",
+          "url": "https://magma.esdm.go.id/volcano/eruption-notice/2654050a-e80e-4481-ab6f-ac09e59cbc7d/detail",
+          "rujukanSnapshot": "f33a3f55af714dc9b77c4ba1a60823f4f44f6f7330d2a613213a98969edb1806"
+        },
+        "diketahuiPada": "2021-12-18T12:12:00Z",
+        "catatanWaktu": "perkiraan: waktu kejadian + 30 menit (waktu terbit tidak tercatat)",
+        "jenisWaktu": "kejadian",
+        "waktuKejadian": "2021-12-18T11:42:00Z"
+      },
+      {
+        "id": "d-ven-1812-rek",
+        "jenis": "terbit_kemudian",
+        "teks": "1. Tidak melakukan aktivitas apapun di sektor tenggara di sepanjang Besuk Kobokan, sejauh 13 km dari puncak (pusat erupsi). Di luar jarak tersebut, masyarakat tidak melakukan aktivitas pada jarak 500 meter dari tepi sungai (sempadan sungai) di sepanjang Besuk Kobokan karena berpotensi terlanda perluasan awan panas dan aliran lahar hingga jarak 17 km dari puncak.\n2. Tidak beraktivitas dalam radius 5 Km dari kawah/puncak Gunung Api Semeru karena rawan terhadap bahaya lontaran batu (pijar).\n3. Mewaspadai potensi awan panas guguran (APG), guguran lava, dan lahar di sepanjang aliran sungai/lembah yang berhulu di puncak Gunung Api Semeru, terutama sepanjang Besuk Kobokan, Besuk Bang, Besuk Kembar, dan Besuk Sat serta potensi lahar pada sungai-sungai kecil yang merupakan anak sungai dari Besuk Kobokan.",
+        "sumber": {
+          "lembaga": "MAGMA Indonesia, PVMBG",
+          "judul": "Rekomendasi dalam VEN Gunung Api Semeru 2021-12-18 18:42 WIB",
+          "url": "https://magma.esdm.go.id/volcano/eruption-notice/2654050a-e80e-4481-ab6f-ac09e59cbc7d/detail",
+          "rujukanSnapshot": "f33a3f55af714dc9b77c4ba1a60823f4f44f6f7330d2a613213a98969edb1806"
+        },
+        "diketahuiPada": "2021-12-18T12:12:00Z",
+        "catatanWaktu": "perkiraan: waktu kejadian + 30 menit (waktu terbit tidak tercatat)",
+        "jenisWaktu": "kejadian",
+        "waktuKejadian": "2021-12-18T11:42:00Z"
+      },
+      {
+        "id": "d-pr22-krb",
+        "jenis": "terbit_kemudian",
+        "teks": "\"Dari pemetaan atau revisi yang kami lakukan memang ada perubahan-perubahan yang dahulu merupakan KRB II, sekarang berubah menjadi KRB III, dan ada daerah yang dahulunya bukan merupakan KRB sekarang berubah menjadi KRB II,\" jelasnya lagi.",
+        "sumber": {
+          "lembaga": "Kementerian ESDM",
+          "judul": "Siaran Pers Nomor 22.Pers/04/SJI/2022: Badan Geologi Terbitkan Pemutakhiran Peta Kawasan Rawan Bencana Gunung Api Semeru",
+          "url": "https://www.esdm.go.id/id/media-center/arsip-berita/badan-geologi-terbitkan-pemutakhiran-peta-kawasan-rawan-bencana-gunung-api-semeru"
+        },
+        "diketahuiPada": "2022-01-14T16:59:59Z",
+        "jenisWaktu": "terbit",
+        "catatanWaktu": "jam terbit tidak tercantum di halaman sumber; dipakai akhir hari tayang (23.59 WIB)"
+      }
+    ],
+    "lapisan": [
+      "zona-rek-level2",
+      "alur-besuk-kobokan",
+      "jalur-apg-4km-pr428",
+      "jalur-apg-11km-pr451",
+      "kolom-abu-ven-0512-0503",
+      "lokasi-bnpb-kamarkajang",
+      "lokasi-bnpb-kampung-renteng"
+    ],
+    "pertanyaanDiskusi": [
+      "Informasi mana yang tersedia saat itu, dan mana yang baru terbit kemudian?",
+      "Di tahap mana pilihan kelompok paling berbeda dari rekomendasi resmi yang berlaku? Apa yang membuat berbeda?",
+      "Apa yang ingin kamu ubah dari caramu mencari dan membaca informasi resmi gunung api?",
+      "Siapa saja yang perlu kamu hubungi di daerahmu bila status atau rekomendasi gunung api berubah?"
+    ]
+  },
+  "lapisanPeta": [
+    {
+      "id": "zona-rek-level2",
+      "jenis": "poligon",
+      "geojson": {
+        "type": "FeatureCollection",
+        "features": [
+          {
+            "type": "Feature",
+            "properties": {
+              "label": "perkiraan bentuk",
+              "bagian": "lingkaran",
+              "radiusKm": 1
+            },
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [
+                    112.92,
+                    -8.099007
+                  ],
+                  [
+                    112.91911,
+                    -8.09905
+                  ],
+                  [
+                    112.918228,
+                    -8.09918
+                  ],
+                  [
+                    112.917363,
+                    -8.099394
+                  ],
+                  [
+                    112.916524,
+                    -8.099691
+                  ],
+                  [
+                    112.915718,
+                    -8.100069
+                  ],
+                  [
+                    112.914953,
+                    -8.100522
+                  ],
+                  [
+                    112.914237,
+                    -8.101048
+                  ],
+                  [
+                    112.913577,
+                    -8.101641
+                  ],
+                  [
+                    112.912978,
+                    -8.102295
+                  ],
+                  [
+                    112.912447,
+                    -8.103004
+                  ],
+                  [
+                    112.911989,
+                    -8.103761
+                  ],
+                  [
+                    112.911608,
+                    -8.104558
+                  ],
+                  [
+                    112.911307,
+                    -8.105389
+                  ],
+                  [
+                    112.911091,
+                    -8.106245
+                  ],
+                  [
+                    112.91096,
+                    -8.107118
+                  ],
+                  [
+                    112.910916,
+                    -8.108
+                  ],
+                  [
+                    112.91096,
+                    -8.108881
+                  ],
+                  [
+                    112.911091,
+                    -8.109754
+                  ],
+                  [
+                    112.911307,
+                    -8.11061
+                  ],
+                  [
+                    112.911607,
+                    -8.111441
+                  ],
+                  [
+                    112.911989,
+                    -8.112239
+                  ],
+                  [
+                    112.912447,
+                    -8.112996
+                  ],
+                  [
+                    112.912978,
+                    -8.113705
+                  ],
+                  [
+                    112.913577,
+                    -8.114359
+                  ],
+                  [
+                    112.914237,
+                    -8.114952
+                  ],
+                  [
+                    112.914953,
+                    -8.115478
+                  ],
+                  [
+                    112.915718,
+                    -8.115931
+                  ],
+                  [
+                    112.916524,
+                    -8.116309
+                  ],
+                  [
+                    112.917363,
+                    -8.116606
+                  ],
+                  [
+                    112.918228,
+                    -8.11682
+                  ],
+                  [
+                    112.91911,
+                    -8.11695
+                  ],
+                  [
+                    112.92,
+                    -8.116993
+                  ],
+                  [
+                    112.92089,
+                    -8.11695
+                  ],
+                  [
+                    112.921772,
+                    -8.11682
+                  ],
+                  [
+                    112.922637,
+                    -8.116606
+                  ],
+                  [
+                    112.923476,
+                    -8.116309
+                  ],
+                  [
+                    112.924282,
+                    -8.115931
+                  ],
+                  [
+                    112.925047,
+                    -8.115478
+                  ],
+                  [
+                    112.925763,
+                    -8.114952
+                  ],
+                  [
+                    112.926423,
+                    -8.114359
+                  ],
+                  [
+                    112.927022,
+                    -8.113705
+                  ],
+                  [
+                    112.927553,
+                    -8.112996
+                  ],
+                  [
+                    112.928011,
+                    -8.112239
+                  ],
+                  [
+                    112.928393,
+                    -8.111441
+                  ],
+                  [
+                    112.928693,
+                    -8.11061
+                  ],
+                  [
+                    112.928909,
+                    -8.109754
+                  ],
+                  [
+                    112.92904,
+                    -8.108881
+                  ],
+                  [
+                    112.929084,
+                    -8.108
+                  ],
+                  [
+                    112.92904,
+                    -8.107118
+                  ],
+                  [
+                    112.928909,
+                    -8.106245
+                  ],
+                  [
+                    112.928693,
+                    -8.105389
+                  ],
+                  [
+                    112.928392,
+                    -8.104558
+                  ],
+                  [
+                    112.928011,
+                    -8.103761
+                  ],
+                  [
+                    112.927553,
+                    -8.103004
+                  ],
+                  [
+                    112.927022,
+                    -8.102295
+                  ],
+                  [
+                    112.926423,
+                    -8.101641
+                  ],
+                  [
+                    112.925763,
+                    -8.101048
+                  ],
+                  [
+                    112.925047,
+                    -8.100522
+                  ],
+                  [
+                    112.924282,
+                    -8.100069
+                  ],
+                  [
+                    112.923476,
+                    -8.099691
+                  ],
+                  [
+                    112.922637,
+                    -8.099394
+                  ],
+                  [
+                    112.921772,
+                    -8.09918
+                  ],
+                  [
+                    112.92089,
+                    -8.09905
+                  ],
+                  [
+                    112.92,
+                    -8.099007
+                  ]
+                ]
+              ]
+            }
+          },
+          {
+            "type": "Feature",
+            "properties": {
+              "label": "perkiraan bentuk",
+              "bagian": "sektor",
+              "radiusKm": 5,
+              "bearingDari": 135,
+              "bearingKe": 180
+            },
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [
+                    112.92,
+                    -8.108
+                  ],
+                  [
+                    112.952119,
+                    -8.139795
+                  ],
+                  [
+                    112.951723,
+                    -8.140182
+                  ],
+                  [
+                    112.951321,
+                    -8.140565
+                  ],
+                  [
+                    112.950915,
+                    -8.140943
+                  ],
+                  [
+                    112.950505,
+                    -8.141316
+                  ],
+                  [
+                    112.950089,
+                    -8.141685
+                  ],
+                  [
+                    112.94967,
+                    -8.142048
+                  ],
+                  [
+                    112.949245,
+                    -8.142405
+                  ],
+                  [
+                    112.948817,
+                    -8.142758
+                  ],
+                  [
+                    112.948384,
+                    -8.143106
+                  ],
+                  [
+                    112.947946,
+                    -8.143448
+                  ],
+                  [
+                    112.947505,
+                    -8.143785
+                  ],
+                  [
+                    112.947059,
+                    -8.144116
+                  ],
+                  [
+                    112.946609,
+                    -8.144442
+                  ],
+                  [
+                    112.946156,
+                    -8.144763
+                  ],
+                  [
+                    112.945698,
+                    -8.145078
+                  ],
+                  [
+                    112.945236,
+                    -8.145387
+                  ],
+                  [
+                    112.944771,
+                    -8.145691
+                  ],
+                  [
+                    112.944302,
+                    -8.145989
+                  ],
+                  [
+                    112.943829,
+                    -8.146281
+                  ],
+                  [
+                    112.943353,
+                    -8.146568
+                  ],
+                  [
+                    112.942873,
+                    -8.146849
+                  ],
+                  [
+                    112.94239,
+                    -8.147124
+                  ],
+                  [
+                    112.941903,
+                    -8.147393
+                  ],
+                  [
+                    112.941413,
+                    -8.147656
+                  ],
+                  [
+                    112.94092,
+                    -8.147913
+                  ],
+                  [
+                    112.940423,
+                    -8.148164
+                  ],
+                  [
+                    112.939924,
+                    -8.148409
+                  ],
+                  [
+                    112.939422,
+                    -8.148648
+                  ],
+                  [
+                    112.938916,
+                    -8.148881
+                  ],
+                  [
+                    112.938408,
+                    -8.149108
+                  ],
+                  [
+                    112.937897,
+                    -8.149328
+                  ],
+                  [
+                    112.937383,
+                    -8.149543
+                  ],
+                  [
+                    112.936867,
+                    -8.149751
+                  ],
+                  [
+                    112.936348,
+                    -8.149953
+                  ],
+                  [
+                    112.935827,
+                    -8.150148
+                  ],
+                  [
+                    112.935303,
+                    -8.150337
+                  ],
+                  [
+                    112.934777,
+                    -8.15052
+                  ],
+                  [
+                    112.934249,
+                    -8.150696
+                  ],
+                  [
+                    112.933719,
+                    -8.150866
+                  ],
+                  [
+                    112.933186,
+                    -8.15103
+                  ],
+                  [
+                    112.932652,
+                    -8.151187
+                  ],
+                  [
+                    112.932115,
+                    -8.151337
+                  ],
+                  [
+                    112.931577,
+                    -8.151481
+                  ],
+                  [
+                    112.931037,
+                    -8.151618
+                  ],
+                  [
+                    112.930496,
+                    -8.151749
+                  ],
+                  [
+                    112.929953,
+                    -8.151873
+                  ],
+                  [
+                    112.929408,
+                    -8.151991
+                  ],
+                  [
+                    112.928862,
+                    -8.152102
+                  ],
+                  [
+                    112.928315,
+                    -8.152206
+                  ],
+                  [
+                    112.927766,
+                    -8.152304
+                  ],
+                  [
+                    112.927216,
+                    -8.152395
+                  ],
+                  [
+                    112.926665,
+                    -8.152479
+                  ],
+                  [
+                    112.926113,
+                    -8.152557
+                  ],
+                  [
+                    112.925561,
+                    -8.152628
+                  ],
+                  [
+                    112.925007,
+                    -8.152692
+                  ],
+                  [
+                    112.924452,
+                    -8.152749
+                  ],
+                  [
+                    112.923897,
+                    -8.1528
+                  ],
+                  [
+                    112.923342,
+                    -8.152844
+                  ],
+                  [
+                    112.922786,
+                    -8.152881
+                  ],
+                  [
+                    112.922229,
+                    -8.152912
+                  ],
+                  [
+                    112.921672,
+                    -8.152936
+                  ],
+                  [
+                    112.921115,
+                    -8.152952
+                  ],
+                  [
+                    112.920557,
+                    -8.152963
+                  ],
+                  [
+                    112.92,
+                    -8.152966
+                  ],
+                  [
+                    112.92,
+                    -8.108
+                  ]
+                ]
+              ]
+            }
+          }
+        ]
+      },
+      "label": "Zona rekomendasi: radius 1 km dan 5 km arah bukaan kawah sektor tenggara - selatan (sudut 135°–180° dipilih tim)",
+      "sumber": {
+        "lembaga": "MAGMA Indonesia, PVMBG",
+        "judul": "Rekomendasi dalam Laporan 24 Jam Aktivitas Gunung Api Semeru. Tanggal 2021-12-03 pukul 00:00-24:00 WIB.",
+        "url": "https://magma.esdm.go.id/volcano/activity-report/7fc9eb19-6e67-4502-a538-b6e4717e4f37/detail",
+        "rujukanSnapshot": "61d33cc5042312146dad60311145f23763b4fabf333ad414539ccc757b4c82f8"
+      },
+      "ilustrasi": true
+    },
+    {
+      "id": "alur-besuk-kobokan",
+      "jenis": "garis",
+      "geojson": {
+        "type": "Feature",
+        "properties": {},
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              112.92,
+              -8.108
+            ],
+            [
+              112.935626,
+              -8.125604
+            ],
+            [
+              112.943338,
+              -8.131733
+            ],
+            [
+              112.944846,
+              -8.13267
+            ],
+            [
+              112.946998,
+              -8.13379
+            ],
+            [
+              112.947864,
+              -8.134255
+            ],
+            [
+              112.947981,
+              -8.134332
+            ],
+            [
+              112.948101,
+              -8.134547
+            ],
+            [
+              112.948385,
+              -8.135051
+            ],
+            [
+              112.948556,
+              -8.135295
+            ],
+            [
+              112.948841,
+              -8.135375
+            ],
+            [
+              112.94957,
+              -8.135723
+            ],
+            [
+              112.950289,
+              -8.136356
+            ],
+            [
+              112.950622,
+              -8.136666
+            ],
+            [
+              112.951233,
+              -8.136849
+            ],
+            [
+              112.95184,
+              -8.137237
+            ],
+            [
+              112.952161,
+              -8.13742
+            ],
+            [
+              112.952532,
+              -8.137497
+            ],
+            [
+              112.952961,
+              -8.1376
+            ],
+            [
+              112.953389,
+              -8.137713
+            ],
+            [
+              112.953999,
+              -8.13798
+            ],
+            [
+              112.95406,
+              -8.138068
+            ],
+            [
+              112.954597,
+              -8.138203
+            ],
+            [
+              112.954774,
+              -8.138317
+            ],
+            [
+              112.954895,
+              -8.138535
+            ],
+            [
+              112.955096,
+              -8.139148
+            ],
+            [
+              112.955552,
+              -8.139467
+            ],
+            [
+              112.955758,
+              -8.139539
+            ],
+            [
+              112.955841,
+              -8.139718
+            ],
+            [
+              112.955902,
+              -8.139759
+            ],
+            [
+              112.955997,
+              -8.139721
+            ],
+            [
+              112.956234,
+              -8.139736
+            ],
+            [
+              112.956641,
+              -8.139727
+            ],
+            [
+              112.956984,
+              -8.139807
+            ],
+            [
+              112.957495,
+              -8.139997
+            ],
+            [
+              112.957952,
+              -8.140366
+            ],
+            [
+              112.958462,
+              -8.140622
+            ],
+            [
+              112.958926,
+              -8.140947
+            ],
+            [
+              112.959098,
+              -8.141172
+            ],
+            [
+              112.959308,
+              -8.141304
+            ],
+            [
+              112.95947,
+              -8.141633
+            ],
+            [
+              112.959591,
+              -8.141772
+            ],
+            [
+              112.961562,
+              -8.142766
+            ],
+            [
+              112.962874,
+              -8.14345
+            ],
+            [
+              112.965857,
+              -8.145457
+            ],
+            [
+              112.967193,
+              -8.146754
+            ],
+            [
+              112.967799,
+              -8.147793
+            ],
+            [
+              112.968817,
+              -8.148875
+            ],
+            [
+              112.970116,
+              -8.150021
+            ],
+            [
+              112.970964,
+              -8.14996
+            ],
+            [
+              112.974848,
+              -8.151203
+            ],
+            [
+              112.976074,
+              -8.151811
+            ],
+            [
+              112.976713,
+              -8.153329
+            ],
+            [
+              112.977473,
+              -8.154619
+            ],
+            [
+              112.978683,
+              -8.155424
+            ],
+            [
+              112.979662,
+              -8.156476
+            ],
+            [
+              112.980553,
+              -8.157259
+            ],
+            [
+              112.980831,
+              -8.157829
+            ],
+            [
+              112.981062,
+              -8.158009
+            ],
+            [
+              112.982057,
+              -8.158987
+            ],
+            [
+              112.982982,
+              -8.16001
+            ],
+            [
+              112.983608,
+              -8.160872
+            ],
+            [
+              112.984457,
+              -8.161409
+            ],
+            [
+              112.985576,
+              -8.161642
+            ],
+            [
+              112.9868,
+              -8.161953
+            ],
+            [
+              112.987159,
+              -8.162367
+            ],
+            [
+              112.987317,
+              -8.162577
+            ],
+            [
+              112.987454,
+              -8.16271
+            ],
+            [
+              112.987644,
+              -8.162941
+            ],
+            [
+              112.988543,
+              -8.164207
+            ],
+            [
+              112.988867,
+              -8.164465
+            ],
+            [
+              112.989589,
+              -8.165118
+            ],
+            [
+              112.989967,
+              -8.165354
+            ],
+            [
+              112.990657,
+              -8.166021
+            ],
+            [
+              112.991029,
+              -8.166488
+            ],
+            [
+              112.991276,
+              -8.166745
+            ],
+            [
+              112.991464,
+              -8.166894
+            ],
+            [
+              112.991727,
+              -8.167069
+            ],
+            [
+              112.992668,
+              -8.167645
+            ],
+            [
+              112.993049,
+              -8.167855
+            ],
+            [
+              112.993816,
+              -8.168492
+            ],
+            [
+              112.993956,
+              -8.16867
+            ],
+            [
+              112.994055,
+              -8.168891
+            ],
+            [
+              112.994489,
+              -8.16923
+            ],
+            [
+              112.994766,
+              -8.169366
+            ],
+            [
+              112.994969,
+              -8.169562
+            ],
+            [
+              112.995211,
+              -8.169727
+            ],
+            [
+              112.995348,
+              -8.170414
+            ],
+            [
+              112.995632,
+              -8.17073
+            ],
+            [
+              112.995911,
+              -8.170993
+            ],
+            [
+              112.996388,
+              -8.171745
+            ],
+            [
+              112.996565,
+              -8.17188
+            ],
+            [
+              112.996885,
+              -8.17197
+            ],
+            [
+              112.997096,
+              -8.171899
+            ],
+            [
+              112.997351,
+              -8.172021
+            ],
+            [
+              112.997684,
+              -8.172337
+            ],
+            [
+              112.999873,
+              -8.173616
+            ],
+            [
+              113.000248,
+              -8.173691
+            ],
+            [
+              113.000656,
+              -8.17377
+            ],
+            [
+              113.000898,
+              -8.173813
+            ],
+            [
+              113.001224,
+              -8.173871
+            ],
+            [
+              113.001707,
+              -8.17393
+            ],
+            [
+              113.002088,
+              -8.174169
+            ],
+            [
+              113.00249,
+              -8.174402
+            ],
+            [
+              113.002828,
+              -8.174689
+            ],
+            [
+              113.003236,
+              -8.175124
+            ],
+            [
+              113.003547,
+              -8.175294
+            ],
+            [
+              113.00418,
+              -8.176027
+            ],
+            [
+              113.004497,
+              -8.176255
+            ],
+            [
+              113.00477,
+              -8.176431
+            ],
+            [
+              113.005178,
+              -8.176569
+            ],
+            [
+              113.005902,
+              -8.176871
+            ],
+            [
+              113.006412,
+              -8.177052
+            ],
+            [
+              113.006809,
+              -8.1771
+            ],
+            [
+              113.007254,
+              -8.177148
+            ],
+            [
+              113.007506,
+              -8.177155
+            ],
+            [
+              113.007951,
+              -8.177317
+            ],
+            [
+              113.008802,
+              -8.177493
+            ],
+            [
+              113.009338,
+              -8.177594
+            ],
+            [
+              113.009781,
+              -8.177795
+            ],
+            [
+              113.010609,
+              -8.178109
+            ],
+            [
+              113.010896,
+              -8.178156
+            ],
+            [
+              113.011119,
+              -8.178143
+            ],
+            [
+              113.011218,
+              -8.178071
+            ],
+            [
+              113.011452,
+              -8.177899
+            ],
+            [
+              113.011575,
+              -8.177777
+            ],
+            [
+              113.0118,
+              -8.177509
+            ],
+            [
+              113.011932,
+              -8.177223
+            ],
+            [
+              113.011953,
+              -8.177197
+            ],
+            [
+              113.012228,
+              -8.177178
+            ],
+            [
+              113.012566,
+              -8.177129
+            ],
+            [
+              113.012777,
+              -8.177074
+            ],
+            [
+              113.013343,
+              -8.177161
+            ],
+            [
+              113.013474,
+              -8.177214
+            ],
+            [
+              113.013552,
+              -8.177368
+            ],
+            [
+              113.013581,
+              -8.177536
+            ],
+            [
+              113.013605,
+              -8.177601
+            ],
+            [
+              113.013638,
+              -8.177641
+            ],
+            [
+              113.013744,
+              -8.177714
+            ],
+            [
+              113.013803,
+              -8.177718
+            ],
+            [
+              113.013923,
+              -8.177728
+            ],
+            [
+              113.013998,
+              -8.177732
+            ],
+            [
+              113.014146,
+              -8.177738
+            ],
+            [
+              113.014232,
+              -8.177766
+            ],
+            [
+              113.014411,
+              -8.177853
+            ],
+            [
+              113.014606,
+              -8.177844
+            ],
+            [
+              113.014736,
+              -8.177797
+            ],
+            [
+              113.014829,
+              -8.177737
+            ],
+            [
+              113.014888,
+              -8.177628
+            ],
+            [
+              113.014916,
+              -8.177554
+            ],
+            [
+              113.015003,
+              -8.177321
+            ],
+            [
+              113.015065,
+              -8.177227
+            ],
+            [
+              113.015263,
+              -8.177204
+            ],
+            [
+              113.015408,
+              -8.177258
+            ],
+            [
+              113.015568,
+              -8.177338
+            ],
+            [
+              113.015712,
+              -8.177382
+            ],
+            [
+              113.015836,
+              -8.177373
+            ],
+            [
+              113.016001,
+              -8.177372
+            ],
+            [
+              113.016198,
+              -8.177447
+            ],
+            [
+              113.016277,
+              -8.177681
+            ],
+            [
+              113.016206,
+              -8.177866
+            ],
+            [
+              113.016116,
+              -8.177943
+            ],
+            [
+              113.015974,
+              -8.178093
+            ],
+            [
+              113.015759,
+              -8.178425
+            ],
+            [
+              113.015715,
+              -8.178549
+            ],
+            [
+              113.015722,
+              -8.178703
+            ],
+            [
+              113.015766,
+              -8.178934
+            ],
+            [
+              113.01599,
+              -8.17912
+            ],
+            [
+              113.016076,
+              -8.179251
+            ],
+            [
+              113.016139,
+              -8.179412
+            ],
+            [
+              113.016332,
+              -8.179659
+            ],
+            [
+              113.01645,
+              -8.179654
+            ],
+            [
+              113.016538,
+              -8.17963
+            ],
+            [
+              113.016693,
+              -8.179557
+            ],
+            [
+              113.016956,
+              -8.179428
+            ],
+            [
+              113.017363,
+              -8.179567
+            ],
+            [
+              113.017433,
+              -8.179719
+            ],
+            [
+              113.017477,
+              -8.179966
+            ],
+            [
+              113.017433,
+              -8.180092
+            ],
+            [
+              113.017308,
+              -8.180177
+            ],
+            [
+              113.017143,
+              -8.180219
+            ],
+            [
+              113.017048,
+              -8.180229
+            ],
+            [
+              113.016895,
+              -8.180266
+            ],
+            [
+              113.016758,
+              -8.180393
+            ],
+            [
+              113.016787,
+              -8.18066
+            ],
+            [
+              113.016903,
+              -8.180737
+            ],
+            [
+              113.017147,
+              -8.180922
+            ],
+            [
+              113.017287,
+              -8.181016
+            ],
+            [
+              113.017466,
+              -8.181334
+            ],
+            [
+              113.017737,
+              -8.181695
+            ],
+            [
+              113.017884,
+              -8.181806
+            ],
+            [
+              113.01802,
+              -8.181745
+            ],
+            [
+              113.018113,
+              -8.181705
+            ],
+            [
+              113.018254,
+              -8.181729
+            ],
+            [
+              113.018348,
+              -8.181742
+            ],
+            [
+              113.018506,
+              -8.18173
+            ],
+            [
+              113.019014,
+              -8.181617
+            ],
+            [
+              113.019187,
+              -8.181721
+            ],
+            [
+              113.019219,
+              -8.181698
+            ],
+            [
+              113.019237,
+              -8.181628
+            ],
+            [
+              113.019331,
+              -8.181297
+            ],
+            [
+              113.019713,
+              -8.181215
+            ],
+            [
+              113.019921,
+              -8.181285
+            ],
+            [
+              113.020308,
+              -8.181466
+            ],
+            [
+              113.020716,
+              -8.181523
+            ],
+            [
+              113.021856,
+              -8.181581
+            ],
+            [
+              113.022626,
+              -8.18194
+            ],
+            [
+              113.023017,
+              -8.182134
+            ],
+            [
+              113.024214,
+              -8.182285
+            ],
+            [
+              113.024841,
+              -8.182473
+            ],
+            [
+              113.025702,
+              -8.182983
+            ],
+            [
+              113.027644,
+              -8.184666
+            ],
+            [
+              113.028524,
+              -8.185399
+            ],
+            [
+              113.030047,
+              -8.186811
+            ],
+            [
+              113.03056,
+              -8.187202
+            ],
+            [
+              113.031367,
+              -8.188192
+            ],
+            [
+              113.031887,
+              -8.188999
+            ],
+            [
+              113.032365,
+              -8.190072
+            ],
+            [
+              113.032724,
+              -8.190544
+            ],
+            [
+              113.033427,
+              -8.191659
+            ],
+            [
+              113.033717,
+              -8.192349
+            ],
+            [
+              113.033958,
+              -8.192928
+            ],
+            [
+              113.034031,
+              -8.1933
+            ],
+            [
+              113.03398,
+              -8.193685
+            ],
+            [
+              113.03388,
+              -8.194126
+            ]
+          ]
+        }
+      },
+      "label": "Alur Besuk Kobokan (garis OSM; ruas puncak–hulu alur digambar lurus)",
+      "sumber": {
+        "lembaga": "OpenStreetMap",
+        "judul": "Data OpenStreetMap (© kontributor OpenStreetMap, ODbL), diambil 11 Des 2026",
+        "url": "https://www.openstreetmap.org/copyright"
+      },
+      "ilustrasi": true
+    },
+    {
+      "id": "jalur-apg-4km-pr428",
+      "jenis": "garis",
+      "geojson": {
+        "type": "Feature",
+        "properties": {
+          "label": "ilustrasi",
+          "panjangKm": 4
+        },
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              112.92,
+              -8.108
+            ],
+            [
+              112.935626,
+              -8.125604
+            ],
+            [
+              112.943338,
+              -8.131733
+            ],
+            [
+              112.944846,
+              -8.13267
+            ],
+            [
+              112.945727,
+              -8.133128
+            ]
+          ]
+        }
+      },
+      "label": "Jarak luncur awan panas 4 km dari puncak, angka sementara ESDM PR 428 (terbit kemudian)",
+      "sumber": {
+        "lembaga": "Kementerian ESDM",
+        "judul": "Siaran Pers Nomor 428.Pers/04/SJI/2021: Aktivitas Vulkanik Gunung Semeru, Jawa Timur 4 Desember 2021",
+        "url": "https://www.esdm.go.id/id/media-center/arsip-berita/aktivitas-vulkanik-gunung-semeru-jawa-timur-4-desember-2021"
+      },
+      "ilustrasi": true
+    },
+    {
+      "id": "jalur-apg-11km-pr451",
+      "jenis": "garis",
+      "geojson": {
+        "type": "Feature",
+        "properties": {
+          "label": "ilustrasi",
+          "panjangKm": 11
+        },
+        "geometry": {
+          "type": "LineString",
+          "coordinates": [
+            [
+              112.92,
+              -8.108
+            ],
+            [
+              112.935626,
+              -8.125604
+            ],
+            [
+              112.943338,
+              -8.131733
+            ],
+            [
+              112.944846,
+              -8.13267
+            ],
+            [
+              112.946998,
+              -8.13379
+            ],
+            [
+              112.947864,
+              -8.134255
+            ],
+            [
+              112.947981,
+              -8.134332
+            ],
+            [
+              112.948101,
+              -8.134547
+            ],
+            [
+              112.948385,
+              -8.135051
+            ],
+            [
+              112.948556,
+              -8.135295
+            ],
+            [
+              112.948841,
+              -8.135375
+            ],
+            [
+              112.94957,
+              -8.135723
+            ],
+            [
+              112.950289,
+              -8.136356
+            ],
+            [
+              112.950622,
+              -8.136666
+            ],
+            [
+              112.951233,
+              -8.136849
+            ],
+            [
+              112.95184,
+              -8.137237
+            ],
+            [
+              112.952161,
+              -8.13742
+            ],
+            [
+              112.952532,
+              -8.137497
+            ],
+            [
+              112.952961,
+              -8.1376
+            ],
+            [
+              112.953389,
+              -8.137713
+            ],
+            [
+              112.953999,
+              -8.13798
+            ],
+            [
+              112.95406,
+              -8.138068
+            ],
+            [
+              112.954597,
+              -8.138203
+            ],
+            [
+              112.954774,
+              -8.138317
+            ],
+            [
+              112.954895,
+              -8.138535
+            ],
+            [
+              112.955096,
+              -8.139148
+            ],
+            [
+              112.955552,
+              -8.139467
+            ],
+            [
+              112.955758,
+              -8.139539
+            ],
+            [
+              112.955841,
+              -8.139718
+            ],
+            [
+              112.955902,
+              -8.139759
+            ],
+            [
+              112.955997,
+              -8.139721
+            ],
+            [
+              112.956234,
+              -8.139736
+            ],
+            [
+              112.956641,
+              -8.139727
+            ],
+            [
+              112.956984,
+              -8.139807
+            ],
+            [
+              112.957495,
+              -8.139997
+            ],
+            [
+              112.957952,
+              -8.140366
+            ],
+            [
+              112.958462,
+              -8.140622
+            ],
+            [
+              112.958926,
+              -8.140947
+            ],
+            [
+              112.959098,
+              -8.141172
+            ],
+            [
+              112.959308,
+              -8.141304
+            ],
+            [
+              112.95947,
+              -8.141633
+            ],
+            [
+              112.959591,
+              -8.141772
+            ],
+            [
+              112.961562,
+              -8.142766
+            ],
+            [
+              112.962874,
+              -8.14345
+            ],
+            [
+              112.965857,
+              -8.145457
+            ],
+            [
+              112.967193,
+              -8.146754
+            ],
+            [
+              112.967799,
+              -8.147793
+            ],
+            [
+              112.968817,
+              -8.148875
+            ],
+            [
+              112.970116,
+              -8.150021
+            ],
+            [
+              112.970964,
+              -8.14996
+            ],
+            [
+              112.974848,
+              -8.151203
+            ],
+            [
+              112.976074,
+              -8.151811
+            ],
+            [
+              112.976713,
+              -8.153329
+            ],
+            [
+              112.977473,
+              -8.154619
+            ],
+            [
+              112.978683,
+              -8.155424
+            ],
+            [
+              112.979662,
+              -8.156476
+            ],
+            [
+              112.980553,
+              -8.157259
+            ],
+            [
+              112.980831,
+              -8.157829
+            ],
+            [
+              112.981062,
+              -8.158009
+            ],
+            [
+              112.982057,
+              -8.158987
+            ],
+            [
+              112.982982,
+              -8.16001
+            ],
+            [
+              112.983608,
+              -8.160872
+            ],
+            [
+              112.984457,
+              -8.161409
+            ],
+            [
+              112.985576,
+              -8.161642
+            ],
+            [
+              112.9868,
+              -8.161953
+            ],
+            [
+              112.987159,
+              -8.162367
+            ],
+            [
+              112.987317,
+              -8.162577
+            ],
+            [
+              112.987454,
+              -8.16271
+            ],
+            [
+              112.987644,
+              -8.162941
+            ],
+            [
+              112.988543,
+              -8.164207
+            ],
+            [
+              112.988867,
+              -8.164465
+            ],
+            [
+              112.989589,
+              -8.165118
+            ],
+            [
+              112.989967,
+              -8.165354
+            ],
+            [
+              112.990657,
+              -8.166021
+            ],
+            [
+              112.991029,
+              -8.166488
+            ],
+            [
+              112.991276,
+              -8.166745
+            ],
+            [
+              112.991464,
+              -8.166894
+            ],
+            [
+              112.991727,
+              -8.167069
+            ],
+            [
+              112.992668,
+              -8.167645
+            ],
+            [
+              112.993049,
+              -8.167855
+            ],
+            [
+              112.993816,
+              -8.168492
+            ],
+            [
+              112.993956,
+              -8.16867
+            ],
+            [
+              112.994055,
+              -8.168891
+            ],
+            [
+              112.994489,
+              -8.16923
+            ],
+            [
+              112.994729,
+              -8.169348
+            ]
+          ]
+        }
+      },
+      "label": "Landaan awan panas 11 km, hasil pemeriksaan lapangan ESDM PR 451, 11 Des 2021 (terbit kemudian)",
+      "sumber": {
+        "lembaga": "Kementerian ESDM",
+        "judul": "Siaran Pers Nomor 451.Pers/04/SJI/2021: Kepala PVMBG : Waspadai Awan Panas, Erupsi Sekunder dan Lahar",
+        "url": "https://www.esdm.go.id/id/media-center/arsip-berita/kepala-pvmbg-waspadai-awan-panas-erupsi-sekunder-dan-lahar"
+      },
+      "ilustrasi": true
+    },
+    {
+      "id": "kolom-abu-ven-0512-0503",
+      "jenis": "kolom",
+      "geojson": {
+        "type": "FeatureCollection",
+        "features": [
+          {
+            "type": "Feature",
+            "properties": {
+              "tinggiM": 500
+            },
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [
+                  [
+                    112.92,
+                    -8.105302
+                  ],
+                  [
+                    112.919468,
+                    -8.105354
+                  ],
+                  [
+                    112.918957,
+                    -8.105507
+                  ],
+                  [
+                    112.918486,
+                    -8.105757
+                  ],
+                  [
+                    112.918073,
+                    -8.106092
+                  ],
+                  [
+                    112.917734,
+                    -8.106501
+                  ],
+                  [
+                    112.917482,
+                    -8.106968
+                  ],
+                  [
+                    112.917327,
+                    -8.107474
+                  ],
+                  [
+                    112.917275,
+                    -8.108
+                  ],
+                  [
+                    112.917327,
+                    -8.108526
+                  ],
+                  [
+                    112.917482,
+                    -8.109032
+                  ],
+                  [
+                    112.917734,
+                    -8.109499
+                  ],
+                  [
+                    112.918073,
+                    -8.109908
+                  ],
+                  [
+                    112.918486,
+                    -8.110243
+                  ],
+                  [
+                    112.918957,
+                    -8.110493
+                  ],
+                  [
+                    112.919468,
+                    -8.110646
+                  ],
+                  [
+                    112.92,
+                    -8.110698
+                  ],
+                  [
+                    112.920532,
+                    -8.110646
+                  ],
+                  [
+                    112.921043,
+                    -8.110493
+                  ],
+                  [
+                    112.921514,
+                    -8.110243
+                  ],
+                  [
+                    112.921927,
+                    -8.109908
+                  ],
+                  [
+                    112.922266,
+                    -8.109499
+                  ],
+                  [
+                    112.922518,
+                    -8.109032
+                  ],
+                  [
+                    112.922673,
+                    -8.108526
+                  ],
+                  [
+                    112.922725,
+                    -8.108
+                  ],
+                  [
+                    112.922673,
+                    -8.107474
+                  ],
+                  [
+                    112.922518,
+                    -8.106968
+                  ],
+                  [
+                    112.922266,
+                    -8.106501
+                  ],
+                  [
+                    112.921927,
+                    -8.106092
+                  ],
+                  [
+                    112.921514,
+                    -8.105757
+                  ],
+                  [
+                    112.921043,
+                    -8.105507
+                  ],
+                  [
+                    112.920532,
+                    -8.105354
+                  ],
+                  [
+                    112.92,
+                    -8.105302
+                  ]
+                ]
+              ]
+            }
+          }
+        ]
+      },
+      "label": "Kolom abu ±500 m di atas puncak, VEN 5 Des 2021 05.03 WIB",
+      "sumber": {
+        "lembaga": "MAGMA Indonesia, PVMBG",
+        "judul": "VEN Gunung Api Semeru 2021-12-05 05:03 WIB",
+        "url": "https://magma.esdm.go.id/volcano/eruption-notice/eebaffbe-2eab-406a-92db-de09d6d1eb45/detail",
+        "rujukanSnapshot": "50f270fea235c03c96bb68c9008c8fd4d6823bee6f82de910779658444803e89"
+      },
+      "ilustrasi": true
+    },
+    {
+      "id": "lokasi-bnpb-kamarkajang",
+      "jenis": "titik",
+      "geojson": {
+        "type": "FeatureCollection",
+        "features": [
+          {
+            "type": "Feature",
+            "properties": {
+              "nama": "Kamarkajang"
+            },
+            "geometry": {
+              "type": "Point",
+              "coordinates": [
+                113.028891,
+                -8.176212
+              ]
+            }
+          }
+        ]
+      },
+      "label": "Kamar Kajang, Desa Sumberwuluh: lokasi pembersihan dan asesmen BNPB 9 Des 2021 (titik dusun dari OSM)",
+      "sumber": {
+        "lembaga": "BNPB",
+        "judul": "[Update] - Hari Kelima Paska Erupsi Semeru, Tim Gabungan Temukan Total 43 Korban Meninggal Dunia",
+        "url": "https://www.bnpb.go.id/berita/-update-hari-kelima-paska-erupsi-semeru-tim-gabungan-temukan-total-43-korban-meninggal-dunia"
+      },
+      "ilustrasi": true
+    },
+    {
+      "id": "lokasi-bnpb-kampung-renteng",
+      "jenis": "titik",
+      "geojson": {
+        "type": "FeatureCollection",
+        "features": [
+          {
+            "type": "Feature",
+            "properties": {
+              "nama": "Kampung Renteng"
+            },
+            "geometry": {
+              "type": "Point",
+              "coordinates": [
+                112.999012,
+                -8.198477
+              ]
+            }
+          }
+        ]
+      },
+      "label": "Kampung Renteng: lokasi pencarian BNPB 9 Des 2021 (titik Jalan Kampung Renteng dari OSM)",
+      "sumber": {
+        "lembaga": "BNPB",
+        "judul": "[Update] - Hari Kelima Paska Erupsi Semeru, Tim Gabungan Temukan Total 43 Korban Meninggal Dunia",
+        "url": "https://www.bnpb.go.id/berita/-update-hari-kelima-paska-erupsi-semeru-tim-gabungan-temukan-total-43-korban-meninggal-dunia"
+      },
+      "ilustrasi": true
+    }
+  ],
+  "konflikSumber": [
+    {
+      "hal": "Penulisan sektor arah bukaan kawah pada rekomendasi Level II",
+      "versi": [
+        "VAR/VEN MAGMA: \"sektor tenggara -  selatan\"",
+        "ESDM PR 428: \"sektor selatantenggara\"",
+        "ESDM PR 431 dan PR 451: \"sektor selatan-tenggara\""
+      ],
+      "dipakai": "Teks VAR MAGMA verbatim di setiap tahap. Bentuk sektor di peta 135°–180° (tenggara sampai selatan), perkiraan bentuk pilihan tim."
+    },
+    {
+      "hal": "Nama sungai terakhir dalam rekomendasi PR 428",
+      "versi": [
+        "ESDM PR 428: \"Besuk Sarat\"",
+        "ESDM PR 431, PR 451, PR 463: \"Besuk Sat\""
+      ],
+      "dipakai": "Tidak dipakai di tahap (rekomendasi tahap memakai VAR MAGMA). Kutipan tetap apa adanya bila ditampilkan."
+    },
+    {
+      "hal": "Nama desa tempat APG mengarah",
+      "versi": [
+        "BNPB 4 Des 2021: \"Desa Sapiturang\"",
+        "OpenStreetMap: \"Supiturang\""
+      ],
+      "dipakai": "Teks BNPB verbatim; nama lokasi tokoh memakai \"Supiturang\" (OSM)."
+    },
+    {
+      "hal": "Waktu dan amplitudo kejadian 4 Des siang",
+      "versi": [
+        "BNPB mengutip PPGA Pos Gunung Sawur: sinyal mulai 14.47 WIB, amplitudo maksimal 20 milimeter; APG mengarah ke Besuk Kobokan 15.20 WIB",
+        "VEN MAGMA: erupsi 14.50 WIB, amplitudo maksimum 25.0 mm, durasi sementara +/- 5160.0 detik"
+      ],
+      "dipakai": "Keduanya ditampilkan dengan sumber masing-masing (tahap 3 dan 4)."
+    },
+    {
+      "hal": "Waktu terbit ESDM PR 428",
+      "versi": [
+        "Dokumen: \"Tanggal: 4 Desember 2021\"",
+        "Halaman situs ESDM: \"Minggu, 5 Desember 2021\" tanpa jam"
+      ],
+      "dipakai": "Akhir hari tayang (5 Des 2021 23.59 WIB), sehingga melewati batasRekonstruksi; PR 428 (getaran banjir 13.30, APG 4 km) hanya di debrief sebagai terbit kemudian."
+    },
+    {
+      "hal": "Jarak luncur awan panas 4 Des 2021",
+      "versi": [
+        "ESDM PR 428: 4 km dari puncak, \"sebaran dan jarak luncur detail belum dapat dipastikan\"",
+        "ESDM PR 451 (11 Des 2021): landaan awan panas mencapai 11 km"
+      ],
+      "dipakai": "Keduanya hanya di debrief, berlabel terbit kemudian."
+    },
+    {
+      "hal": "Entitas HTML pada field klimatologi VAR",
+      "versi": [
+        "Payload API MAGMA: \"&deg;C\""
+      ],
+      "dipakai": "Ditampilkan apa adanya sesuai payload (tidak diubah menjadi °C)."
+    },
+    {
+      "hal": "Status di VAR berupa kode angka",
+      "versi": [
+        "VAR MAGMA: gunung_api.status = 2",
+        "VEN MAGMA 4 Des 2021 14.50 WIB: tingkat_aktivitas \"Level II (Waspada)\""
+      ],
+      "dipakai": "Status pembuka ditulis \"Level II (Waspada)\" dengan label diolah dari kode VAR 3 Des 2021 (VEN 14.50 baru terbit ±17.22 WIB)."
+    }
+  ],
+  "atribusiPeta": [
+    "MAGMA Indonesia, PVMBG",
+    "Alur sungai dan titik lokasi: © kontributor OpenStreetMap (ODbL)"
+  ]
+}
