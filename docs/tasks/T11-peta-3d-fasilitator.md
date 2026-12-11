@@ -170,3 +170,20 @@ Di laptop server, setelah langkah 5 dan `tools/extract-basemap.md` langkah 1–4
 15. Uji luring: putus Wi-Fi internet laptop (hotspot tetap jalan), muat ulang `/fasil`: peta, label, dan medan tetap tampil.
 
 Kirim ke koordinator: screenshot langkah 7, 11, dan 12; teks footer "Basemap: …"; dan galat merah di konsol peramban (F12) bila ada (abaikan pesan CSP `script-src` dari probe zod).
+
+
+## T11c (perbaikan review)
+
+Perbaikan dari `docs/REVIEW_AKHIR.md` untuk peta dan panel fasilitator: Minor 4, 11, dan 12. Tes di `apps/web/test/fasil-panel.test.ts` (+1 tes) dan `apps/web/test/fasil-peta.test.ts` (+2 tes; `daftarAtribusi` dan `spesifikasiLapisan` diperbarui).
+
+- **Minor 4 (cache dan kata "terkini").** Panel status gunung tidak menyebut data cache "terkini" atau "saat ini". Judulnya sekarang "Status gunung · data cache MAGMA · Semeru", catatannya "Data dari cache MAGMA Indonesia, PVMBG, bukan bagian replay.", dan lencana "mungkin kedaluwarsa" dari `ringkasStatusTerkini` tetap. Tes memeriksa kedua nilai `kedaluwarsa` (US6 #2). Uji manual langkah 4 di bagian ini perlu membaca teks baru.
+- **Minor 11 (atribusi DEM).** `ATRIBUSI_DEM` memuat dua bagian: "SRTM courtesy of the U.S. Geological Survey" (sesuai `docs/DATA_LICENSES.md`) dan "Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration" (kalimat resmi dari atribusi joerd yang dikutip `docs/referensi/riset/catatan-stack-teknis.md`, bukan karangan). Keduanya digabung dengan " · " dan tampil lewat `daftarAtribusi`.
+- **Minor 12 (kolom tanpa tinggi).** Lapisan `kolom` hanya menggambar fitur yang `tinggiM`-nya angka hingga > 0. Fitur lain dibuang, dan bila tidak ada fitur valid `spesifikasiLapisan` mengembalikan `null`. Nilai bawaan 1000 m dihapus; ekspresi tinggi sekarang `["get", "tinggiM"]`.
+
+Keputusan: judul dan catatan panel status gunung memakai "data cache MAGMA" tanpa kata "terkini" atau "saat ini" — alasan: US6 #2 dan Prinsip II, data yang melewati TTL tidak boleh disebut terkini — risiko: rujukan di uji manual langkah 4 perlu disesuaikan dengan teks baru; kesegaran hanya terlihat dari waktu "diambil" dan lencana.
+
+Keputusan: atribusi DEM memakai SRTM/USGS dan ETOPO1/NOAA sekaligus, dengan kalimat ETOPO1 dari kutipan joerd di `catatan-stack-teknis.md` — alasan: plan "Peta 3D" dan Minor 11 menyebut keduanya — risiko: `docs/DATA_LICENSES.md` baris Terrarium masih hanya memuat kalimat SRTM di kolom atribusi; koordinator perlu menyamakannya saat merge (berkas itu di luar cakupan T11c).
+
+Keputusan: kolom abu yang tidak punya `tinggiM` valid tidak digambar, dan bawaan 1000 m dihapus — alasan: Prinsip I, angka tinggi harus berasal dari data resmi (ditulis T09), bukan karangan aplikasi — risiko: bila T09 lupa menulis `tinggiM`, kolom itu hilang dari peta; pratinjau di T09 harus memeriksa ini.
+
+Hasil tes: `npm test` di root hijau, 198 tes (shared 13, server 130, web 49, tools 6; web sebelumnya 43).

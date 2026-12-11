@@ -128,15 +128,7 @@ export function teksWaktuButir(b: Butir, zona: string): string {
   return b.catatanWaktu ? `${teks} (${b.catatanWaktu})` : teks;
 }
 
-/** Hanya tautan http/https yang dijadikan `href`. */
-export function tautanAman(url: string): boolean {
-  try {
-    const p = new URL(url).protocol;
-    return p === "http:" || p === "https:";
-  } catch {
-    return false;
-  }
-}
+export { tautanAman } from "../shared-ui/tautan.js";
 
 export function sisaDetik(batas: string | null, sekarangMs: number): number | null {
   if (!batas) return null;

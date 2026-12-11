@@ -7,7 +7,8 @@ import {
 import { aturTeks } from "../shared-ui/dom.js";
 import { pasangBanner } from "../shared-ui/banner.js";
 import { labelJenisWaktu } from "../shared-ui/label-waktu.js";
-import { bisaPilih } from "./logika.js";
+import { tautanAman } from "../shared-ui/tautan.js";
+import { barisRingkasan, bisaPilih, keputusanGalatKoneksi } from "./logika.js";
 import { buatDeviceId } from "../shared-ui/device-id.js";
 import "./style.css";
 
@@ -53,6 +54,8 @@ let menunggu = false;
 let pesanAwal = "Menyambungkan ke sesi…";
 let pesanKoneksi = "";
 let pesanGalat = "";
+/** Sesi sudah ditutup (dari `/api/join` atau galat handshake): layar "Sesi sudah selesai." walau status lama ada. */
+let sesiSelesai = false;
 let elTimer: HTMLElement | null = null;
 const riwayat = new Map<number, Riwayat>();
 
@@ -74,16 +77,6 @@ function kodeDariPath(path: string): string | null {
   if (!m) return null;
   const kode = m[1]!.toUpperCase();
   return POLA_KODE.test(kode) ? kode : null;
-}
-
-/** Hanya tautan http/https yang dijadikan `href`. */
-function tautanAman(url: string): boolean {
-  try {
-    const p = new URL(url).protocol;
-    return p === "http:" || p === "https:";
-  } catch {
-    return false;
-  }
 }
 
 function formatSisa(detik: number): string {
@@ -175,19 +168,28 @@ function blokDebrief(st: StatusPeserta): HTMLElement {
   return blok;
 }
 
+/** Ringkasan akhir (flow P9): pilihan vs rekomendasi resmi per tahap, dengan tautan sumber resmi. */
 function blokRingkasan(): HTMLElement {
   const blok = el("section", "ringkasan");
   blok.append(el("h3", "", "Ringkasan pilihanmu"));
-  if (riwayat.size === 0) {
+  const baris = barisRingkasan([...riwayat.entries()].map(([tahap, r]) => ({ tahap, ...r })));
+  if (baris.length === 0) {
     blok.append(el("p", "", "Belum ada tahap yang tercatat di halaman ini."));
     return blok;
   }
   const daftar = el("ol");
-  for (const [i, r] of [...riwayat.entries()].sort((a, b) => a[0] - b[0])) {
-    const item = el("li", "", `Tahap ${i + 1} · ${r.judul}`);
+  for (const r of baris) {
+    const item = el("li", "", `Tahap ${r.tahap + 1} · ${r.judul}`);
     item.append(el("p", "", r.pilihan ?? "Kamu tidak menjawab tahap ini."));
     if (r.rekomendasi) {
-      item.append(el("p", "meta", `Rekomendasi resmi: ${r.rekomendasi.teks} (${r.rekomendasi.sumber.lembaga})`));
+      item.append(el("p", "meta", `Rekomendasi resmi: ${r.rekomendasi.teks} (${r.rekomendasi.lembaga})`));
+      if (r.rekomendasi.url) {
+        const tautan = el("a", "sumber", "Buka sumber resmi");
+        tautan.href = r.rekomendasi.url;
+        tautan.target = "_blank";
+        tautan.rel = "noopener noreferrer";
+        item.append(tautan);
+      }
     }
     daftar.append(item);
   }
@@ -254,6 +256,10 @@ function render(): void {
   app.replaceChildren();
   if (pesanKoneksi) app.append(el("p", "koneksi", pesanKoneksi));
   if (pesanGalat) app.append(el("p", "galat", pesanGalat));
+  if (sesiSelesai) {
+    app.append(el("p", "info", "Sesi sudah selesai."), blokRingkasan());
+    return;
+  }
   if (!status) {
     app.append(el("p", "muat", pesanAwal));
     return;
@@ -316,6 +322,7 @@ function sambung(kode: string): void {
   socket = io({ auth: { peran: "peserta", roomCode: kode, deviceId: dapatkanDeviceId() } });
   socket.on("connect", () => {
     pesanKoneksi = "";
+    sesiSelesai = false;
     render();
   });
   socket.on("disconnect", () => {
@@ -323,8 +330,16 @@ function sambung(kode: string): void {
     render();
   });
   socket.on("connect_error", (err: Error) => {
-    pesanAwal = `Tidak bisa tersambung: ${err.message}`;
-    pesanKoneksi = "";
+    // Keputusan layar dipisah (logika.ts) supaya tiap galat terlihat, tidak diam di layar lama (Minor 8).
+    const k = keputusanGalatKoneksi(err.message);
+    sesiSelesai = k.selesai;
+    if (k.selesai) {
+      pesanKoneksi = "";
+    } else if (status) {
+      pesanKoneksi = k.teks;
+    } else {
+      pesanAwal = k.teks;
+    }
     render();
   });
   socket.on("sesi:status", (st: StatusPeserta) => terimaStatus(st));
@@ -352,7 +367,8 @@ async function mulai(): Promise<void> {
     }
     const data = (await res.json()) as { ada?: unknown; ditutup?: unknown; tanggalKejadian?: unknown };
     if (data.ada !== true) {
-      pesanAwal = data.ditutup === true ? "Sesi sudah selesai." : "Kode ruang tidak ditemukan.";
+      if (data.ditutup === true) sesiSelesai = true;
+      else pesanAwal = "Kode ruang tidak ditemukan.";
       render();
       return;
     }
