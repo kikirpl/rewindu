@@ -189,10 +189,10 @@ describe("laporan berperiode (T05b)", () => {
     const s = dasar();
     s.batasRekonstruksi = "2021-12-04T23:00:00Z";
     s.tahap[0].butir.push(var24());
-    s.tahap.push({ ...s.tahap[0], id: "t2", waktu: "2021-12-04T23:00:00Z", butir: [var24(), s.tahap[0].butir[0]] });
+    s.tahap.push({ ...s.tahap[0], id: "t2", waktu: "2021-12-04T23:00:00Z", butir: [var24({ id: "var-0412b" }), { ...s.tahap[0].butir[0], id: "r2" }] });
     expect(galat(s)).toEqual([]);
     expect(kontenTahap(s, 0).peristiwa.map((b) => b.id)).not.toContain("var-0412");
-    expect(kontenTahap(s, 1).peristiwa.map((b) => b.id)).toContain("var-0412");
+    expect(kontenTahap(s, 1).peristiwa.map((b) => b.id)).toContain("var-0412b");
   });
   test("peristiwa jenisWaktu periode tanpa periode ditolak", () => {
     const s = dasar();

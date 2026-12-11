@@ -5,7 +5,11 @@ const Waktu = z.string().datetime();
 export const Sumber = z.object({
   lembaga: z.string().min(1),
   judul: z.string().min(1),
-  url: z.string().url().optional(),
+  url: z
+    .string()
+    .url()
+    .refine((u) => /^https?:$/.test(new URL(u).protocol), "tautan hanya boleh http: atau https:")
+    .optional(),
   rujukanSnapshot: z.string().optional(),
 });
 
