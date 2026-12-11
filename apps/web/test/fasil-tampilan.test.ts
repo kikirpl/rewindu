@@ -24,10 +24,10 @@ function status(p: Partial<StatusFasil> = {}, tahap: Partial<StatusFasil["tahap"
   };
 }
 
-test("bolehTampil: rekomendasi hanya di rekomendasi/panduan/debrief, panduan hanya di panduan/debrief, debrief hanya di debrief", () => {
+test("bolehTampil: rekomendasi hanya di pembuka/rekomendasi/panduan/debrief, panduan hanya di panduan/debrief, debrief hanya di debrief", () => {
   const harapan: Record<string, { rekomendasi: boolean; panduan: boolean; debrief: boolean; hasil: boolean }> = {
     lobi: { rekomendasi: false, panduan: false, debrief: false, hasil: false },
-    pembuka: { rekomendasi: false, panduan: false, debrief: false, hasil: false },
+    pembuka: { rekomendasi: true, panduan: false, debrief: false, hasil: false },
     pengantar: { rekomendasi: false, panduan: false, debrief: false, hasil: false },
     voting: { rekomendasi: false, panduan: false, debrief: false, hasil: false },
     terkunci: { rekomendasi: false, panduan: false, debrief: false, hasil: false },
@@ -72,6 +72,17 @@ test("barisHasil: per pilihan × peran, lebar relatif terhadap total peserta, ti
   expect(r.tidakMenjawab.total).toBe(1);
   expect(r.tidakMenjawab.segmen).toEqual([{ peran: "pelajar", label: "Pelajar", jumlah: 1, lebarPersen: 20 }]);
   expect(barisHasil({ perPilihan: { A: { ...nol } }, tidakMenjawab: { ...nol } }, [{ id: "A", teks: "a" }]).totalPeserta).toBe(0);
+});
+
+test("barisHasil: kelompok Peran lain dari server dirender berlabel 'Peran lain' di urutan terakhir; peran yang tidak dikirim tidak muncul", () => {
+  const r = barisHasil(
+    { perPilihan: { A: { peran_lain: 2, warga: 3 }, B: { warga: 0, peran_lain: 1 } }, tidakMenjawab: { warga: 1, peran_lain: 0 } },
+    [{ id: "A", teks: "a" }, { id: "B", teks: "b" }],
+  );
+  expect(r.totalPeserta).toBe(7);
+  expect(r.baris[0]!.segmen.map((s) => [s.peran, s.label, s.jumlah])).toEqual([["warga", "Warga", 3], ["peran_lain", "Peran lain", 2]]);
+  expect(r.baris[1]!.segmen.map((s) => s.label)).toEqual(["Peran lain"]);
+  expect(JSON.stringify(r)).not.toContain("Guru");
 });
 
 test("teksWaktuButir: zona skenario, jenis waktu, dan catatanWaktu di samping waktu", () => {

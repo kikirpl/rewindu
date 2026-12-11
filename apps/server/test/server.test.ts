@@ -165,6 +165,33 @@ describe("alur dan keamanan peran", () => {
     expect(p1.panduan[0].teks).toBe("PANDUAN-RESMI");
   });
 
+  test("sesi:hasil ke fasil menggabungkan peran < 3 peserta ke peran_lain dan tidak memuat nama peran kecil (T06b)", async () => {
+    const s = await mulai();
+    const { cookie } = await siapkanFasil(s);
+    const { sessionId, roomCode } = await buatSesi(s, cookie);
+    const f = fasilSock(s, cookie, sessionId);
+    const peran = ["warga", "warga", "warga", "guru", "pelajar", "pelajar"];
+    const ps = peran.map((_, i) => pesertaSock(s, roomCode, `device-privasi-${i}-xxxx`));
+    for (const [i, p] of ps.entries()) { await p.tunggu("sesi:status"); p.socket.emit("peserta:gabung", { peran: peran[i] }); }
+    await f.tunggu("sesi:jumlah", (d) => d.total === 6);
+    await keVoting(f);
+    ps[0]!.socket.emit("peserta:pilih", { tahapIndex: 0, optionId: "A" });
+    ps[3]!.socket.emit("peserta:pilih", { tahapIndex: 0, optionId: "B" });
+    ps[4]!.socket.emit("peserta:pilih", { tahapIndex: 0, optionId: "B" });
+    await f.tunggu("sesi:jumlah", (d) => d.menjawab === 3);
+    await kirimFasil(f, "kunci", "terkunci");
+    await kirimFasil(f, "bukaHasil", "hasil");
+    const h = await f.tunggu("sesi:hasil");
+    expect(h.perPilihan.A).toEqual({ warga: 1, peran_lain: 0 });
+    expect(h.perPilihan.B).toEqual({ warga: 0, peran_lain: 2 });
+    expect(h.tidakMenjawab).toEqual({ warga: 2, peran_lain: 1 });
+    for (const hasil of f.semua("sesi:hasil")) {
+      const t = JSON.stringify(hasil);
+      expect(t).not.toContain("guru");
+      expect(t).not.toContain("pelajar");
+    }
+  });
+
   test("peserta mengirim fasil:kunci → galat, status tidak berubah", async () => {
     const s = await mulai();
     const { cookie } = await siapkanFasil(s);
@@ -402,7 +429,8 @@ describe("REST dan konfigurasi", () => {
     expect(csv.headers.get("content-type")).toMatch(/text\/csv/);
     const teks = await csv.text();
     expect(teks.split("\n")[0]).toBe("tahap,judul,pilihan,teks_pilihan,peran,jumlah");
-    expect(teks).toContain("Warga,1");
+    expect(teks).toContain("Peran lain,1"); // satu warga < 3 peserta: digabung (T06b)
+    expect(teks).not.toContain("Warga");
     expect(teks).not.toContain("device-gggggggg");
     const js = (await fetch(`${s.base}/api/fasil/sessions/${sessionId}/export.json`, { headers: { cookie } }).then((r) => r.json())) as { kodeRuang: string };
     expect(js.kodeRuang).toBe(roomCode);
@@ -491,6 +519,50 @@ describe("konten dan siklus hidup", () => {
       await new Promise<void>((res) => p.socket.once("connect_error", () => res()));
       expect(p.socket.connected).toBe(false);
     }
+  });
+});
+
+describe("rekomendasi di layar pembuka (T06b)", () => {
+  const skBaru = (tahap0: Butir[], tahap1: Butir[]): Skenario => ({
+    ...skenario,
+    tahap: [
+      { ...skenario.tahap[0]!, pertanyaan: undefined, pilihan: undefined, butir: tahap0, panduan: [] }, // tahap 0 = pembuka tanpa voting
+      { ...skenario.tahap[1]!, waktu: "2021-12-04T09:00:00Z", butir: tahap1 },
+    ],
+  });
+  async function pembuka(sk: Skenario) {
+    const dir = mkdtempSync(join(tmpdir(), "rewindu-sk-"));
+    writeFileSync(join(dir, "semeru-uji.json"), JSON.stringify(sk));
+    const s = await mulai({ dir });
+    const { cookie } = await siapkanFasil(s);
+    const { sessionId } = await buatSesi(s, cookie);
+    const f = fasilSock(s, cookie, sessionId);
+    await f.tunggu("sesi:status");
+    await kirimFasil(f, "mulai", "pembuka");
+    return { f, status: await f.tunggu("sesi:status", (d) => d.fase === "pembuka") };
+  }
+
+  test("di pembuka hanya rekomendasi yang diketahui pada jam tahap pembuka; yang terbit sesudahnya dan milik tahap berikutnya tidak terkirim", async () => {
+    const { f, status } = await pembuka(skBaru(
+      [
+        butir({ id: "r-awal", jenis: "rekomendasi", teks: "REK-PEMBUKA-SAH", diketahuiPada: "2021-12-04T05:00:00Z" }),
+        butir({ id: "r-nanti", jenis: "rekomendasi", teks: "REK-TERBIT-SETELAH-PEMBUKA", diketahuiPada: "2021-12-04T08:30:00Z" }),
+      ],
+      [butir({ id: "r2", jenis: "rekomendasi", teks: "REK-TAHAP-BERIKUTNYA", diketahuiPada: "2021-12-04T08:50:00Z" })],
+    ));
+    expect(status.konten.rekomendasi.teks).toBe("REK-PEMBUKA-SAH");
+    const semua = JSON.stringify(f.events);
+    expect(semua).not.toContain("REK-TERBIT-SETELAH-PEMBUKA");
+    expect(semua).not.toContain("REK-TAHAP-BERIKUTNYA");
+  });
+
+  test("bila satu-satunya rekomendasi tahap pembuka terbit setelah jamnya, tidak ada rekomendasi di pembuka", async () => {
+    const { f, status } = await pembuka(skBaru(
+      [butir({ id: "r-nanti", jenis: "rekomendasi", teks: "REK-TERBIT-SETELAH-PEMBUKA", diketahuiPada: "2021-12-04T08:30:00Z" })],
+      [],
+    ));
+    expect(status.konten.rekomendasi).toBeUndefined();
+    expect(JSON.stringify(f.events)).not.toContain("REK-TERBIT-SETELAH-PEMBUKA");
   });
 });
 

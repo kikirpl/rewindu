@@ -99,9 +99,34 @@ Dari `PROGRESS.md` (keputusan koordinator):
 - **Tes ditulis setelah kode.** Pelaksana menulis implementasi lebih dulu. Fase "lihat gagal" dilewati, jadi belum ada bukti bahwa tes ini pernah gagal sebelum kode dibuat. Konstitusi mewajibkan TDD untuk task ini.
 - **Tes restart belum restart sungguhan.** Tes "store baru pada db yang sama" memakai satu koneksi database dan satu proses. Ia membuktikan bahwa keadaan dibaca ulang dari SQLite, tetapi belum membuktikan pemulihan setelah proses server mati. Uji itu seharusnya ada di T08.
 - **Timer server.** T06 hanya menyediakan `kunciJikaWaktuHabis`. Tidak ada timer di T06. Pemanggilan dari timer harus dibuktikan di T08.
-- **Hasil per peran dan peserta anonim.** Bila sebuah peran hanya punya satu peserta, hasil per peran menunjukkan pilihan orang itu. Ini bertentangan dengan semangat Prinsip VII. Tim perlu memutuskan apakah angka per peran disembunyikan di bawah jumlah peserta tertentu. Kode T06 belum punya aturan ini.
+- **Hasil per peran dan peserta anonim.** Ditutup oleh T06b (peran < 3 peserta digabung ke "Peran lain"); lihat bagian T06b di bawah.
 - **Rute unduh ekspor.** Diff T06 hanya berisi fungsi `eksporCsv` dan `eksporJson`. Belum ada rute HTTP atau perintah CLI untuk mengunduhnya. Tim perlu memastikan di task mana rute itu dipasang.
 - **Zona waktu.** `batasWaktu` disimpan dalam UTC. Tampilan waktu WIB di layar bukan bagian T06.
+
+## T06b (rekomendasi di pembuka dan privasi hasil per peran)
+
+Keputusan ketua tim 11 Des 2026. Bagian ini hanya soal privasi hasil per peran; sisi layar pembuka ada di `docs/tasks/T11-peta-3d-fasilitator.md`.
+
+- Keputusan: peran dengan kurang dari 3 peserta di sesi itu (`AMBANG_PERAN_MINIMAL`) digabung ke kelompok `peran_lain` (label "Peran lain", `LABEL_KELOMPOK` di shared). Penggabungan dilakukan server di `SesiStore.hasilAman(sessionId, tahapIndex)`, yang dipakai `sesi:hasil` ke fasil dan `eksporCsv`/`eksporJson` — alasan: Prinsip VII, satu sumber supaya klien dan berkas ekspor tidak pernah menerima angka peran kecil; `hasil()` mentah tetap ada untuk tes dan tidak dikirim ke klien — risiko: pemanggil baru yang memakai `hasil()` mentah akan membocorkan angka per peran; pakai `hasilAman`.
+- Keputusan: jumlah peserta per peran dihitung untuk seluruh sesi (`jumlahPerPeran`, termasuk peserta yang gabung sesudah tahap dikunci), bukan per tahap; peran `lainnya` diperlakukan seperti peran lain — alasan: ambang harus sama di semua tahap supaya tampilan tidak berganti-ganti — risiko: tidak ada.
+- Keputusan: kunci peran yang digabung tidak ada sama sekali di muatan; kunci `peran_lain` hanya ada bila peran yang digabung punya peserta (peran berpeserta 0 digabung tanpa menimbulkan baris "Peran lain" berisi nol) — alasan: tidak menyebut peran kecil, dan tidak menampilkan baris kosong — risiko: tidak ada.
+- Keputusan: bentuk `HasilSesi` di shared kini `perPilihan: Record<id, Partial<Record<KelompokHasil, number>>>` dan `tidakMenjawab` sama; peran yang tampil selalu punya angka (nol bila tidak ada) — alasan: ekspor tetap memuat baris nol untuk peran yang tampil — risiko: klien lama yang mengandalkan enam kunci peran tidak ada (klien hanya web ini).
+- Keputusan: perilaku T08b dipertahankan: peserta yang gabung sesudah tahap dikunci tidak dihitung "tidak menjawab", tetapi dihitung sebagai peserta perannya untuk ambang — risiko: tidak ada.
+- Risiko diterima (keputusan ketua tim): bila gabungan "Peran lain" sendiri kurang dari 3 peserta (mis. satu guru dan satu pelajar), kelompok itu tetap tampil dan pilihan orangnya masih bisa ditebak. Penutupnya hanya menyatukan peran, tidak menyembunyikan angka.
+- Perubahan kontrak: `sesi:hasil` dan ekspor CSV/JSON memakai kelompok di atas (kolom `peran` berisi label termasuk "Peran lain"); `sesi:status` tidak berubah.
+
+Tes baru (`apps/server/test/session.test.ts`, `server.test.ts`):
+
+| Tes | Yang dibuktikan |
+|---|---|
+| `0, 1, 2 peserta digabung; tepat 3 tidak` | Ambang tepat di 3. |
+| `beberapa peran kecil menjadi satu Peran lain; …` | Jumlah dijumlahkan per pilihan dan "tidak menjawab"; `lainnya` ikut digabung; nama peran kecil tidak ada di muatan. |
+| `tidak ada peran kecil berpeserta: tidak ada Peran lain` | Tidak ada baris "Peran lain" yang kosong. |
+| `hitungan peran untuk seluruh sesi, bukan per tahap; …` | Ambang memakai seluruh sesi dan T08b tetap benar. |
+| `ekspor CSV dan JSON tidak memuat nama peran kecil, hanya Peran lain` | Ekspor sama amannya dengan layar. |
+| `sesi:hasil ke fasil menggabungkan peran < 3 peserta ke peran_lain …` (server, lewat socket) | Muatan socket tidak memuat peran kecil (mutasi kembali ke `hasil()` mentah terdeteksi). |
+
+Tes lama yang disesuaikan karena satu peserta per peran kini digabung: `ekspor CSV tanpa deviceId/participantId`, `ekspor CSV dan JSON memakai angka yang sama` (T08b), dan `ekspor csv dan json hanya untuk fasil`.
 
 ## Komponen baru
 

@@ -87,6 +87,7 @@ input.kode { font-size: 1.6rem; padding: 0.5rem 0.7rem; letter-spacing: 0.15em; 
 .peran-perangkat_desa { background: #f472b6; }
 .peran-bpbd_relawan { background: #e2e8f0; }
 .peran-lainnya { background: #818cf8; }
+.peran-peran_lain { background: #94a3b8; }
 
 .wadah-terkini .status-terkini { border: 2px dashed #9ca3af; border-radius: 8px; padding: 0.6rem 0.8rem; background: #1b1d22; }
 .status-terkini h3 { margin: 0 0 0.2rem; font-size: 1rem; }

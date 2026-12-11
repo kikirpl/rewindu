@@ -1,6 +1,9 @@
 import type { Db } from "../db/index.js";
 import { randomUUID } from "node:crypto";
-import { Peran as PeranSchema, type AksiFasil, type Fase, type Peran, type Skenario, type Tahap } from "@rewindu/shared";
+import {
+  AMBANG_PERAN_MINIMAL, PERAN_LAIN, Peran as PeranSchema,
+  type AksiFasil, type Fase, type HasilSesi, type HitunganKelompok, type KelompokHasil, type Peran, type Skenario, type Tahap,
+} from "@rewindu/shared";
 import type { Jam } from "../jam.js";
 import { buatKodeRuang } from "./kode-ruang.js";
 
@@ -231,5 +234,36 @@ export class SesiStore {
       else if (!kunci || r.joined <= kunci.locked_at) tidakMenjawab[r.role]++;
     }
     return { perPilihan, tidakMenjawab };
+  }
+  /** Jumlah peserta per peran untuk seluruh sesi (bukan per tahap; yang gabung sesudah kunci tetap dihitung). */
+  jumlahPerPeran(sessionId: string): Record<Peran, number> {
+    const hasil = nolPerPeran();
+    const rows = this.db.prepare("select role, count(*) as n from participant where session_id = ? group by role")
+      .all(sessionId) as { role: Peran; n: number }[];
+    for (const r of rows) hasil[r.role] = r.n;
+    return hasil;
+  }
+
+  /**
+   * Hasil per pilihan dan per peran yang BOLEH keluar dari server (Prinsip VII): peran dengan peserta
+   * kurang dari `AMBANG_PERAN_MINIMAL` di sesi ini digabung ke `peran_lain` (termasuk `lainnya`). Kunci
+   * `peran_lain` hanya ada bila peran yang digabung berpeserta. Sumber tunggal untuk `sesi:hasil` dan ekspor;
+   * `hasil()` mentah tidak boleh dikirim ke klien. Bila gabungan `peran_lain` sendiri < ambang, tetap tampil.
+   */
+  hasilAman(sessionId: string, tahapIndex: number): HasilSesi {
+    const mentah = this.hasil(sessionId, tahapIndex);
+    const jumlah = this.jumlahPerPeran(sessionId);
+    const tampil = PeranSchema.options.filter((p) => jumlah[p] >= AMBANG_PERAN_MINIMAL);
+    const digabung = PeranSchema.options.filter((p) => jumlah[p] < AMBANG_PERAN_MINIMAL);
+    const adaLain = digabung.some((p) => jumlah[p] > 0);
+    const gabung = (r: Record<Peran, number>): HitunganKelompok => {
+      const out: Partial<Record<KelompokHasil, number>> = {};
+      for (const p of tampil) out[p] = r[p];
+      if (adaLain) out[PERAN_LAIN] = digabung.reduce((n, p) => n + r[p], 0);
+      return out;
+    };
+    const perPilihan: HasilSesi["perPilihan"] = {};
+    for (const [id, r] of Object.entries(mentah.perPilihan)) perPilihan[id] = gabung(r);
+    return { perPilihan, tidakMenjawab: gabung(mentah.tidakMenjawab) };
   }
 }

@@ -24,7 +24,7 @@ Tombol di bilah bawah menentukan pindah fase. Urutannya seperti di bawah.
 | Fase | Yang tampil di layar | Tombol berikutnya |
 |---|---|---|
 | Lobi | QR besar, kode ruang 6 huruf, alamat `/j/<kode>`, jumlah peserta yang sudah gabung | Mulai sesi |
-| Pembuka | Banner "REPLAY HISTORIS", tanggal kejadian, "Status saat itu (dari pembuka)", peta ke puncak | Mulai tahap 1 |
+| Pembuka | Banner "REPLAY HISTORIS", tanggal kejadian, kartu "Rekomendasi resmi yang berlaku saat itu" (verbatim, dengan sumber, waktu, jenis waktu, catatan waktu, tautan), "Status saat itu (dari pembuka)", peta ke puncak | Mulai tahap 1 |
 | Pengantar | Kamera terbang ke lokasi tokoh. Kartu PERISTIWA dan INFO SAAT ITU, lengkap dengan sumber dan waktu. Lapisan peta untuk tahap ini | Buka voting. Bila tahap tanpa pertanyaan, tombol langsung ke tahap berikutnya |
 | Voting | Pertanyaan dan timer mundur. Hanya jumlah "x/y menjawab", tanpa pilihan dan tanpa hasil | Kunci voting |
 | Terkunci | Voting sudah tutup, hasil belum dibuka | Buka hasil |
@@ -50,7 +50,7 @@ Tombol "Tutup sesi" selalu ada. Tombol itu meminta konfirmasi dulu. Pilihan "Bat
 
 - Server mengirim rekomendasi, panduan, dan butir debrief ke layar fasilitator sejak awal tahap (keputusan T08). Layar sendiri yang memutuskan apa yang tampil.
 - Fungsi murni `bolehTampil(fase)` di `apps/web/src/fasil/tampilan.ts` mengatur ini:
-  - Rekomendasi tampil hanya di fase rekomendasi, panduan, dan debrief.
+  - Rekomendasi tampil di fase pembuka (rekomendasi yang berlaku pada jam tahap pembuka, T06b), rekomendasi, panduan, dan debrief. Rekomendasi tahap berikutnya tetap tertahan sampai fase rekomendasi tahap itu.
   - Panduan tampil hanya di fase panduan dan debrief.
   - Debrief, termasuk butir "Terbit kemudian", tampil hanya di fase debrief.
   - Hasil voting tampil hanya di fase hasil, rekomendasi, dan panduan. Saat voting, yang tampil hanya jumlah yang sudah menjawab (FR-006).
@@ -145,7 +145,6 @@ Penulis dokumen menjalankan ulang tes di worktree `main` pada 2026-12-11. Hasiln
 - **Lem MapLibre belum diuji dengan aset asli.** `main.ts` dan `peta.ts` hanya punya smoke test Playwright, tanpa ubin dan tanpa basemap. Medan 3D, basemap, dan huruf label belum pernah dilihat di layar dengan data asli. Itu dicek di uji manual langkah 7.
 - **Medan 3D dan basemap belum diuji dengan aset asli.** Ubin DEM dan `basemap.pmtiles` belum diunduh (langkah 5 belum selesai menurut PROGRESS), jadi kualitas tampilan peta di laptop belum dibuktikan.
 - **Lapisan KRB (WMS) belum digambar.** Spec FR-031 meminta KRB MAGMA saat ini di debrief. Nama layer KRB Semeru belum diketahui (spec: menunggu panitia). Karena itu `spesifikasiLapisan` mengembalikan `null` untuk jenis `wms`, dan debrief belum punya KRB.
-- **Rekomendasi tahap pembuka tidak tampil di layar fasil.** Spec F5 menulis "status & rekomendasi yang berlaku saat itu". Keputusan T11b membuat rekomendasi tampil hanya dari fase rekomendasi. Ini menyimpang dari spec F5 dan menunggu keputusan ketua tim (PROGRESS).
 - **Arah garis alur belum dicek di kode.** `jalurApg` menganggap garis sudah berurutan dari hulu ke hilir. Tidak ada kode yang membalik garis OSM yang arahnya terbalik. Ini harus ditangani di T09 atau di data (lihat Perlu dicek tim).
 - **`jalurApg` untuk garis yang lebih pendek dari `km`.** Fungsi mengembalikan seluruh garis, tetapi properti `panjangKm` tetap berisi nilai `km` yang diminta. Penulis dokumen menemukan ini saat menyiapkan dokumen dengan contoh garis pendek (2 titik, sekitar 1 km, diminta 4 km). Tidak ada tes untuk kasus ini. Belum diperbaiki, karena tugas ini hanya dokumen. Dilaporkan ke koordinator.
 - **Panel status gunung menampilkan semua field apa adanya.** Nama field `/v2/volcano/list` belum dipastikan, jadi panelnya bisa panjang dan nama fieldnya teknis.
@@ -212,6 +211,13 @@ Hasil tes: `npm test` di root hijau, 198 tes (shared 13, server 130, web 49, too
 
 Keputusan: `panjangKm` jalur APG dihitung dari panjang garis yang benar-benar dikembalikan (jumlah jarak `@turf/distance` antar titik), bukan dari `km` yang diminta — alasan: bila garis lebih pendek dari `km`, `jalurApg` mengembalikan seluruh garis (keputusan T11a), jadi angka yang ditampilkan harus sesuai geometri — risiko: label lapisan jalur tidak menampilkan `panjangKm` di `gaya-peta.ts` maupun `panel.ts` (diperiksa, tidak dipakai), sehingga tidak ada teks yang berubah; bila tim kelak menampilkannya, angka itu adalah panjang garis, bukan angka resmi.
 
+## T06b (rekomendasi di layar pembuka)
+
+- Keputusan: `bolehTampil("pembuka").rekomendasi = true`; panel pembuka menampilkan `s.konten.rekomendasi` dengan judul "Rekomendasi resmi yang berlaku saat itu" (tanpa "Lapis 1"), lewat `kartuButir`/`aturTeks` (sumber, waktu, `labelJenisWaktu`, `catatanWaktu`, tautan aman) — alasan: keputusan ketua tim 11 Des (spec F5). Tidak ada perubahan server: di pembuka `tahapIndex` = 0, jadi `konten` sudah dari `kontenTahap(sk, 0)`, yang hanya memuat rekomendasi dengan `diketahuiPada` ≤ jam tahap itu (terbaru) — risiko: bila tahap 0 tidak punya rekomendasi yang terbit sebelum jamnya, kartu menulis "Belum ada rekomendasi tercatat untuk jam ini."
+- Keputusan: halaman peserta tidak diubah (peserta menerima rekomendasi tahap 0 di fase rekomendasinya seperti biasa) — risiko: rekomendasi tahap 0 tampil dua kali di proyektor (pembuka dan fase rekomendasi tahap 0, bila tahap itu bervoting); tahap 0 pembuka normalnya tanpa voting sehingga tidak ada fase rekomendasi. Jika T09 membuat tahap 0 bervoting, rekomendasinya sudah terlihat sebelum voting; itu konsekuensi keputusan tim.
+- Tes: `bolehTampil` untuk semua fase (pembuka kini `rekomendasi: true`); `panel pembuka memuat rekomendasi … tanpa panduan/hasil/debrief` (web); `di pembuka hanya rekomendasi yang diketahui pada jam tahap pembuka …` dan `bila satu-satunya rekomendasi … terbit setelah jamnya …` (server; mutasi menghapus filter `diketahuiPada` di `kontenTahap` membuat keduanya gagal); `barisHasil`/`blokHasil` untuk "Peran lain".
+- Privasi hasil per peran: grafik batang kini menerima kelompok `peran_lain` dari server (label "Peran lain", kelas CSS `peran-peran_lain`); lihat `docs/tasks/T06-mesin-sesi.md`.
+
 ## Perlu dicek tim
 
 - **Status langkah 5 (unduh aset).** Catatan T11a di atas menulis bahwa skrip ubin dan panduan ekstrak "sudah dijalankan tim sekali". PROGRESS dan permintaan penulisan dokumen ini menulis bahwa langkah 5 masih menunggu ketua tim. Catatan T11a perlu diperbaiki sesuai kenyataan. Cek di laptop server: `(Get-ChildItem data\tiles\terrarium -Recurse -Filter *.png).Count` harus 253, dan `Test-Path data\basemap.pmtiles` harus True.
@@ -219,7 +225,6 @@ Keputusan: `panjangKm` jalur APG dihitung dari panjang garis yang benar-benar di
 - **Versi go-pmtiles yang dipakai.** Lihat tabel Komponen baru.
 - **Panduan ekstrak bagian 2.** Perbaiki salah langkah yang dicatat di Keterbatasan sebelum dipakai untuk langkah 5.
 - **Arah garis alur OSM.** Belum ada kode yang membalik garis yang terbalik. Tentukan di T09 atau di data skenario, lalu cek hasilnya di peta.
-- **Rekomendasi tahap pembuka.** Keputusan ketua tim: tetap tidak tampil, atau tampil (lihat Keterbatasan).
 - **Nama layer KRB.** Menunggu panitia. Setelah itu lapisan `wms` perlu digambar (belum ada).
 - **`jalurApg` dan `panjangKm` untuk garis pendek.** Perbaiki dan tambahkan tes, atau catat sebagai risiko yang diterima.
 - **`npm test` penuh di `main`.** Penulis dokumen menjalankan ulang tes paket `apps/web` (empat berkas T11), `tools`, dan `apps/server`, tetapi belum menjalankan `npm test` penuh dari root.
@@ -275,9 +280,9 @@ Di laptop server, setelah langkah 5 dan `tools/extract-basemap.md` langkah 1–4
 6. Footer bawah peta harus berisi "Basemap: luring (PMTiles lokal)". Bila tertulis "daring (OpenFreeMap)" berarti `data/basemap.pmtiles` tidak ditemukan; "tidak tersedia" berarti tidak ada basemap dan tidak ada internet.
 7. Klik **Mulai sesi** → **Mulai tahap 1**. Harus terlihat: medan Semeru **3D** (kerucut terlihat, ada bayangan hillshade), label jalan/desa berbahasa Indonesia dengan huruf rapi (bukan kotak), kamera terbang pelan (±4 detik) ke lokasi tokoh, titik puncak dan titik tokoh dengan "±x,x km (dihitung aplikasi)". Kontrol atribusi kanan bawah peta selalu terbuka dan memuat atribusi skenario + "SRTM courtesy of the U.S. Geological Survey" + "© OpenStreetMap contributors".
 8. Di setiap tahap: zona berlabel "(perkiraan bentuk)" dan jalur awan panas berlabel "(ilustrasi)" di peta dan di daftar "Di peta" panel. Kartu PERISTIWA dan INFO SAAT ITU punya sumber dan waktu; butir VEN dengan `catatanWaktu` menampilkan catatan itu dalam kurung di samping waktunya; laporan berperiode tertulis "periode laporan …".
-9. Sebelum fase rekomendasi: **tidak boleh** ada teks rekomendasi resmi, panduan, atau butir "Terbit kemudian" di layar fasil (cek di fase pengantar, voting, terkunci, hasil).
+9. Di fase **pembuka** (langkah 7) harus tampil kartu "Rekomendasi resmi yang berlaku saat itu" dengan sumber dan waktu. Sebelum fase rekomendasi tahap 1 dan seterusnya: **tidak boleh** ada teks rekomendasi tahap itu, panduan, atau butir "Terbit kemudian" di layar fasil (cek di fase pengantar, voting, terkunci, hasil).
 10. **Buka voting**: timer berjalan mundur dari `timerDetik`, "x/y menjawab" berubah saat tab peserta memilih (tanpa distribusi). Klik tombol cepat dua kali: tombol harus nonaktif sampai layar berganti; bila muncul "Tunggu sebentar, permintaan terlalu cepat", itu batas server dan aman.
-11. **Kunci voting** → **Buka hasil**: batang per pilihan dipecah per peran + "Tidak menjawab", tanpa skor. **Buka rekomendasi resmi** (lapis 1, teks verbatim) → **Buka kewenangan dan panduan** (lapis 2 + pertanyaan diskusi). Ponsel peserta menampilkan rekomendasi pada saat yang sama.
+11. **Kunci voting** → **Buka hasil**: batang per pilihan dipecah per peran + "Tidak menjawab", tanpa skor. Peran dengan kurang dari 3 peserta di sesi itu tidak disebut; angkanya muncul di segmen "Peran lain" (dengan 2 tab peserta, semuanya masuk "Peran lain"). **Buka rekomendasi resmi** (lapis 1, teks verbatim) → **Buka kewenangan dan panduan** (lapis 2 + pertanyaan diskusi). Ponsel peserta menampilkan rekomendasi pada saat yang sama.
 12. Ulangi sampai tahap terakhir → **Buka debrief**: butir "Terbit kemudian" bertanggal, pertanyaan diskusi, lapisan debrief di peta, tombol **Ekspor CSV** dan **Ekspor JSON** di footer mengunduh berkas.
 13. **Tutup sesi**: muncul dialog konfirmasi. **Batal** → sesi tetap. **Ya, tutup sesi** → panel "Sesi ditutup", ekspor tetap bisa.
 14. Uji pulih: di tengah voting, muat ulang halaman fasil → "Lanjutkan sesi ruang …" kembali ke fase yang sama dengan timer yang sama.

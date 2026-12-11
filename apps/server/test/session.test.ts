@@ -178,12 +178,14 @@ describe("ekspor", () => {
   test("ekspor CSV tanpa deviceId/participantId", () => {
     const s = keVoting();
     const a = store.gabung(s.id, "DEVICE-RAHASIA", "warga");
+    store.gabung(s.id, "d-w2", "warga");
+    store.gabung(s.id, "d-w3", "warga"); // 3 warga: tidak digabung (T06b)
     store.pilih(s.id, a.participantId, 0, "B");
     const csv = eksporCsv(store, s.id);
     const baris = csv.trim().split("\n");
     expect(baris[0]).toBe("tahap,judul,pilihan,teks_pilihan,peran,jumlah");
     expect(csv).toContain('1,Satu,B,"Dengan, ""koma""",Warga,1');
-    expect(csv).toContain("1,Satu,-,Tidak menjawab,Guru/Pendidik,0");
+    expect(csv).not.toContain("Guru/Pendidik"); // peran kecil tidak disebut sama sekali (T06b)
     for (const bocor of ["DEVICE-RAHASIA", a.participantId]) {
       expect(csv).not.toContain(bocor);
       expect(eksporJson(store, s.id)).not.toContain(bocor);
@@ -327,13 +329,13 @@ describe("T08b Minor 5: peserta yang gabung sesudah voting selesai tidak dihitun
 
   test("ekspor CSV dan JSON memakai angka yang sama", () => {
     const s = keVoting();
-    store.gabung(s.id, "d1", "warga");
+    for (let i = 0; i < 3; i++) store.gabung(s.id, `d1-${i}`, "warga");
     jam.t += 1_000;
     store.transisi(s.id, "kunci");
     jam.t += 1_000;
-    store.gabung(s.id, "d2", "pelajar");
+    for (let i = 0; i < 3; i++) store.gabung(s.id, `d2-${i}`, "pelajar");
     const csv = eksporCsv(store, s.id);
-    expect(csv).toContain("1,Satu,-,Tidak menjawab,Warga,1");
+    expect(csv).toContain("1,Satu,-,Tidak menjawab,Warga,3");
     expect(csv).toContain("1,Satu,-,Tidak menjawab,Pelajar,0");
     const json = JSON.parse(eksporJson(store, s.id)) as { baris: { peran: string; pilihan: string; jumlah: number }[] };
     expect(json.baris.find((b) => b.pilihan === "-" && b.peran === "Pelajar")!.jumlah).toBe(0);
@@ -347,5 +349,86 @@ describe("T08b Minor 5: peserta yang gabung sesudah voting selesai tidak dihitun
     db.exec("create table stage_lock (session_id text not null, stage_index integer not null, locked_at text not null, primary key (session_id, stage_index))");
     store.gabung(s.id, "d2", "pelajar");
     expect(store.hasil(s.id, 0).tidakMenjawab).toMatchObject({ warga: 1, pelajar: 1 });
+  });
+});
+
+// ---- T06b: privasi hasil per peran (Prinsip VII) ----
+
+describe("T06b: peran kecil digabung ke Peran lain", () => {
+  const gabungN = (id: string, peran: Peran, n: number, awalan = peran) =>
+    Array.from({ length: n }, (_, i) => store.gabung(id, `${awalan}-${i}`, peran).participantId);
+  const sesiVoting = () => keVoting();
+
+  test("0, 1, 2 peserta digabung; tepat 3 tidak", () => {
+    for (const [n, tampil] of [[0, false], [1, false], [2, false], [3, true]] as const) {
+      db = openDb(":memory:"); store = new SesiStore(db, jam, ambil);
+      const s = sesiVoting();
+      gabungN(s.id, "warga", 3);
+      gabungN(s.id, "guru", n);
+      const h = store.hasilAman(s.id, 0);
+      expect("guru" in h.tidakMenjawab, `guru ${n}`).toBe(tampil);
+      expect("guru" in h.perPilihan.A!, `guru ${n} per pilihan`).toBe(tampil);
+      expect("warga" in h.tidakMenjawab).toBe(true);
+    }
+  });
+
+  test("beberapa peran kecil menjadi satu Peran lain; jumlah dijumlahkan per pilihan dan tidak menjawab; lainnya ikut digabung", () => {
+    const s = sesiVoting();
+    const w = gabungN(s.id, "warga", 3);
+    const [g1, g2] = gabungN(s.id, "guru", 2);
+    const [l1] = gabungN(s.id, "lainnya", 1);
+    gabungN(s.id, "pelajar", 1);
+    store.pilih(s.id, w[0]!, 0, "A");
+    store.pilih(s.id, g1!, 0, "A");
+    store.pilih(s.id, g2!, 0, "B");
+    store.pilih(s.id, l1!, 0, "A");
+    const h = store.hasilAman(s.id, 0);
+    expect(h.perPilihan.A).toEqual({ warga: 1, peran_lain: 2 });
+    expect(h.perPilihan.B).toEqual({ warga: 0, peran_lain: 1 });
+    expect(h.tidakMenjawab).toEqual({ warga: 2, peran_lain: 1 });
+    for (const k of ["guru", "pelajar", "lainnya", "perangkat_desa", "bpbd_relawan"]) expect(JSON.stringify(h)).not.toContain(`"${k}"`);
+  });
+
+  test("tidak ada peran kecil berpeserta: tidak ada Peran lain", () => {
+    const s = sesiVoting();
+    gabungN(s.id, "warga", 3);
+    const h = store.hasilAman(s.id, 0);
+    expect(JSON.stringify(h)).not.toContain("peran_lain");
+    expect(eksporCsv(store, s.id)).not.toContain("Peran lain");
+  });
+
+  test("hitungan peran untuk seluruh sesi, bukan per tahap; peserta yang gabung sesudah kunci tetap dihitung sebagai peserta peran", () => {
+    const s = sesiVoting();
+    const g = gabungN(s.id, "guru", 2);
+    store.pilih(s.id, g[0]!, 0, "A");
+    jam.t += 1_000;
+    store.transisi(s.id, "kunci");
+    jam.t += 1_000;
+    gabungN(s.id, "guru", 1, "guru-telat"); // guru ke-3, gabung sesudah dikunci
+    const h = store.hasilAman(s.id, 0);
+    expect(h.perPilihan.A!.guru).toBe(1);
+    expect(h.tidakMenjawab.guru).toBe(1); // T08b: yang gabung sesudah kunci tidak dihitung tidak menjawab
+    expect(h.perPilihan.B!.guru).toBe(0);
+  });
+
+  test("ekspor CSV dan JSON tidak memuat nama peran kecil, hanya Peran lain", () => {
+    const s = sesiVoting();
+    gabungN(s.id, "warga", 3);
+    const [g] = gabungN(s.id, "guru", 2);
+    gabungN(s.id, "bpbd_relawan", 1);
+    store.pilih(s.id, g!, 0, "B");
+    const csv = eksporCsv(store, s.id);
+    const json = eksporJson(store, s.id);
+    for (const hasil of [csv, json]) {
+      expect(hasil).not.toContain("Guru/Pendidik");
+      expect(hasil).not.toContain("BPBD/Relawan");
+      expect(hasil).not.toContain("Pelajar");
+      expect(hasil).toContain("Peran lain");
+    }
+    expect(csv).toContain("1,Satu,B,\"Dengan, \"\"koma\"\"\",Peran lain,1");
+    expect(csv).toContain("1,Satu,-,Tidak menjawab,Peran lain,2");
+    expect(csv).toContain("1,Satu,A,Satu A,Warga,0");
+    const baris = (JSON.parse(json) as { baris: { peran: string; jumlah: number }[] }).baris;
+    expect([...new Set(baris.map((b) => b.peran))].sort()).toEqual(["Peran lain", "Warga"]);
   });
 });

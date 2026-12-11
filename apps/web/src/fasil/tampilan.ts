@@ -5,8 +5,8 @@
 // sampai fasenya tiba (`bolehTampil`).
 
 import {
-  formatWaktu, LABEL_PERAN,
-  type AksiFasil, type Butir, type Fase, type LapisanPeta, type Peran, type Pilihan,
+  formatWaktu, LABEL_KELOMPOK, LABEL_PERAN, PERAN_LAIN,
+  type AksiFasil, type Butir, type Fase, type HasilSesi, type HitunganKelompok, type KelompokHasil, type LapisanPeta, type Peran, type Pilihan,
 } from "@rewindu/shared";
 import { labelJenisWaktu } from "../shared-ui/label-waktu.js";
 
@@ -37,19 +37,21 @@ export type StatusFasil = {
   atribusiPeta: string[];
 };
 
-export type HasilSesi = { perPilihan: Record<string, Record<Peran, number>>; tidakMenjawab: Record<Peran, number> };
+/** `sesi:hasil`: server sudah menggabungkan peran < 3 peserta ke `peran_lain` (Prinsip VII); klien tidak pernah menerima angka peran kecil. */
+export type { HasilSesi };
 
 export type Tampil = { rekomendasi: boolean; panduan: boolean; debrief: boolean; hasil: boolean };
 
 /**
  * Apa yang boleh tampil di layar proyektor pada fase ini.
- * Rekomendasi: rekomendasi/panduan/debrief. Panduan: panduan/debrief. Debrief (termasuk
+ * Rekomendasi: pembuka (rekomendasi yang berlaku pada jam tahap pembuka, keputusan ketua tim 11 Des;
+ * server mengirim `konten` tahap 0 yang sudah disaring diketahui-pada)/rekomendasi/panduan/debrief. Panduan: panduan/debrief. Debrief (termasuk
  * `terbit_kemudian`): hanya debrief. Hasil voting: hasil/rekomendasi/panduan (FR-006: saat voting
  * hanya jumlah yang menjawab).
  */
 export function bolehTampil(fase: Fase): Tampil {
   return {
-    rekomendasi: fase === "rekomendasi" || fase === "panduan" || fase === "debrief",
+    rekomendasi: fase === "pembuka" || fase === "rekomendasi" || fase === "panduan" || fase === "debrief",
     panduan: fase === "panduan" || fase === "debrief",
     debrief: fase === "debrief",
     hasil: fase === "hasil" || fase === "rekomendasi" || fase === "panduan",
@@ -79,19 +81,19 @@ export function aksiUntuk(s: StatusFasil): Aksi[] {
   }
 }
 
-const URUTAN_PERAN = Object.keys(LABEL_PERAN) as Peran[];
+const URUTAN_KELOMPOK: KelompokHasil[] = [...(Object.keys(LABEL_PERAN) as Peran[]), PERAN_LAIN];
 
-export type Segmen = { peran: Peran; label: string; jumlah: number; lebarPersen: number };
+export type Segmen = { peran: KelompokHasil; label: string; jumlah: number; lebarPersen: number };
 export type BarisHasil = { id: string; teks: string; total: number; segmen: Segmen[] };
 
-function segmenDari(perPeran: Record<Peran, number>, totalPeserta: number): Segmen[] {
-  return URUTAN_PERAN.filter((p) => (perPeran[p] ?? 0) > 0).map((p) => ({
-    peran: p, label: LABEL_PERAN[p], jumlah: perPeran[p],
-    lebarPersen: totalPeserta > 0 ? Math.round((perPeran[p] / totalPeserta) * 1000) / 10 : 0,
-  }));
+function segmenDari(perPeran: HitunganKelompok, totalPeserta: number): Segmen[] {
+  return URUTAN_KELOMPOK.filter((p) => (perPeran[p] ?? 0) > 0).map((p) => {
+    const jumlah = perPeran[p] ?? 0;
+    return { peran: p, label: LABEL_KELOMPOK[p], jumlah, lebarPersen: totalPeserta > 0 ? Math.round((jumlah / totalPeserta) * 1000) / 10 : 0 };
+  });
 }
 
-const jumlahkan = (r: Record<Peran, number>) => URUTAN_PERAN.reduce((n, p) => n + (r[p] ?? 0), 0);
+const jumlahkan = (r: HitunganKelompok) => URUTAN_KELOMPOK.reduce((n, p) => n + (r[p] ?? 0), 0);
 
 /**
  * Batang hasil per pilihan × peran. Lebar segmen = jumlah / total peserta (termasuk yang tidak
@@ -102,7 +104,7 @@ export function barisHasil(hasil: HasilSesi, pilihan: Pilihan[]): { totalPeserta
   const teks = new Map(pilihan.map((p) => [p.id, p.teks]));
   const ids = [...pilihan.map((p) => p.id), ...Object.keys(hasil.perPilihan).filter((id) => !teks.has(id))];
   const baris = [...new Set(ids)].map((id) => {
-    const perPeran = hasil.perPilihan[id] ?? ({} as Record<Peran, number>);
+    const perPeran = hasil.perPilihan[id] ?? {};
     return { id, teks: teks.get(id) ?? "", total: jumlahkan(perPeran), segmen: segmenDari(perPeran, totalPeserta) };
   });
   const tidakMenjawab = { id: "-", teks: "Tidak menjawab", total: jumlahkan(hasil.tidakMenjawab), segmen: segmenDari(hasil.tidakMenjawab, totalPeserta) };
