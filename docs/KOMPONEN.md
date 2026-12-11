@@ -28,6 +28,8 @@ Dependensi transitif MapLibre (semua open source, ISC/MIT/BSD/Apache-2.0): @mapb
 
 Dependensi transitif runtime berlisensi BlueOak-1.0.0 (lisensi permisif yang disetujui OSI, setara MIT), ikut lewat `@fastify/static`: glob 14.0.9, minimatch 11.0.12, lru-cache 11.6.0, minipass 7.1.3, path-scurry 3.0.3, @isaacs/nonrecursive-glob-match 1.1.0.
 
+Ringkasan lisensi seluruh paket produksi (`npm ls --omit=dev --all`, 11 Des 2026, 163 paket pihak ketiga): MIT 128, ISC 20, BSD-3-Clause 9, BlueOak-1.0.0 6 (di atas), BSD-2-Clause 2 (`@mapbox/tiny-sdf` 2.3.0, `@mapbox/unitbezier` 1.0.0), 0BSD 1 (`tslib` 2.9.1), MIT OR Apache-2.0 1 (`@maplibre/mlt` 1.4.0). Semuanya lisensi open source permisif. Daftar lengkap versi dan lisensi ada di `docs/sbom.json` (CycloneDX). Paket workspace sendiri (`@rewindu/*`) belum punya field `license`: lisensi karya mengikuti keputusan tim dan ketentuan pengalihan hak ekonomi ke PVMBG (Peraturan §9).
+
 ## Alat pengembangan (tidak ikut runtime)
 
 | Nama | Versi | Sumber | Lisensi | Dipakai untuk |
