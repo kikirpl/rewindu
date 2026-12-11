@@ -37,3 +37,4 @@ Wajib menurut Ketentuan Teknis §9. Tim bertanggung jawab penuh atas seluruh kod
 | T04e Token dan salinan db | Claude Code, subagent Sonnet 5.5 | Perintah `db:salin-tanpa-token`, status setelah token kedaluwarsa, penjaga login atomik, override `ws` beserta tes |
 | T05d Validator tambahan | Claude Code, subagent Sonnet 5.5 | Aturan validator tambahan dari review beserta tes |
 | T11c Perbaikan review web | Claude Code, subagent Haiku 5.5 | Teks panel status, layar sesi selesai, atribusi DEM, kolom abu, warna ponsel, tautan sumber di ringkasan beserta tes |
+| T08b Perbaikan review server | Claude Code, subagent Sonnet 5.5 | Server tahan skenario hilang, tutup otomatis 6 jam, tabel transisi fase, cek ulang auth fasil, CSP, scrypt async beserta tes |
