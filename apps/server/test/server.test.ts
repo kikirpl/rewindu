@@ -492,3 +492,76 @@ describe("konten dan siklus hidup", () => {
     }
   });
 });
+
+describe("data peta untuk layar fasilitator (T11b)", () => {
+  const titik = (lon: number, lat: number) => ({ type: "Feature", properties: {}, geometry: { type: "Point", coordinates: [lon, lat] } });
+  const skenarioPeta: Skenario = {
+    ...skenario,
+    tahap: [{ ...skenario.tahap[0]!, lapisan: ["zona"] }, skenario.tahap[1]!],
+    debrief: { ...skenario.debrief, lapisan: ["terdampak"] },
+    lapisanPeta: [
+      { id: "zona", jenis: "poligon", label: "Zona rekomendasi", sumber, ilustrasi: true,
+        geojson: { type: "FeatureCollection", features: [{ type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [[[112.9, -8.1], [112.95, -8.1], [112.95, -8.15], [112.9, -8.1]]] } }] } },
+      { id: "terdampak", jenis: "titik", label: "Lokasi terdampak", sumber, ilustrasi: false,
+        geojson: { type: "FeatureCollection", features: [titik(113.0, -8.2)] } },
+    ],
+    atribusiPeta: ["Data sungai © OpenStreetMap contributors"],
+  };
+
+  async function mulaiPeta() {
+    const dir = mkdtempSync(join(tmpdir(), "rewindu-sk-"));
+    writeFileSync(join(dir, "semeru-uji.json"), JSON.stringify(skenarioPeta));
+    return mulai({ dir });
+  }
+
+  test("sesi:status fasil memuat atribusiPeta, lapisan aktif saja, dan info pembuka", async () => {
+    const s = await mulaiPeta();
+    const { cookie } = await siapkanFasil(s);
+    const { sessionId } = await buatSesi(s, cookie);
+    const f = fasilSock(s, cookie, sessionId);
+    const awal = await f.tunggu("sesi:status");
+    expect(awal.atribusiPeta).toEqual(["Data sungai © OpenStreetMap contributors"]);
+    expect(awal.lapisanPeta.map((l: { id: string }) => l.id)).toEqual(["zona"]);
+    expect(JSON.stringify(awal)).not.toContain("Lokasi terdampak"); // lapisan debrief belum dikirim
+    expect(awal.infoPembuka.map((b: Butir) => b.id)).toEqual(["i1"]);
+
+    await kirimFasil(f, "mulai", "pembuka");
+    await kirimFasil(f, "tahapBerikutnya", "pengantar");
+    await kirimFasil(f, "bukaVoting", "voting");
+    await kirimFasil(f, "kunci", "terkunci");
+    await kirimFasil(f, "bukaHasil", "hasil");
+    await kirimFasil(f, "bukaRekomendasi", "rekomendasi");
+    await kirimFasil(f, "bukaPanduan", "panduan");
+    await kirimFasil(f, "tahapBerikutnya", "pengantar");
+    const t2 = f.semua("sesi:status").at(-1);
+    expect(t2.tahapIndex).toBe(1);
+    expect(t2.lapisanPeta).toEqual([]);
+    expect(t2.infoPembuka.map((b: Butir) => b.id)).toEqual(["i1"]);
+    await kirimFasil(f, "debrief", "debrief");
+    const d = f.semua("sesi:status").at(-1);
+    expect(d.lapisanPeta.map((l: { id: string }) => l.id)).toEqual(["terdampak"]);
+  });
+
+  test("daftar skenario fasil memuat kode gunung untuk panel status terkini", async () => {
+    const s = await mulaiPeta();
+    const { cookie } = await siapkanFasil(s);
+    const daftar = (await fetch(`${s.base}/api/fasil/scenarios`, { headers: { cookie } }).then((x) => x.json())) as { kodeGunung: string }[];
+    expect(daftar[0]!.kodeGunung).toBe("SMR");
+  });
+
+  test("glyph dan sprite basemap disajikan dari TILES_DIR; CSP mengizinkan cadangan OpenFreeMap", async () => {
+    const s = await mulai();
+    const { mkdirSync } = await import("node:fs");
+    mkdirSync(join(s.config.tilesDir, "fonts", "Noto Sans Regular"), { recursive: true });
+    writeFileSync(join(s.config.tilesDir, "fonts", "Noto Sans Regular", "0-255.pbf"), Buffer.from([1, 2, 3]));
+    mkdirSync(join(s.config.tilesDir, "sprites", "v4"), { recursive: true });
+    writeFileSync(join(s.config.tilesDir, "sprites", "v4", "light.json"), "{}");
+    const g = await fetch(`${s.base}/tiles/fonts/Noto%20Sans%20Regular/0-255.pbf`);
+    expect(g.status).toBe(200);
+    expect(new Uint8Array(await g.arrayBuffer())).toEqual(new Uint8Array([1, 2, 3]));
+    expect((await fetch(`${s.base}/tiles/sprites/v4/light.json`)).status).toBe(200);
+    const csp = (await fetch(`${s.base}/api/join/XXXXXX`)).headers.get("content-security-policy")!;
+    expect(csp).toContain("connect-src 'self' https://tiles.openfreemap.org");
+    expect(csp).toContain("img-src 'self' data: blob: https://tiles.openfreemap.org");
+  });
+});
