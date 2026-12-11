@@ -19,7 +19,12 @@ Wajib menurut Peraturan §6.5 dan Ketentuan Teknis §10.7. Perbarui tabel ini **
 | @fastify/helmet | 13.2.1 | https://www.npmjs.com/package/@fastify/helmet | MIT | Header keamanan dan CSP |
 | socket.io | 4.8.4 | https://www.npmjs.com/package/socket.io | MIT | Voting realtime |
 | socket.io-client | 4.8.4 | https://www.npmjs.com/package/socket.io-client | MIT | Klien Socket.IO di ponsel peserta (web); juga klien tes integrasi server |
-| qrcode | 1.5.4 | https://www.npmjs.com/package/qrcode | MIT | QR URL LAN di terminal |
+| qrcode | 1.5.4 | https://www.npmjs.com/package/qrcode | MIT | QR URL LAN di terminal (server) dan QR kode ruang di lobi (web) |
+| maplibre-gl | 6.22.0 | https://www.npmjs.com/package/maplibre-gl | BSD-3-Clause | Peta 3D, medan, hillshade di layar fasilitator (hanya bundle `fasil`) |
+| pmtiles | 4.5.0 | https://www.npmjs.com/package/pmtiles | BSD-3-Clause | Protokol `pmtiles://` untuk basemap luring (hanya bundle `fasil`) |
+| @protomaps/basemaps | 5.7.2 | https://www.npmjs.com/package/@protomaps/basemaps | BSD-3-Clause | Layer style Protomaps `light` (hanya bundle `fasil`) |
+
+Dependensi transitif MapLibre (semua open source, ISC/MIT/BSD/Apache-2.0): @mapbox/point-geometry, @mapbox/tiny-sdf, @mapbox/unitbezier, @mapbox/vector-tile, @mapbox/jsonlint-lines-primitives, @maplibre/geojson-vt, @maplibre/maplibre-gl-style-spec, @maplibre/mlt, @maplibre/vt-pbf, bidi-js, earcut, fflate, gl-matrix, json-stringify-pretty-compact, kdbush, minimist, murmurhash-js, pbf, potpack, protocol-buffers-schema, quickselect, tinyqueue, zustand (versi dan lisensi persis di `docs/tasks/T11-peta-3d-fasilitator.md`). Paket `@mapbox/*` adalah pustaka open source, bukan layanan Mapbox.
 
 ## Alat pengembangan (tidak ikut runtime)
 
@@ -45,3 +50,6 @@ SQLite sendiri (mesin basis data yang dibundel Node.js di `node:sqlite`) berstat
 | API MAGMA Indonesia (PVMBG) | https://documenter.getpostman.com/view/8106830/2sBY4Mu1rW | Akses terbatas peserta MAGMA API Hackathon 2026 | Data VAR, VEN, VONA, siaran pers, status gunung |
 | AWS Terrain Tiles (Terrarium) | https://registry.opendata.aws/terrain-tiles/ | Data terbuka; SRTM courtesy of the U.S. Geological Survey | Ubin elevasi medan 3D, diunduh sekali ke `data/tiles/` |
 | Protomaps basemap (OpenStreetMap) | https://maps.protomaps.com/builds/ | ODbL (© OpenStreetMap contributors) | Basemap luring `data/basemap.pmtiles` (tanggal build dicatat saat ekstrak) |
+| Glyph Noto Sans (basemaps-assets) | https://github.com/protomaps/basemaps-assets | SIL Open Font License 1.1 | Huruf label peta luring, diunduh manual ke `data/tiles/fonts/` |
+| Sprite Protomaps `v4/light` (basemaps-assets) | https://github.com/protomaps/basemaps-assets | MIT (turunan `tangrams/icons`) | Ikon peta luring, diunduh manual ke `data/tiles/sprites/v4/` |
+| OpenFreeMap | https://openfreemap.org | Layanan gratis; data OSM (ODbL) | Basemap cadangan daring bila `basemap.pmtiles` tidak ada |
