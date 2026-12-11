@@ -152,6 +152,24 @@ Tes baru:
 
 Tes lama yang disesuaikan: `ekspor CSV dan JSON memakai angka yang sama` (T08b): pelajar yang gabung sesudah kunci tidak muncul sama sekali (bukan baris 0); `hitungan peran untuk seluruh sesi` diganti dua tes I-A.
 
+## T06d (Minor ditunda: alur tahap pembuka, urutan waktu, tes siarkan)
+
+Tiga temuan Minor dari review akhir kedua (`docs/REVIEW_AKHIR.md`: m1, m2, m3).
+
+- Keputusan: dari fase `pembuka`, `fasil:tahapBerikutnya` langsung ke `pengantar` tahap index 1 (tahap voting pertama); tidak ada lagi `pengantar` tahap 0. Bila skenario hanya punya satu tahap (hanya pembuka), aksi itu langsung ke `debrief` — alasan: tahap 0 kini wajib tanpa voting, sehingga pengantar tahap 0 menampilkan pembuka dua kali dan menggeser nomor tahap (m2) — risiko: sesi yang tersimpan di DB pada `pengantar` index 0 (hanya mungkin dari versi lama) tetap bisa lanjut lewat aturan lama `pengantar` tanpa pertanyaan, tetapi tidak ada sesi seperti itu di produksi.
+- Keputusan: penomoran tahap di layar hanya menghitung tahap voting: nomor = `tahapIndex`, jumlah = `jumlahTahap - 1` (`apps/web/src/shared-ui/label-tahap.ts`). Tombol pembuka "Mulai tahap 1 ▸", tombol lanjut `Tahap {index+1} ▸`, judul panel `Tahap n/N`, judul dan ringkasan di ponsel `Tahap n` — alasan: tahap 0 = pembuka tanpa nomor; "Tahap 1" selalu tahap voting pertama — risiko: nomor tahap berbeda dari `tahapIndex+1` yang dipakai versi sebelumnya; kolom `tahap` pada ekspor CSV/JSON juga memakai index (tahap voting pertama = 1) supaya sama dengan layar.
+- Keputusan: validator menolak `tahap[i].waktu` yang lebih awal dari `tahap[i-1].waktu` (sama atau naik lolos) dengan galat `tahap[i].waktu (…) lebih awal dari tahap[i-1].waktu (…)`; skenario tak-urut tidak bisa lagi dimuat server, jadi tes Minor 16 (`infoPembuka` dibatasi jam tahap berjalan) memakai jam urut (tahap 0 06.00 UTC, tahap 1 07.00 UTC) dan membuktikan bahwa info pembuka tetap dibatasi jam tahap 0 — alasan: urutan waktu menentukan butir apa yang "diketahui pada" tahap itu (Prinsip III) — risiko: batas `<= jam tahap berjalan` di `socket.ts` kini hanya pertahanan kedua dan tidak tercapai lewat skenario sah, jadi tidak ada tes yang menembusnya; skenario T09 yang terlanjur tak-urut ditolak sampai diperbaiki.
+
+Tes baru atau berubah:
+
+| Tes | Yang dibuktikan |
+|---|---|
+| Tabel mesin fase (`session.test.ts`): `pembuka + tahapBerikutnya` -> `[pengantar, 1]`, seluruh baris bergeser ke index 1 | Tidak ada pengantar tahap 0; transisi hanya maju tetap berlaku. Fixture `skenario` memakai tahap 0 pembuka. |
+| `T06d (m2): pembuka langsung ke pengantar tahap 1 …` (`server.test.ts`) | Alur socket lengkap pembuka -> tahap 1 -> tahap 2 -> debrief; urutan status tidak pernah memuat `pengantar:0`; `pembuka` hanya di index 0. `kirimFasil` kini bisa mencocokkan `tahapIndex` (sebelumnya status lama dengan fase sama bisa lolos diam-diam). |
+| `T06d: label tombol …`, `label-tahap.test.ts`, `panel tahap` "Tahap 1/2" (web) | Penomoran hanya tahap voting. |
+| `m3: waktu tahap yang lebih awal …` (`scenario.test.ts`) | Galat berlokasi; sama atau naik lolos. |
+| `m1 (T06d): kode fasil A dicabut, fasil B … siarkan` (`server.test.ts`) | Socket A diputus dan tidak menerima `sesi:status` baru saat fasil B memicu fase. Terbukti gagal bila `bersihkanFasil(sesiId)` di `siarkan` dikomentari. |
+
 ## Komponen baru
 
 | Nama | Versi | Lisensi | Dipakai untuk |

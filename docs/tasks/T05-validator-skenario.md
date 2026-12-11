@@ -123,6 +123,11 @@ Tes baru: shared `sumber.url hanya menerima http dan https`; server (`describe "
 - **Tahap 0 wajib pembuka tanpa voting:** `tahap[0]` tidak boleh punya `pertanyaan`, `pilihan`, atau `pilihanPerPeran`; validator menolaknya ("tahap 0 adalah pembuka tanpa voting"). Voting dimulai dari `tahap[1]`. Rekomendasi yang berlaku saat itu diisi di `butir` tahap 0 (tampil di layar pembuka).
 - `sumber.url` harus URL lengkap `http://` atau `https://`; nilai kosong atau tanpa skema (mis. `esdm.go.id/x`) ditolak dengan galat berlokasi. Hilangkan field `url` bila tidak ada tautan.
 
+## Catatan untuk tim konten T09 (T06d)
+
+- Urutan `tahap[i].waktu` tidak boleh menurun: tiap tahap harus sama atau lebih akhir daripada tahap sebelumnya (galat: `tahap[i].waktu (…) lebih awal dari tahap[i-1].waktu (…)`). Tahap 0 (pembuka) paling awal.
+- Penomoran di layar: tahap 0 = pembuka tanpa nomor, tahap voting pertama = "Tahap 1".
+
 ## Komponen baru
 
 Tidak ada paket baru. Satu baris di `package-lock.json` (`hasInstallScript` untuk better-sqlite3) hanya penanda untuk paket yang sudah dipakai sejak T03.
