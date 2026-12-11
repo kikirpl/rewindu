@@ -387,8 +387,9 @@ describe("REST dan konfigurasi", () => {
     const bikin = await fetch(`${s.base}/api/fasil/sessions`, { method: "POST", headers: { cookie, "content-type": "application/json" }, body: JSON.stringify({ scenarioId: "semeru-uji" }) });
     expect(bikin.status).toBe(404);
     terbitkan(s.db, s.dir, "semeru-uji");
-    const daftar = (await fetch(`${s.base}/api/fasil/scenarios`, { headers: { cookie } }).then((x) => x.json())) as { id: string }[];
+    const daftar = (await fetch(`${s.base}/api/fasil/scenarios`, { headers: { cookie } }).then((x) => x.json())) as { id: string; zonaWaktu?: string }[];
     expect(daftar.map((d) => d.id)).toEqual(["semeru-uji"]);
+    expect(daftar[0]!.zonaWaktu).toBe(skenario.zonaWaktu);
     expect((await fetch(`${s.base}/api/fasil/sessions`, { method: "POST", headers: { cookie, "content-type": "application/json" }, body: JSON.stringify({ scenarioId: 5 }) })).status).toBe(400);
   });
 
