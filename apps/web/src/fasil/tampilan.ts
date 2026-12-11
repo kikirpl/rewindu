@@ -179,3 +179,17 @@ export function ringkasStatusTerkini(r: RespStatusTerkini, zona: string): { bari
   if (!r.pembaruanTersedia) lencana.push("pembaruan tidak tersedia");
   return { baris, diambil: r.retrieved_at ? `diambil ${formatWaktu(r.retrieved_at, zona)}` : null, lencana };
 }
+
+/** URL gabung peserta untuk QR, dari alamat yang dipakai layar fasilitator (sama dengan `joinUrl` server). */
+export function urlGabung(origin: string, kodeRuang: string): string {
+  return `${origin}/j/${kodeRuang}`;
+}
+
+/** Peringatan bila layar dibuka lewat localhost: QR akan menunjuk ke ponsel itu sendiri, bukan laptop server. */
+export function peringatanAlamat(origin: string): string | null {
+  const host = new URL(origin).hostname;
+  if (host === "localhost" || host === "127.0.0.1" || host === "::1" || host === "[::1]") {
+    return "Layar ini dibuka lewat localhost, jadi QR tidak bisa dipakai ponsel. Buka layar fasilitator lewat alamat LAN yang dicetak server (mis. http://192.168.x.x:3000/fasil.html).";
+  }
+  return null;
+}

@@ -122,3 +122,11 @@ test("ringkasStatusTerkini: data apa adanya, waktu ambil di zona skenario, lenca
   expect(kosong.diambil).toBeNull();
   expect(kosong.lencana).toEqual([]);
 });
+
+test("urlGabung dan peringatanAlamat: QR tidak berguna bila layar dibuka lewat localhost", async () => {
+  const { urlGabung, peringatanAlamat } = await import("../src/fasil/tampilan.js");
+  expect(urlGabung("http://192.168.137.1:3000", "ABCDEF")).toBe("http://192.168.137.1:3000/j/ABCDEF");
+  expect(peringatanAlamat("http://192.168.137.1:3000")).toBeNull();
+  expect(peringatanAlamat("http://localhost:3000")).toMatch(/alamat LAN/);
+  expect(peringatanAlamat("http://127.0.0.1:3000")).toMatch(/alamat LAN/);
+});

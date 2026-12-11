@@ -81,13 +81,13 @@ afterEach(async () => {
   for (const t of tutups.splice(0)) await t();
 });
 
-async function mulai(opsi: { db?: Db; jam?: ReturnType<typeof jamPalsu>; env?: Record<string, string>; magma?: any; dir?: string; log?: Writable } = {}) {
+async function mulai(opsi: { db?: Db; jam?: ReturnType<typeof jamPalsu>; env?: Record<string, string>; magma?: any; dir?: string; log?: Writable; dirWeb?: string } = {}) {
   const dir = opsi.dir ?? mkdtempSync(join(tmpdir(), "rewindu-sk-"));
   if (!opsi.dir) writeFileSync(join(dir, "semeru-uji.json"), JSON.stringify(skenario));
   const db = opsi.db ?? openDb(":memory:");
   const jam = opsi.jam ?? jamPalsu();
   const config = loadConfig({ SCENARIO_DIR: dir, TILES_DIR: join(dir, "tiles"), ...opsi.env });
-  const srv = await buildServer({ config, db, jam, magma: opsi.magma, log: opsi.log ? { stream: opsi.log, level: "info" } : { level: "silent" } });
+  const srv = await buildServer({ config, db, jam, magma: opsi.magma, dirWeb: opsi.dirWeb, log: opsi.log ? { stream: opsi.log, level: "info" } : { level: "silent" } });
   await srv.app.listen({ port: 0, host: "127.0.0.1" });
   const port = (srv.app.server.address() as { port: number }).port;
   tutups.push(() => srv.tutup());
@@ -566,4 +566,16 @@ describe("data peta untuk layar fasilitator (T11b)", () => {
     expect(csp).toContain("connect-src 'self' https://tiles.openfreemap.org");
     expect(csp).toContain("img-src 'self' data: blob: https://tiles.openfreemap.org");
   });
+});
+
+test("halaman /fasil menyajikan fasil.html dan /j/:kode menyajikan j.html dari dist web", async () => {
+  const web = mkdtempSync(join(tmpdir(), "rewindu-web-"));
+  writeFileSync(join(web, "fasil.html"), "<!doctype html><title>FASIL</title>");
+  writeFileSync(join(web, "j.html"), "<!doctype html><title>PESERTA</title>");
+  const s = await mulai({ dirWeb: web });
+  const f = await fetch(`${s.base}/fasil`);
+  expect(f.status).toBe(200);
+  expect(await f.text()).toContain("FASIL");
+  expect(await (await fetch(`${s.base}/fasil.html`)).text()).toContain("FASIL");
+  expect(await (await fetch(`${s.base}/j/ABCDEF`)).text()).toContain("PESERTA");
 });

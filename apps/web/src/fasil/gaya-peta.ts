@@ -192,3 +192,8 @@ export function fiturDasar(s: StatusFasil): FeatureCollection {
   }
   return { type: "FeatureCollection", features };
 }
+
+/** Kunci target kamera: `flyTo` hanya dipanggil bila kunci berubah (tahap baru, atau masuk/keluar ikhtisar). */
+export function kunciKamera(s: StatusFasil): string {
+  return ["lobi", "pembuka", "debrief", "ditutup"].includes(s.fase) ? `ikhtisar:${s.fase === "debrief" || s.fase === "ditutup" ? "akhir" : "awal"}` : `tahap:${s.tahapIndex}`;
+}

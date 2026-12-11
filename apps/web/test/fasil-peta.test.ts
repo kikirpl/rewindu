@@ -147,3 +147,11 @@ test("fiturDasar: puncak selalu; lokasi tokoh dengan jarak (dihitung aplikasi) h
   expect(fiturDasar(status({ fase: "lobi" })).features).toHaveLength(1);
   expect(fiturDasar(status({ fase: "debrief" })).features).toHaveLength(1);
 });
+
+test("kunciKamera: kamera hanya terbang saat tahap berganti atau masuk/keluar ikhtisar", async () => {
+  const { kunciKamera } = await import("../src/fasil/gaya-peta.js");
+  expect(kunciKamera(status({ fase: "lobi" }))).toBe(kunciKamera(status({ fase: "pembuka" })));
+  expect(kunciKamera(status({ fase: "pengantar" }))).toBe(kunciKamera(status({ fase: "panduan" })));
+  expect(kunciKamera(status({ fase: "pengantar" }))).not.toBe(kunciKamera(status({ fase: "pengantar", tahapIndex: 2 })));
+  expect(kunciKamera(status({ fase: "panduan" }))).not.toBe(kunciKamera(status({ fase: "debrief" })));
+});

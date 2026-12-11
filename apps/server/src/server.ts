@@ -39,6 +39,8 @@ export type DepsServer = {
   magma?: ReturnType<typeof createMagmaClient>;
   /** Opsional (tes): tujuan dan tingkat log. Bawaan: stdout, "info". */
   log?: { stream?: Writable; level?: string };
+  /** Opsional (tes): folder hasil build web. Bawaan: `apps/web/dist`. */
+  dirWeb?: string;
 };
 
 /** Satu-satunya host luar yang boleh dihubungi layar fasilitator (cadangan basemap OpenFreeMap, MIT/ODbL). */
@@ -92,8 +94,9 @@ export async function buildServer(deps: DepsServer): Promise<{ app: FastifyInsta
     await app.register(fastifyStatic, { ...opsi, decorateReply: dekorasi });
     dekorasi = false;
   };
-  const adaWeb = existsSync(DIR_WEB);
-  if (adaWeb) await daftarStatis({ root: DIR_WEB });
+  const dirWeb = deps.dirWeb ?? DIR_WEB;
+  const adaWeb = existsSync(dirWeb);
+  if (adaWeb) await daftarStatis({ root: dirWeb });
   mkdirSync(config.tilesDir, { recursive: true });
   const tilesRoot = resolve(config.tilesDir);
   await app.register(fastifyStatic, { root: tilesRoot, prefix: "/tiles/", decorateReply: dekorasi });
@@ -104,7 +107,8 @@ export async function buildServer(deps: DepsServer): Promise<{ app: FastifyInsta
     return reply.sendFile("basemap.pmtiles", dirData);
   });
   if (adaWeb) {
-    app.get("/j/:kode", async (_req, reply) => reply.sendFile("j.html"));
+    app.get("/j/:kode", async (_req, reply) => reply.sendFile("j.html", dirWeb));
+    app.get("/fasil", async (_req, reply) => reply.sendFile("fasil.html", dirWeb));
   }
 
   const { wajibFasil } = daftarkanRouteFasil(app, k);
