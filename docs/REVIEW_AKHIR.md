@@ -61,3 +61,41 @@ Kolom "Ditangani" diisi koordinator.
 - MapLibre dengan ubin dan basemap asli.
 - Nama field `/v2/volcano/list` dan siaran pers pada data asli.
 - `docs/SECURITY_AUDIT.md`, SBOM, checklist kepatuhan (T13).
+
+---
+
+# Review akhir kedua (Prompt A5)
+
+Peninjau: Claude Code, subagent `peninjau-opus` (Opus 5.5), pada `main` @ `66c450c`. Repo tidak diubah; probe dan mutasi di salinan di luar repo. `npm run build && npm test`: 360 tes lulus; `npm audit` 0 temuan.
+
+**Verifikasi review pertama:** semua butir yang ditandai selesai terbukti tertutup lewat mutasi, kecuali jalur `siarkan` pada Minor 6 (kode benar, tes kurang → m1).
+
+Tidak ada temuan Critical.
+
+## Important (diperbaiki dalam satu putaran, T06c)
+
+| No | Temuan | Lokasi |
+|---|---|---|
+| I-A | Ambang "Peran lain" dihitung dari seluruh peserta sesi, termasuk yang bergabung sesudah tahap dikunci; bila dua guru datang belakangan, pilihan satu guru di tahap sebelumnya terbuka di proyektor dan ekspor | `session/store.ts:239-258`, `realtime/socket.ts:147-151` |
+| I-B | Rekomendasi tahap 0 tampil di fase pembuka sebelum voting bila tahap 0 bervoting; validator tidak melarang tahap 0 bervoting | `fasil/tampilan.ts:52-58`, `socket.ts:87`, `scenario/validator.ts` |
+| I-C | `sumber.url` yang bukan URL (mis. `""`, `esdm.go.id/x`) membuat refine melempar `TypeError`, sehingga validator, loader, dan daftar skenario fasilitator (semua skenario) gagal | `shared/src/scenario.ts:11`, `scenario/loader.ts:24`, `terbit.ts`, `routes/fasil.ts` |
+
+## Minor (ditunda)
+
+| No | Temuan |
+|---|---|
+| m1 | Tes Minor 6 belum menutup jalur `siarkan` (`socket.ts:157`) |
+| m2 | Tahap pembuka tampil dua kali dan nomor tahap bergeser satu ("Mulai tahap 1" membawa ke index 0) (`tampilan.ts:71`, `panel.ts:106`, `peserta/main.ts:112`) |
+| m3 | Validator tidak memeriksa urutan `tahap[i].waktu` |
+| m4 | Penjaga login belum atomik antarproses (`token-manager.ts:168-186`) |
+| m5 | `route` siaran pers tidak dibatasi/di-escape (`snapshot.ts:101-103`) |
+| m6 | Kartu butir di ponsel hanya satu waktu; `terbit_kemudian` di debrief tanpa tanggal terbit (US1 #5) (`peserta/main.ts:96-97`) |
+| m7 | `db:salin-tanpa-token` ikut menyalin `participant`/`vote` mentah |
+| m8 | IP peserta tercatat di log permintaan Fastify (stdout) |
+| m9 | Zona panel status di layar pilih skenario tetap `Asia/Jakarta` (`fasil/main.ts:157`) |
+| m10 | Lisensi transitif BlueOak-1.0.0 (lewat `@fastify/static`) belum tercatat |
+| m11 | Dokumen tidak konsisten: PROGRESS baris T04 dan baris "Review akhir"; `spec.md`/`plan.md` masih menyebut konstitusi v1.0.0 |
+
+## Tidak bisa dinilai
+
+Konten T09 sungguhan; ponsel dan hotspot (T12); MapLibre dengan aset asli; `db:salin-tanpa-token` pada `data/app.db` asli; nama field `/v2/volcano/list`; berkas T13.
