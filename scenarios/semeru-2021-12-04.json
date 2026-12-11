@@ -533,10 +533,10 @@
         {
           "id": "t4-pd-mengungsi",
           "jenis": "info_saat_itu",
-          "teks": "4) pada tingkat Awas, masyarakat segera mengungsi berdasarkan perintah dari pemerintah daerah setempat sesuai rekomendasi teknis dari Kementerian Energi dan Sumber Daya Mineral.",
+          "teks": "4) pada tingkat Awas, masyarakat segera mengungsi berdasarkan perintah dari pemerintah daerah sesuai rekomendasi teknis dari Kementerian Energi dan Sumber Daya Mineral.",
           "sumber": {
             "lembaga": "Kementerian ESDM",
-            "judul": "Peraturan Menteri ESDM Nomor 15 Tahun 2011 tentang Pedoman Mitigasi Bencana Gunungapi, Gerakan Tanah, Gempa Bumi, dan Tsunami, Lampiran I, Lampiran I, angka 5 huruf a butir 4) (kewaspadaan masyarakat di kawasan rawan bencana I)",
+            "judul": "Peraturan Menteri ESDM Nomor 15 Tahun 2011 tentang Pedoman Mitigasi Bencana Gunungapi, Gerakan Tanah, Gempa Bumi, dan Tsunami, Lampiran I, Lampiran I, angka 5 huruf b butir 4) (kewaspadaan masyarakat di kawasan rawan bencana II)",
             "url": "https://jdih.esdm.go.id/storage/document/permen%20ESDM%2015%202011.pdf"
           },
           "diketahuiPada": "2011-09-09T16:59:59Z",
@@ -691,76 +691,169 @@
         "Informasi apa yang kamu butuhkan sebelum melintasi jembatan di atas sungai yang berhulu di puncak?",
         "Siapa yang berwenang memberi rekomendasi teknis, dan siapa yang berwenang memerintahkan warga mengungsi?"
       ]
+    },
+    {
+      "id": "t6-pagi",
+      "judul": "Minggu, 5 Desember 2021 06.00 WIB: laporan semalam sudah terbit",
+      "waktu": "2021-12-04T23:00:00Z",
+      "tokoh": "Warga yang semalam menginap di titik pengungsian",
+      "lokasi": {
+        "nama": "Dusun Kamarkajang, Desa Sumberwuluh (titik pengungsian sektoral BPBD)",
+        "lon": 113.028891,
+        "lat": -8.176212
+      },
+      "kamera": {
+        "zoom": 13,
+        "pitch": 60,
+        "bearing": 315
+      },
+      "butir": [
+        {
+          "id": "t6-var-0412",
+          "jenis": "peristiwa",
+          "teks": "Laporan 24 Jam Aktivitas Gunung Api Semeru. Tanggal 2021-12-04 pukul 00:00-24:00 WIB.\nVisual: Gunung api tertutup Kabut 0-II hingga tertutup Kabut 0-III.  Asap kawah tidak teramati. \nKlimatologi: Cuaca mendung hingga hujan, angin lemah hingga sedang ke arah utara, timur laut dan selatan. Suhu udara sekitar 22.0-26.0&deg;C. \nGempa:\n15 kali gempa Hembusan dengan amplitudo 2.0-8.0 mm dan lama gempa 35.0-70.0 detik. \n1 kali gempa Getaran Banjir dengan amplitudo 25.0 mm dan lama gempa 7740.0 detik. \n2 kali gempa Awan Panas Guguran dengan amplitudo 21.0-25.0 mm dan lama gempa 480.0-5160.0 detik. \n13 kali gempa Guguran dengan amplitudo 2.0-12.0 mm dan lama gempa 40.0-180.0 detik. \n34 kali gempa Letusan/Erupsi dengan amplitudo 10.0-21.0 mm, dan lama gempa 50.0-150.0 detik. \n1 kali gempa Tektonik Jauh dengan amplitudo 5.0 mm, S-P 17.0 detik dan lama gempa 30.0 detik. ",
+          "sumber": {
+            "lembaga": "MAGMA Indonesia, PVMBG",
+            "judul": "Laporan 24 Jam Aktivitas Gunung Api Semeru. Tanggal 2021-12-04 pukul 00:00-24:00 WIB.",
+            "url": "https://magma.esdm.go.id/volcano/activity-report/428a9e7a-5479-48a2-b82f-d6ee26d8fe9a/detail",
+            "rujukanSnapshot": "61d33cc5042312146dad60311145f23763b4fabf333ad414539ccc757b4c82f8"
+          },
+          "diketahuiPada": "2021-12-04T17:00:00Z",
+          "jenisWaktu": "periode",
+          "periode": {
+            "mulai": "2021-12-03T17:00:00Z",
+            "selesai": "2021-12-04T17:00:00Z"
+          },
+          "waktuKejadian": "2021-12-04T17:00:00Z"
+        },
+        {
+          "id": "t6-ven-0412-2359",
+          "jenis": "peristiwa",
+          "teks": "Telah terjadi erupsi G. Semeru,Jawa Timur pada hari Sabtu, 04 Desember 2021, pukul 23:59 WIB. Visual letusan tidak teramati. Letusan ini terekam di seismogram dengan amplitudo maksimum 21.0 mm dan durasi sementara +/- 480.0 detik.",
+          "sumber": {
+            "lembaga": "MAGMA Indonesia, PVMBG",
+            "judul": "VEN Gunung Api Semeru 2021-12-04 23:59 WIB",
+            "url": "https://magma.esdm.go.id/volcano/eruption-notice/40cd6ae0-820f-4057-ae53-0cc3922f7086/detail",
+            "rujukanSnapshot": "50f270fea235c03c96bb68c9008c8fd4d6823bee6f82de910779658444803e89"
+          },
+          "diketahuiPada": "2021-12-04T17:29:00Z",
+          "catatanWaktu": "perkiraan: waktu kejadian + 30 menit (waktu terbit tidak tercatat)",
+          "jenisWaktu": "kejadian",
+          "waktuKejadian": "2021-12-04T16:59:00Z"
+        },
+        {
+          "id": "t6-ven-0512-0503",
+          "jenis": "peristiwa",
+          "teks": "Telah terjadi erupsi G. Semeru,Jawa Timur pada hari Minggu, 05 Desember 2021, pukul 05:03 WIB dengan tinggi kolom abu teramati ± 500 m di atas puncak (± 4176.0 m di atas permukaan laut). Kolom abu teramati berwarna putih dengan intensitas tebal ke arah utara dan tenggara. \n\nLetusan ini terekam di seismogram dengan amplitudo maksimum 10.0 mm dan durasi sementara +/- 201.0 detik.",
+          "sumber": {
+            "lembaga": "MAGMA Indonesia, PVMBG",
+            "judul": "VEN Gunung Api Semeru 2021-12-05 05:03 WIB",
+            "url": "https://magma.esdm.go.id/volcano/eruption-notice/eebaffbe-2eab-406a-92db-de09d6d1eb45/detail",
+            "rujukanSnapshot": "50f270fea235c03c96bb68c9008c8fd4d6823bee6f82de910779658444803e89"
+          },
+          "diketahuiPada": "2021-12-04T22:08:39Z",
+          "catatanWaktu": "perkiraan waktu terbit dari nama berkas foto VEN",
+          "jenisWaktu": "kejadian",
+          "waktuKejadian": "2021-12-04T22:03:00Z"
+        },
+        {
+          "id": "t6-var-0512-0006",
+          "jenis": "peristiwa",
+          "teks": "Laporan 6 Jam Aktivitas Gunung Api Semeru. Tanggal 2021-12-05 pukul 00:00-06:00 WIB.\nVisual: Gunung api terlihat jelas hingga tertutup Kabut 0-III.  Teramati asap kawah utama berwarna putih dengan intensitas tebal tinggi sekitar 300-500 meter dari puncak. \nKlimatologi: Cuaca cerah hingga mendung, angin lemah ke arah utara. Suhu udara sekitar 22.0&deg;C. \nGempa:\n1 kali gempa Awan Panas Guguran dengan amplitudo 10.0 mm dan lama gempa 201.0 detik. \n3 kali gempa Guguran dengan amplitudo 7.0-10.0 mm dan lama gempa 100.0-200.0 detik. \n1 kali gempa Letusan/Erupsi dengan amplitudo 14.0 mm, dan lama gempa 40.0 detik. \n2 kali gempa Hembusan dengan amplitudo 3.0-6.0 mm dan lama gempa 40.0-45.0 detik. ",
+          "sumber": {
+            "lembaga": "MAGMA Indonesia, PVMBG",
+            "judul": "Laporan 6 Jam Aktivitas Gunung Api Semeru. Tanggal 2021-12-05 pukul 00:00-06:00 WIB.",
+            "url": "https://magma.esdm.go.id/volcano/activity-report/4ffa663e-c6f8-4f8c-a22a-8a6d60a9c2a2/detail",
+            "rujukanSnapshot": "61d33cc5042312146dad60311145f23763b4fabf333ad414539ccc757b4c82f8"
+          },
+          "diketahuiPada": "2021-12-04T23:00:00Z",
+          "jenisWaktu": "periode",
+          "periode": {
+            "mulai": "2021-12-04T17:00:00Z",
+            "selesai": "2021-12-04T23:00:00Z"
+          },
+          "waktuKejadian": "2021-12-04T23:00:00Z"
+        },
+        {
+          "id": "t6-rek",
+          "jenis": "rekomendasi",
+          "teks": "1. Masyarakat/pengunjung/wisatawan tidak beraktivitas dalam radius 1 Km dari kawah/puncak G. Semeru dan jarak 5 Km arah bukaan kawah di sektor tenggara -  selatan, serta mewaspadai awan panas guguran, guguran lava, dan lahar di sepanjang aliran sungai/lembah yang berhulu di puncak G. Semeru. Radius dan jarak rekomendasi ini akan dievaluasi terus untuk antisipasi jika terjadi gejala perubahan ancaman bahaya.\n2. Agar Masyarakat menjauhi atau tidak beraktivitas di area terdampak material awan panas karena saat ini suhunya masih tinggi.\n3. Perlu diwaspadai  potensi luncuran di sepanjang lembah  jalur awan panas Besuk Kobokan.\n4. Mewaspadai ancaman lahar di  alur sungai/lembah yg berhulu di G. Semeru (mengingat banyaknya material vulkanik yg sudah terbentuk).",
+          "sumber": {
+            "lembaga": "MAGMA Indonesia, PVMBG",
+            "judul": "Rekomendasi dalam Laporan 6 Jam Aktivitas Gunung Api Semeru. Tanggal 2021-12-05 pukul 00:00-06:00 WIB.",
+            "url": "https://magma.esdm.go.id/volcano/activity-report/4ffa663e-c6f8-4f8c-a22a-8a6d60a9c2a2/detail",
+            "rujukanSnapshot": "61d33cc5042312146dad60311145f23763b4fabf333ad414539ccc757b4c82f8"
+          },
+          "diketahuiPada": "2021-12-04T23:00:00Z",
+          "jenisWaktu": "periode",
+          "periode": {
+            "mulai": "2021-12-04T17:00:00Z",
+            "selesai": "2021-12-04T23:00:00Z"
+          }
+        }
+      ],
+      "pertanyaan": "Minggu pagi. Rumahmu ada di dekat aliran Besuk Kobokan dan kamu ingin melihat keadaannya. Apa yang kamu lakukan?",
+      "pilihan": [
+        {
+          "id": "A",
+          "teks": "Pulang sekarang untuk melihat rumah."
+        },
+        {
+          "id": "B",
+          "teks": "Menunggu kabar dari perangkat desa atau BPBD sebelum pulang."
+        },
+        {
+          "id": "C",
+          "teks": "Membaca dulu laporan resmi terbaru, lalu memutuskan."
+        },
+        {
+          "id": "D",
+          "teks": "Tetap di tempat pengungsian hari ini."
+        }
+      ],
+      "timerDetik": 60,
+      "lapisan": [
+        "zona-rek-level2",
+        "alur-besuk-kobokan",
+        "kolom-abu-ven-0512-0503"
+      ],
+      "panduan": [
+        {
+          "id": "t6-pd-awanpanas",
+          "jenis": "info_saat_itu",
+          "teks": "1. Saat terjadi awan panas\nMasyarakat menjauhkan diri dari kawasan rawan bencana awan panas terutama di lembah sungai dan sekitarnya.",
+          "sumber": {
+            "lembaga": "Kementerian ESDM",
+            "judul": "Peraturan Menteri ESDM Nomor 15 Tahun 2011 tentang Pedoman Mitigasi Bencana Gunungapi, Gerakan Tanah, Gempa Bumi, dan Tsunami, Lampiran I, Lampiran I, bagian B angka 1",
+            "url": "https://jdih.esdm.go.id/storage/document/permen%20ESDM%2015%202011.pdf"
+          },
+          "diketahuiPada": "2011-09-09T16:59:59Z",
+          "jenisWaktu": "terbit",
+          "catatanWaktu": "ditetapkan dan diundangkan 9 September 2011; jam tidak tercantum"
+        },
+        {
+          "id": "t6-pd-mengungsi",
+          "jenis": "info_saat_itu",
+          "teks": "4) pada tingkat Awas, masyarakat segera mengungsi berdasarkan perintah dari pemerintah daerah sesuai rekomendasi teknis dari Kementerian Energi dan Sumber Daya Mineral.",
+          "sumber": {
+            "lembaga": "Kementerian ESDM",
+            "judul": "Peraturan Menteri ESDM Nomor 15 Tahun 2011 tentang Pedoman Mitigasi Bencana Gunungapi, Gerakan Tanah, Gempa Bumi, dan Tsunami, Lampiran I, Lampiran I, angka 5 huruf b butir 4) (kewaspadaan masyarakat di kawasan rawan bencana II)",
+            "url": "https://jdih.esdm.go.id/storage/document/permen%20ESDM%2015%202011.pdf"
+          },
+          "diketahuiPada": "2011-09-09T16:59:59Z",
+          "jenisWaktu": "terbit",
+          "catatanWaktu": "ditetapkan dan diundangkan 9 September 2011; jam tidak tercantum"
+        }
+      ],
+      "pertanyaanDiskusi": [
+        "Laporan mana yang baru terbit pagi ini? Apa isinya yang belum diketahui pada Sabtu sore?",
+        "Butir rekomendasi mana yang berkaitan dengan area yang terkena awan panas?",
+        "Siapa yang berwenang memberi rekomendasi teknis, dan siapa yang berwenang memerintahkan warga mengungsi?"
+      ]
     }
   ],
   "debrief": {
     "butir": [
-      {
-        "id": "d-var-0412",
-        "jenis": "peristiwa",
-        "teks": "Laporan 24 Jam Aktivitas Gunung Api Semeru. Tanggal 2021-12-04 pukul 00:00-24:00 WIB.\nVisual: Gunung api tertutup Kabut 0-II hingga tertutup Kabut 0-III.  Asap kawah tidak teramati. \nKlimatologi: Cuaca mendung hingga hujan, angin lemah hingga sedang ke arah utara, timur laut dan selatan. Suhu udara sekitar 22.0-26.0&deg;C. \nGempa:\n15 kali gempa Hembusan dengan amplitudo 2.0-8.0 mm dan lama gempa 35.0-70.0 detik. \n1 kali gempa Getaran Banjir dengan amplitudo 25.0 mm dan lama gempa 7740.0 detik. \n2 kali gempa Awan Panas Guguran dengan amplitudo 21.0-25.0 mm dan lama gempa 480.0-5160.0 detik. \n13 kali gempa Guguran dengan amplitudo 2.0-12.0 mm dan lama gempa 40.0-180.0 detik. \n34 kali gempa Letusan/Erupsi dengan amplitudo 10.0-21.0 mm, dan lama gempa 50.0-150.0 detik. \n1 kali gempa Tektonik Jauh dengan amplitudo 5.0 mm, S-P 17.0 detik dan lama gempa 30.0 detik. ",
-        "sumber": {
-          "lembaga": "MAGMA Indonesia, PVMBG",
-          "judul": "Laporan 24 Jam Aktivitas Gunung Api Semeru. Tanggal 2021-12-04 pukul 00:00-24:00 WIB.",
-          "url": "https://magma.esdm.go.id/volcano/activity-report/428a9e7a-5479-48a2-b82f-d6ee26d8fe9a/detail",
-          "rujukanSnapshot": "61d33cc5042312146dad60311145f23763b4fabf333ad414539ccc757b4c82f8"
-        },
-        "diketahuiPada": "2021-12-04T17:00:00Z",
-        "jenisWaktu": "periode",
-        "periode": {
-          "mulai": "2021-12-03T17:00:00Z",
-          "selesai": "2021-12-04T17:00:00Z"
-        },
-        "waktuKejadian": "2021-12-04T17:00:00Z"
-      },
-      {
-        "id": "d-ven-0412-2359",
-        "jenis": "peristiwa",
-        "teks": "Telah terjadi erupsi G. Semeru,Jawa Timur pada hari Sabtu, 04 Desember 2021, pukul 23:59 WIB. Visual letusan tidak teramati. Letusan ini terekam di seismogram dengan amplitudo maksimum 21.0 mm dan durasi sementara +/- 480.0 detik.",
-        "sumber": {
-          "lembaga": "MAGMA Indonesia, PVMBG",
-          "judul": "VEN Gunung Api Semeru 2021-12-04 23:59 WIB",
-          "url": "https://magma.esdm.go.id/volcano/eruption-notice/40cd6ae0-820f-4057-ae53-0cc3922f7086/detail",
-          "rujukanSnapshot": "50f270fea235c03c96bb68c9008c8fd4d6823bee6f82de910779658444803e89"
-        },
-        "diketahuiPada": "2021-12-04T17:29:00Z",
-        "catatanWaktu": "perkiraan: waktu kejadian + 30 menit (waktu terbit tidak tercatat)",
-        "jenisWaktu": "kejadian",
-        "waktuKejadian": "2021-12-04T16:59:00Z"
-      },
-      {
-        "id": "d-var-0512-0006",
-        "jenis": "peristiwa",
-        "teks": "Laporan 6 Jam Aktivitas Gunung Api Semeru. Tanggal 2021-12-05 pukul 00:00-06:00 WIB.\nVisual: Gunung api terlihat jelas hingga tertutup Kabut 0-III.  Teramati asap kawah utama berwarna putih dengan intensitas tebal tinggi sekitar 300-500 meter dari puncak. \nKlimatologi: Cuaca cerah hingga mendung, angin lemah ke arah utara. Suhu udara sekitar 22.0&deg;C. \nGempa:\n1 kali gempa Awan Panas Guguran dengan amplitudo 10.0 mm dan lama gempa 201.0 detik. \n3 kali gempa Guguran dengan amplitudo 7.0-10.0 mm dan lama gempa 100.0-200.0 detik. \n1 kali gempa Letusan/Erupsi dengan amplitudo 14.0 mm, dan lama gempa 40.0 detik. \n2 kali gempa Hembusan dengan amplitudo 3.0-6.0 mm dan lama gempa 40.0-45.0 detik. ",
-        "sumber": {
-          "lembaga": "MAGMA Indonesia, PVMBG",
-          "judul": "Laporan 6 Jam Aktivitas Gunung Api Semeru. Tanggal 2021-12-05 pukul 00:00-06:00 WIB.",
-          "url": "https://magma.esdm.go.id/volcano/activity-report/4ffa663e-c6f8-4f8c-a22a-8a6d60a9c2a2/detail",
-          "rujukanSnapshot": "61d33cc5042312146dad60311145f23763b4fabf333ad414539ccc757b4c82f8"
-        },
-        "diketahuiPada": "2021-12-04T23:00:00Z",
-        "jenisWaktu": "periode",
-        "periode": {
-          "mulai": "2021-12-04T17:00:00Z",
-          "selesai": "2021-12-04T23:00:00Z"
-        },
-        "waktuKejadian": "2021-12-04T23:00:00Z"
-      },
-      {
-        "id": "d-ven-0512-0503",
-        "jenis": "peristiwa",
-        "teks": "Telah terjadi erupsi G. Semeru,Jawa Timur pada hari Minggu, 05 Desember 2021, pukul 05:03 WIB dengan tinggi kolom abu teramati ± 500 m di atas puncak (± 4176.0 m di atas permukaan laut). Kolom abu teramati berwarna putih dengan intensitas tebal ke arah utara dan tenggara. \n\nLetusan ini terekam di seismogram dengan amplitudo maksimum 10.0 mm dan durasi sementara +/- 201.0 detik.",
-        "sumber": {
-          "lembaga": "MAGMA Indonesia, PVMBG",
-          "judul": "VEN Gunung Api Semeru 2021-12-05 05:03 WIB",
-          "url": "https://magma.esdm.go.id/volcano/eruption-notice/eebaffbe-2eab-406a-92db-de09d6d1eb45/detail",
-          "rujukanSnapshot": "50f270fea235c03c96bb68c9008c8fd4d6823bee6f82de910779658444803e89"
-        },
-        "diketahuiPada": "2021-12-04T22:08:39Z",
-        "catatanWaktu": "perkiraan waktu terbit dari nama berkas foto VEN",
-        "jenisWaktu": "kejadian",
-        "waktuKejadian": "2021-12-04T22:03:00Z"
-      },
       {
         "id": "d-pr428-kronologi",
         "jenis": "terbit_kemudian",

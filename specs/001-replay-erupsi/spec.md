@@ -185,17 +185,22 @@ PONSEL PESERTA
 
 Semua fakta di bawah adalah **kandidat** dari riset 10 Des. Setiap butir wajib dicocokkan dengan snapshot MAGMA dan sumber aslinya, lalu diberi `jenis` dan `diketahui_pada` sesuai Konstitusi Prinsip III. `batas_rekonstruksi` = 5 Des 2021 06.00 WIB (`2021-12-04T23:00:00Z`; Konstitusi 1.1.0), supaya VAR 24 jam 4 Des dan VAR 6 jam pertama 5 Des 00.00 WIB boleh menjadi `peristiwa` berlabel "terbit sesudah periode laporan". Waktu kejadian laporan berperiode = akhir periode. Butir VEN (hanya punya waktu kejadian): `diketahui_pada` = waktu terbit eksplisit bila ada, lalu timestamp nama berkas foto, lalu waktu kejadian + 30 menit; dua yang terakhir berlabel perkiraan (`catatanWaktu`, Konstitusi 1.2.0). VEN 4 Des 2021 14.50 WIB (Level II, amplitudo maks. 25 mm, durasi ±5160 detik, visual tidak teramati) menjadi `peristiwa` tahap 3. VEN tidak memuat APG 1 Des; tahap 1 memakai VAR 1–3 Des. Tokoh, lokasi, pertanyaan, dan pilihan jawaban adalah **draf yang ditulis tim**, bukan data resmi.
 
-**Status sepanjang tahap 1–5:** Level II (Waspada), berlaku sejak 2 Mei 2012 13.00 WIB. **Rekomendasi yang berlaku sepanjang tahap 1–5:** tidak beraktivitas dalam radius 1 km dari kawah dan 5 km arah bukaan kawah sektor selatan-tenggara; waspada awan panas guguran, guguran lava, dan lahar di Besuk Kobokan, Besuk Bang, Besuk Kembar, dan Besuk Sat (ESDM PR 428, ambil teks verbatim dari VAR/VEN snapshot atau PR 428).
+**Status sepanjang tahap 1–6:** Level II (Waspada), dari kode `gunung_api.status` = 2 VAR 24 jam 3 Des 2021 (berlabel "diolah"; penulisan mengikuti `tingkat_aktivitas` VEN). Tanggal mulai berlaku (2 Mei 2012) hanya ada di media, jadi tidak ditampilkan. **Rekomendasi yang berlaku sepanjang tahap 1–6:** field `rekomendasi` VAR MAGMA, verbatim (VAR 3 Des untuk tahap 0–5, VAR 5 Des 00.00–06.00 untuk tahap 6; teksnya sama).
 
-| # | Waktu (WIB) | Kandidat peristiwa / info saat itu | Draf tokoh & lokasi | Draf pertanyaan |
+**Isi skenario v0.1 (T09, disetujui ketua tim 11 Des 2026; tahap 6 ditambahkan atas persetujuan yang sama).** Waktu di bawah adalah waktu tahap; setiap butir tampil hanya bila lolos aturan diketahui-pada.
+
+| # | Waktu tahap (WIB) | Peristiwa / info saat itu (sumber, waktu terbit) | Draf tokoh & lokasi | Draf pertanyaan |
 |---|---|---|---|---|
-| 0 | Pembuka | Level II sejak 2012; rekomendasi yang berlaku; peta lokasi lembah Besuk Kobokan | – (tanpa voting) | – |
-| 1 | 1–3 Des | APG 1 Des, jarak luncur 1.700 m ke tenggara; gempa guguran (VAR 1–3 Des) | Penambang pasir di aliran Besuk Kobokan | "Minggu ini kamu tetap menambang di sungai?" |
-| 2 | 4 Des 13.30 | Seismograf merekam "getaran banjir" (ESDM PR 428) | Sama, sedang bekerja di sungai | "Apa yang kamu lakukan sekarang?" |
-| 3 | 14.47–14.50 | Sinyal amplitudo maks. 20 mm di Pos PGA Gunung Sawur (BNPB mengutip PPGA); APG teramati ±4 km ke arah Besuk Kobokan, jarak belum pasti (ESDM PR 428) | Warga di rumah, Dusun Curah Kobokan | "Apa yang kamu lakukan sekarang?" |
-| 4 | 15.10–15.20 | Abu APG teramati menuju Besuk Kobokan, beraroma belerang; APG bergerak ke Besuk Kobokan dekat Desa Supiturang (BNPB mengutip PPGA); arahan BPBD Lumajang menjauhi DAS Mujur dan Curah Kobokan, titik kumpul Lapangan Kamarkajang (label BPBD, cek waktu terbitnya) | Perangkat desa di balai desa | "Apa yang kamu lakukan untuk warga?" |
-| 5 | 16.20–malam | Abu ±15,2 km dpl (Darwin VAAC, advisory 16.48 WIB); jembatan Gladak Perak (±13 km tenggara puncak) putus (waktu resmi belum ditemukan) | Pengendara di jalan Lumajang–Malang dekat Gladak Perak | "Apa yang kamu lakukan?" |
-| D | Debrief | **Terbit kemudian:** info via grup WhatsApp sejak 1 Des dan surat 2 Des (PR 431, 5 Des); APG 11 km dan lahar 16 km (PR 451, 11 Des); Level III 16 Des 23.00 dan jarak baru 13/17 km, radius 5 km (PR 463); peta KRB baru 14 Jan 2022 (PR 22/2022); lokasi terdampak BNPB 9 Des; korban BNPB per tanggal | Peta: lokasi tokoh, zona rekomendasi, lokasi terdampak BNPB, KRB MAGMA **saat ini** (berlabel) | "Apa yang paling mengejutkan? Apa yang akan kamu ubah?" |
+| 0 | Sabtu 4 Des 06.00 | Status dan rekomendasi (VAR 3 Des, terbit 4 Des 00.00) | – (tanpa voting) | – |
+| 1 | 4 Des 06.00 | VAR 24 jam 1, 2, 3 Des (info saat itu; VAR 1 Des mencatat 1 gempa awan panas guguran) | Penambang pasir, alur Besuk Kobokan hulu jembatan Gladak Perak | "Apa yang kamu lakukan hari ini?" |
+| 2 | 13.30 | VAR 3 Des (laporan resmi terbaru). Getaran banjir 13.30 hanya ada di ESDM PR 428 yang tayang 5 Des tanpa jam, jadi masuk debrief | Penambang yang sedang bekerja di sungai | "Apa yang kamu lakukan sekarang?" |
+| 3 | 14.50 | Sinyal mulai 14.47, amplitudo maks. 20 mm, PPGA Pos Gunung Sawur (BNPB, terbit 4 Des 18.31); VEN 14.50, amplitudo maks. 25 mm, visual tidak teramati (MAGMA, terbit ±17.22 perkiraan dari nama foto) | Warga di rumah, Desa Supiturang | "Apa yang kamu lakukan sekarang?" |
+| 4 | 15.20 | 15.10 abu awan panas teramati ke Besuk Kobokan, beraroma belerang; 15.20 guguran awan panas mengarah ke Besuk Kobokan (BNPB, terbit 18.31) | Perangkat desa, Desa Sumberwuluh | "Apa yang kamu lakukan untuk warga sekarang?" |
+| 5 | 19.00 | Imbauan BPBD Lumajang menjauhi DAS Mujur dan Curah Kobokan; titik pengungsian sektoral Lapangan Kamarkajang (BNPB, terbit 18.31) | Pengendara di jalan Lumajang–Malang dekat jembatan Gladak Perak | "Apa yang kamu lakukan?" |
+| 6 | Minggu 5 Des 06.00 | VAR 24 jam 4 Des (getaran banjir, 2 gempa awan panas guguran); VEN 23.59; VEN 05.03 (kolom abu ±500 m di atas puncak); VAR 6 jam 5 Des 00.00–06.00 (semua `peristiwa`, terbit sebelum batas rekonstruksi) | Warga yang semalam di titik pengungsian, Kamarkajang | "Rumahmu di dekat aliran Besuk Kobokan. Apa yang kamu lakukan?" |
+| D | Debrief | **Terbit kemudian:** ESDM PR 428 (getaran banjir 13.30, APG 4 km sementara); PR 431 (grup WhatsApp sejak 1 Des, surat 2 Des); BNPB 9 Des (lokasi pencarian dan korban); PR 451 (landaan APG 11 km, lahar 16 km); PR 463 dan VEN 18 Des (Level III sejak 16 Des 23.00); PR 22/2022 (KRB) | Peta: zona rekomendasi, alur Besuk Kobokan, jalur 4 km dan 11 km, kolom abu VEN 5 Des, dua titik lokasi BNPB | Empat pertanyaan diskusi tanpa kalimat prediktif |
+
+Tidak ada data resmi tertaut untuk: Darwin VAAC 4 Des (advisory asli tidak bisa dibuka, hanya relay media), jam putusnya jembatan Gladak Perak, dan koordinat dusun Curah Kobokan, Kajar Kuning, Kebondeli. KRB MAGMA belum digambar karena nama layer WMS belum ada. Durasi: 6 tahap × ±5 menit + pembuka + debrief ≈ 40–45 menit (SC-002).
 
 **Contoh draf pilihan jawaban tahap 2** (ditulis tim, tanpa kunci jawaban):
 A. Tetap bekerja, karena belum ada perintah apa pun.
@@ -213,7 +218,7 @@ D. Pulang dan bersiap mengungsi bersama keluarga.
 
 ### User Story 1: Fasilitator menjalankan satu sesi replay lengkap (Prioritas: P1)
 
-Fasilitator memilih skenario Semeru 2021, membuat sesi, menayangkan QR, lalu memandu 5 tahap dan debrief, sementara peserta menjawab dari ponsel.
+Fasilitator memilih skenario Semeru 2021, membuat sesi, menayangkan QR, lalu memandu 6 tahap dan debrief, sementara peserta menjawab dari ponsel.
 
 **Kenapa P1**: Ini inti produk. Tanpa alur ini tidak ada demo.
 
@@ -374,7 +379,7 @@ Admin memilih kode gunung dan rentang tanggal, lalu sistem menyusun draf daftar 
 ## Success Criteria
 
 - **SC-001**: Peserta bisa bergabung dari pindai QR sampai siap menjawab dalam ≤ 30 detik di ponsel kelas menengah yang tersambung ke hotspot/Wi-Fi server.
-- **SC-002**: Satu sesi 5 tahap + debrief selesai dalam 30–45 menit dengan naskah fasilitator.
+- **SC-002**: Satu sesi 6 tahap + debrief selesai dalam 30–45 menit dengan naskah fasilitator.
 - **SC-003**: Untuk 50 peserta, perubahan jumlah jawaban sampai ke layar fasilitator dalam ≤ 2 detik untuk 95% suara.
 - **SC-004**: 100% butir di skenario terbit punya sumber, `jenis`, `diketahui_pada`, dan jenis waktu (dibuktikan validator).
 - **SC-005**: Uji otomatis membuktikan tidak ada butir `info_saat_itu` atau rekomendasi yang tampil sebelum `diketahui_pada`-nya, dan tidak ada butir `terbit_kemudian` yang tampil sebelum debrief.

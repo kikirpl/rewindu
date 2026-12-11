@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking. Detail setiap task ada di `tasks/Txx-*.md`; aturan kerja paralel ada di `CLAUDE.md`.
 
-**Goal:** Membangun Rewindu MVP: replay erupsi Semeru 4 Des 2021 dalam 5 tahap voting + debrief. Fasilitator menayangkan peta 3D di laptop, peserta memilih lewat ponsel di hotspot yang sama, dan semua informasi tampil dari sumber resmi sesuai aturan diketahui-pada.
+**Goal:** Membangun Rewindu MVP: replay erupsi Semeru 4 Des 2021 dalam 6 tahap voting + debrief. Fasilitator menayangkan peta 3D di laptop, peserta memilih lewat ponsel di hotspot yang sama, dan semua informasi tampil dari sumber resmi sesuai aturan diketahui-pada.
 
 **Architecture:** Satu proses Node (Fastify + Socket.IO + SQLite) di laptop tim melayani REST, voting realtime, berkas statis, dan ubin peta. Klien MAGMA dan fungsi admin hanya ada di server (CLI). Skenario adalah berkas JSON tervalidasi; replay hanya membaca skenario + snapshot.
 

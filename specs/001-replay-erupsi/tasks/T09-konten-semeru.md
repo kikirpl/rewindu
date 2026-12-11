@@ -10,7 +10,7 @@
 
 **Interfaces:**
 - Consumes: skema `Skenario` (Task 2); snapshot di `data/app.db` (Task 4); validator CLI (Task 5).
-- Produces: skenario dengan `id: "semeru-2021-12-04"`, `zonaWaktu: "Asia/Jakarta"`, `batasRekonstruksi: "2021-12-04T23:00:00Z"` (5 Des 2021 06.00 WIB, Konstitusi 1.1.0), 1 tahap pembuka + 5 tahap bervoting + debrief, sesuai tabel spec.md "Skenario Pertama".
+- Produces: skenario dengan `id: "semeru-2021-12-04"`, `zonaWaktu: "Asia/Jakarta"`, `batasRekonstruksi: "2021-12-04T23:00:00Z"` (5 Des 2021 06.00 WIB, Konstitusi 1.1.0), 1 tahap pembuka + 6 tahap bervoting (tahap 6 "5 Des pagi" disetujui ketua tim 11 Des 2026) + debrief, sesuai tabel spec.md "Skenario Pertama".
 
 - [ ] **Step 1: Ambil butir MAGMA dari snapshot**
 
@@ -50,7 +50,7 @@ Expected: `LOLOS`
 
 - [ ] **Step 6: Pratinjau setiap tahap**
 
-`npm run admin -- preview --id semeru-2021-12-04 --tahap <n>` untuk n = 0..5. Cocokkan bahwa tidak ada angka 11 km, Level III, atau KRB 2022 sebelum debrief.
+`npm run admin -- preview --id semeru-2021-12-04 --tahap <n>` untuk n = 0..6. Cocokkan bahwa tidak ada angka 11 km, Level III, atau KRB 2022 sebelum debrief.
 
 - [ ] **Step 7: Terbitkan dan commit**
 
