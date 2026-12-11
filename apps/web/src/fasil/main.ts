@@ -248,6 +248,14 @@ function render(): void {
   renderEkspor(s);
 }
 
+/** Kelas `transisi` sesaat setelah fase berganti: CSS memunculkan isi baru dengan halus (dimatikan saat reduced-motion). */
+function tandaiTransisi(el: HTMLElement): void {
+  el.classList.remove("transisi");
+  void el.offsetWidth; // mulai ulang animasi
+  el.classList.add("transisi");
+  setTimeout(() => el.classList.remove("transisi"), 700);
+}
+
 function terimaStatus(s: StatusFasil): void {
   if (status && status.tahapIndex !== s.tahapIndex) hasil = null;
   const faseBaru = !status || status.fase !== s.fase || status.tahapIndex !== s.tahapIndex;
@@ -271,7 +279,11 @@ function terimaStatus(s: StatusFasil): void {
     void muatStatusTerkini(elTerkini, s.gunung.kode, s.gunung.nama, s.zonaWaktu);
   }
   render();
-  if (faseBaru) elPanel.parentElement!.scrollTop = 0; // reveal baru ada di atas panel
+  if (faseBaru) {
+    elPanel.parentElement!.scrollTop = 0; // reveal baru ada di atas panel
+    tandaiTransisi(elPanel);
+    tandaiTransisi(elBawah);
+  }
 }
 
 function sambung(sessionId: string): void {

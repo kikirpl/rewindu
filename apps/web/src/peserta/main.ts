@@ -322,11 +322,19 @@ function terimaStatus(st: StatusPeserta): void {
   }
   pasangBanner(banner, st.tanggalKejadian);
   const kunci = `${st.tahapIndex}:${st.fase}`;
-  if (umum && kunci !== umumUntuk) {
+  const faseBaru = kunci !== umumUntuk;
+  if (faseBaru) {
     umumUntuk = kunci;
-    aturTeks(umum, teksPengumuman(st.fase, labelTahap(st.tahapIndex)) ?? "");
+    if (umum) aturTeks(umum, teksPengumuman(st.fase, labelTahap(st.tahapIndex)) ?? "");
   }
   render();
+  if (faseBaru) {
+    // Isi fase baru muncul halus (CSS, dimatikan saat reduced-motion); bukan pada setiap pembaruan status.
+    app.classList.remove("transisi");
+    void app.offsetWidth;
+    app.classList.add("transisi");
+    setTimeout(() => app.classList.remove("transisi"), 600);
+  }
 }
 
 function dapatkanDeviceId(): string {
