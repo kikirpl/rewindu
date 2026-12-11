@@ -11,7 +11,9 @@ import { kartuButir } from "./kartu.js";
 import { tautanAman } from "../shared-ui/tautan.js";
 import { barisRingkasan, bisaPilih, keputusanGalatKoneksi } from "./logika.js";
 import { buatDeviceId } from "../shared-ui/device-id.js";
-import { TEKS, teksFase, teksGalatAwal, teksPeranSaya, teksPilihanSaya, teksSisaWaktu, teksTokoh } from "./teks.js";
+import {
+  TEKS, teksBaruDibuka, teksFase, teksGalatAwal, teksPengumuman, teksPeranSaya, teksPilihanSaya, teksSisaWaktu, teksTokoh,
+} from "./teks.js";
 import "./style.css";
 
 /** Bentuk `sesi:status` untuk peserta (lihat server `statusPeserta`, plan.md Socket.IO). */
@@ -41,6 +43,9 @@ const POLA_KODE = new RegExp(`^[${ALFABET_KODE}]{6}$`);
 
 const app = document.getElementById("app")!;
 const banner = document.getElementById("banner")!;
+/** Live region tersembunyi: mengumumkan pergantian fase ke pembaca layar tanpa memindahkan fokus. */
+const umum = document.getElementById("umum");
+let umumUntuk = "";
 
 let kodeRuang = "";
 let socket: Socket | null = null;
@@ -80,11 +85,12 @@ function sisaDetik(batas: string | null): number | null {
   return Math.max(0, Math.ceil((Date.parse(batas) - Date.now()) / 1000));
 }
 
-function blokTahap(st: StatusPeserta): HTMLElement {
-  const blok = el("section", "tahap");
+/** `ringkas`: sesudah voting, kepala tahap hanya judul, jam, dan pertanyaan supaya yang baru dibuka naik ke atas (F15). */
+function blokTahap(st: StatusPeserta, ringkas = false): HTMLElement {
+  const blok = el("section", ringkas ? "tahap ringkas" : "tahap");
   blok.append(el("h2", "judul", `${labelTahap(st.tahapIndex)} · ${st.judul ?? ""}`));
   if (st.waktuTahap) blok.append(el("p", "waktu", formatWaktu(st.waktuTahap, st.zonaWaktu)));
-  const siapa = teksTokoh(st.tokoh, st.lokasiNama);
+  const siapa = ringkas ? { tokoh: null, lokasi: null } : teksTokoh(st.tokoh, st.lokasiNama);
   if (siapa.tokoh) blok.append(el("p", "kamu", siapa.tokoh));
   if (siapa.lokasi) blok.append(el("p", "lokasi", siapa.lokasi));
   if (st.pertanyaan) blok.append(el("p", "pertanyaan", st.pertanyaan));
@@ -94,10 +100,14 @@ function blokTahap(st: StatusPeserta): HTMLElement {
 function blokPilihan(st: StatusPeserta): HTMLElement {
   const daftar = el("div", "pilihan");
   const aktif = bisaPilih(st.fase, st.batasWaktu, Date.now(), menunggu);
+  // Saat pilihan sedang dikirim, tombol tetap nonaktif (batas 5 event/detik) tetapi tidak meredup seperti galat (F12).
+  daftar.classList.toggle("mengirim", menunggu && st.fase === "voting");
   for (const p of st.pilihan) {
     const tombol = el("button", "opsi");
     tombol.type = "button";
     tombol.disabled = !aktif;
+    tombol.dataset.id = p.id;
+    tombol.setAttribute("aria-pressed", String(st.pilihanSaya === p.id));
     if (st.pilihanSaya === p.id) tombol.classList.add("terpilih");
     tombol.append(el("span", "kode", p.id), el("span", "", p.teks));
     tombol.addEventListener("click", () => pilih(st.tahapIndex, p.id));
@@ -119,6 +129,7 @@ function blokRekomendasi(st: StatusPeserta): HTMLElement {
 
 function blokPanduan(st: StatusPeserta): HTMLElement {
   const blok = el("section", "panduan");
+  blok.id = "panduan";
   blok.append(el("h3", "", TEKS.judulPanduan));
   if (!st.panduan || st.panduan.length === 0) {
     blok.append(el("p", "", TEKS.panduanKosong));
@@ -129,6 +140,7 @@ function blokPanduan(st: StatusPeserta): HTMLElement {
 
 function blokDebrief(st: StatusPeserta): HTMLElement {
   const blok = el("section", "debrief");
+  blok.id = "debrief";
   blok.append(el("h3", "", TEKS.judulDebrief));
   for (const b of st.debrief?.butir ?? []) blok.append(kartuButir(b, st.zonaWaktu));
   const daftar = el("ol", "diskusi");
@@ -182,17 +194,53 @@ function blokPilihPeran(): HTMLElement {
   return blok;
 }
 
+function blokCaraIkut(): HTMLElement {
+  const blok = el("section", "cara-ikut");
+  blok.append(el("h3", "", TEKS.caraIkutJudul));
+  const ol = el("ol");
+  for (const t of TEKS.caraIkut) ol.append(el("li", "", t));
+  blok.append(ol);
+  return blok;
+}
+
+/** Pilihan ditampilkan sebagai daftar biasa (bukan tombol) sebelum voting dibuka, sama seperti di layar depan (F22). */
+function blokPratinjauPilihan(st: StatusPeserta): HTMLElement | null {
+  if (st.pilihan.length === 0) return null;
+  const blok = el("section", "pratinjau");
+  blok.append(el("p", "meta", TEKS.pratinjauPilihan));
+  const ol = el("ol", "daftar-pratinjau");
+  for (const p of st.pilihan) ol.append(el("li", "", `${p.id}. ${p.teks}`));
+  blok.append(ol);
+  return blok;
+}
+
+/** Tautan kecil di atas ke bagian yang baru dibuka di bawah lipatan (F15). */
+function penunjukBaru(st: StatusPeserta): HTMLElement | null {
+  const b = teksBaruDibuka(st.fase);
+  if (!b) return null;
+  const a = el("a", "baru-dibuka", b.teks);
+  a.href = `#${b.target}`;
+  return a;
+}
+
 function isiLayarFase(st: StatusPeserta): void {
   const ket = (fase = st.fase) => el("p", "info", teksFase(fase, st.pilihanSaya !== null) ?? "");
   const pilihanSaya = () => el("p", "info", teksPilihanSaya(st.pilihanSaya, st.pilihan));
+  const baru = penunjukBaru(st);
+  if (baru) app.append(baru);
   switch (st.fase) {
     case "lobi":
+      app.append(ket(), blokCaraIkut());
+      return;
     case "pembuka":
       app.append(ket());
       return;
-    case "pengantar":
+    case "pengantar": {
       app.append(blokTahap(st), ket());
+      const pratinjau = blokPratinjauPilihan(st);
+      if (pratinjau) app.append(pratinjau);
       return;
+    }
     case "voting": {
       app.append(blokTahap(st));
       elTimer = el("p", "timer");
@@ -206,10 +254,10 @@ function isiLayarFase(st: StatusPeserta): void {
       app.append(blokTahap(st), pilihanSaya(), ket());
       return;
     case "rekomendasi":
-      app.append(blokTahap(st), pilihanSaya(), blokRekomendasi(st));
+      app.append(blokTahap(st, true), pilihanSaya(), blokRekomendasi(st));
       return;
     case "panduan":
-      app.append(blokTahap(st), pilihanSaya(), blokRekomendasi(st), blokPanduan(st));
+      app.append(blokTahap(st, true), pilihanSaya(), blokRekomendasi(st), blokPanduan(st));
       return;
     case "debrief":
       app.append(blokRekomendasi(st), blokPanduan(st), blokDebrief(st), blokRingkasan());
@@ -273,6 +321,11 @@ function terimaStatus(st: StatusPeserta): void {
     });
   }
   pasangBanner(banner, st.tanggalKejadian);
+  const kunci = `${st.tahapIndex}:${st.fase}`;
+  if (umum && kunci !== umumUntuk) {
+    umumUntuk = kunci;
+    aturTeks(umum, teksPengumuman(st.fase, labelTahap(st.tahapIndex)) ?? "");
+  }
   render();
 }
 

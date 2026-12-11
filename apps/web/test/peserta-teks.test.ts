@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { Fase } from "@rewindu/shared";
 import {
-  teksFase, teksGalatAwal, teksPeranSaya, teksPilihanSaya, teksSisaWaktu, teksTokoh, TEKS,
+  teksBaruDibuka, teksFase, teksGalatAwal, teksPengumuman, teksPeranSaya, teksPilihanSaya, teksSisaWaktu, teksTokoh, TEKS,
 } from "../src/peserta/teks.js";
 
 // T14 clarify: teks antarmuka buatan kita di ponsel peserta. Teks resmi (rekomendasi, laporan) tidak lewat modul ini.
@@ -56,4 +56,27 @@ test("teks tetap: pilih peran menjelaskan anonimitas; sumber resmi seragam denga
   expect(TEKS.pilihPeranPenjelas).toMatch(/tanpa nama/i);
   expect(TEKS.judulRekomendasi).toBe("Rekomendasi resmi yang berlaku saat itu");
   expect(TEKS.bukaSumber).toBe("Buka sumber resmi");
+});
+
+test("T14 onboard: layar menunggu menjelaskan cara ikut dalam tiga langkah, tanpa skor", () => {
+  expect(TEKS.caraIkut).toHaveLength(3);
+  const t = TEKS.caraIkut.join(" ");
+  expect(t).toMatch(/rekomendasi resmi/i);
+  expect(t).not.toMatch(/skor|poin|peringkat|menang/i);
+});
+
+test("T14 onboard: pengumuman untuk pembaca layar per fase (live region), singkat dan bermakna", () => {
+  expect(teksPengumuman("voting", "Tahap 2")).toBe("Tahap 2 dibuka. Pilih satu jawaban.");
+  expect(teksPengumuman("terkunci", "Tahap 2")).toBe("Waktu memilih Tahap 2 sudah selesai.");
+  expect(teksPengumuman("rekomendasi", "Tahap 2")).toBe("Rekomendasi resmi untuk Tahap 2 sudah dibuka.");
+  expect(teksPengumuman("panduan", "Tahap 2")).toBe("Kewenangan dan panduan untuk Tahap 2 sudah dibuka.");
+  expect(teksPengumuman("debrief", "Tahap 6")).toBe("Debrief dibuka: yang terbit kemudian dan pertanyaan diskusi.");
+  expect(teksPengumuman("ditutup", "Tahap 6")).toBe(TEKS.sesiSelesai);
+});
+
+test("T14 onboard F15: bagian yang baru dibuka di bawah lipatan diberi penunjuk di atas", () => {
+  expect(teksBaruDibuka("panduan")).toEqual({ teks: "Baru dibuka: kewenangan dan panduan. Ketuk untuk melihat.", target: "panduan" });
+  expect(teksBaruDibuka("debrief")).toEqual({ teks: "Baru dibuka: yang terbit kemudian. Ketuk untuk melihat.", target: "debrief" });
+  expect(teksBaruDibuka("rekomendasi")).toBeNull();
+  expect(teksBaruDibuka("voting")).toBeNull();
 });

@@ -16,7 +16,37 @@ export const TEKS = {
   ringkasanKosong: "Belum ada tahap yang kamu ikuti dari ponsel ini.",
   bukaSumber: "Buka sumber resmi",
   sesiSelesai: "Sesi sudah selesai. Terima kasih sudah ikut berlatih.",
+  caraIkutJudul: "Cara ikut sesi ini",
+  caraIkut: [
+    "Fasilitator memutar ulang kejadian nyata tahap demi tahap, dari catatan resmi.",
+    "Di setiap tahap, pilih apa yang akan kamu lakukan. Tidak ada jawaban benar atau salah.",
+    "Sesudah itu, pilihan ruangan dibandingkan dengan rekomendasi resmi yang berlaku saat itu.",
+  ],
+  pratinjauPilihan: "Pilihan yang nanti bisa kamu pilih:",
 } as const;
+
+/** Kalimat untuk live region (pembaca layar) saat fase berganti. Null: fase tanpa pengumuman. */
+export function teksPengumuman(fase: Fase, labelTahap: string): string | null {
+  switch (fase) {
+    case "pembuka": return "Sesi dimulai. Lihat layar depan.";
+    case "pengantar": return `${labelTahap}: dengarkan fasilitator dulu.`;
+    case "voting": return `${labelTahap} dibuka. Pilih satu jawaban.`;
+    case "terkunci": return `Waktu memilih ${labelTahap} sudah selesai.`;
+    case "hasil": return "Hasil pilihan ditampilkan di layar depan.";
+    case "rekomendasi": return `Rekomendasi resmi untuk ${labelTahap} sudah dibuka.`;
+    case "panduan": return `Kewenangan dan panduan untuk ${labelTahap} sudah dibuka.`;
+    case "debrief": return "Debrief dibuka: yang terbit kemudian dan pertanyaan diskusi.";
+    case "ditutup": return TEKS.sesiSelesai;
+    case "lobi": return null;
+  }
+}
+
+/** Penunjuk di atas layar ke bagian yang baru dibuka tetapi letaknya di bawah lipatan (F15). */
+export function teksBaruDibuka(fase: Fase): { teks: string; target: string } | null {
+  if (fase === "panduan") return { teks: "Baru dibuka: kewenangan dan panduan. Ketuk untuk melihat.", target: "panduan" };
+  if (fase === "debrief") return { teks: "Baru dibuka: yang terbit kemudian. Ketuk untuk melihat.", target: "debrief" };
+  return null;
+}
 
 export function teksPeranSaya(labelPeran: string): string {
   return `Peranmu: ${labelPeran}`;

@@ -11,7 +11,7 @@ import { pasangBanner } from "../shared-ui/banner.js";
 import { blokStatusTerkini, el, konfirmasi, renderBawah, renderPanel } from "./panel.js";
 import { PetaFasil } from "./peta.js";
 import {
-  formatSisa, peringatanAlamat, pesanGalat, ringkasStatusTerkini, sisaDetik, urlGabung,
+  formatSisa, langkahGabung, peringatanAlamat, pesanGalat, ringkasStatusTerkini, sisaDetik, urlGabung,
   type HasilSesi, type RespStatusTerkini, type StatusFasil,
 } from "./tampilan.js";
 import "./style.css";
@@ -212,13 +212,15 @@ function renderLobi(s: StatusFasil): void {
   qrUntuk = url;
   const kanvas = el("canvas", "qr");
   void QRCode.toCanvas(kanvas, url, { width: 420, margin: 2 }).catch(() => undefined);
-  const isi: HTMLElement[] = [
-    el("h2", "", "Gabung dari ponsel"),
-    kanvas,
-    el("p", "kode-ruang", s.kodeRuang),
-    el("p", "url-gabung", url),
-    el("p", "jumlah-lobi", `${jumlah?.total ?? 0} peserta bergabung`),
-  ];
+  // T14 onboard: sambutan dengan nama produk dan tiga langkah gabung, QR dan kode ruang besar di sampingnya.
+  const langkah = el("ol", "langkah-gabung");
+  for (const t of langkahGabung(url)) langkah.append(el("li", "", t));
+  const kiri = el("div", "lobi-qr");
+  kiri.append(kanvas, el("p", "kode-ruang", s.kodeRuang));
+  const kanan = el("div", "lobi-teks");
+  kanan.append(el("p", "merek", "Rewindu"), el("p", "subjudul", "Putar ulang erupsi, latih keputusan."), el("h2", "", "Gabung dari ponsel"), langkah,
+    el("p", "jumlah-lobi", `${jumlah?.total ?? 0} peserta bergabung`));
+  const isi: HTMLElement[] = [kiri, kanan];
   const peringatan = peringatanAlamat(location.origin);
   if (peringatan) isi.push(el("p", "galat", peringatan));
   elLobi.replaceChildren(...isi);

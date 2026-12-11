@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { Fase, type Butir } from "@rewindu/shared";
 import {
-  aksiUntuk, barisHasil, bolehTampil, formatSisa, pesanGalat, ringkasStatusTerkini,
+  aksiUntuk, barisHasil, bolehTampil, formatSisa, langkahGabung, pesanGalat, ringkasStatusTerkini,
   sisaDetik, tautanAman, type StatusFasil,
 } from "../src/fasil/tampilan.js";
 
@@ -144,4 +144,12 @@ test("urlGabung dan peringatanAlamat: QR tidak berguna bila layar dibuka lewat l
   expect(peringatanAlamat("http://192.168.137.1:3000")).toBeNull();
   expect(peringatanAlamat("http://localhost:3000")).toMatch(/alamat LAN/);
   expect(peringatanAlamat("http://127.0.0.1:3000")).toMatch(/alamat LAN/);
+});
+
+test("T14 onboard F10: lobi menjelaskan cara gabung dalam tiga langkah, menegaskan anonim dan tanpa skor", () => {
+  const l = langkahGabung("http://192.168.1.5:3000/j/ABC234");
+  expect(l).toHaveLength(3);
+  expect(l[0]).toContain("http://192.168.1.5:3000/j/ABC234");
+  expect(l.join(" ")).toMatch(/tanpa nama/i);
+  expect(l.join(" ")).toMatch(/tanpa skor/i);
 });
