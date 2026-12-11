@@ -114,9 +114,9 @@ test("ATRIBUSI_DEM memuat SRTM/USGS dan ETOPO1/NOAA (Minor 11), tampil lewat daf
   expect(daftarAtribusi([]).join(" ")).toContain("Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration");
 });
 
-test("daftarAtribusi: SRTM dan OSM selalu ada, atribusiPeta skenario di-escape (tanpa HTML), tanpa duplikat", () => {
+test("daftarAtribusi: DEM (SRTM + ETOPO1) dan OSM selalu ada, atribusiPeta skenario di-escape (tanpa HTML), tanpa duplikat", () => {
   const a = daftarAtribusi(["MAGMA Indonesia, PVMBG", "<b>x</b> & y", ATRIBUSI_OSM]);
-  expect(a).toContain("SRTM courtesy of the U.S. Geological Survey");
+  expect(a).toContain(ATRIBUSI_DEM);
   expect(a).toContain("© OpenStreetMap contributors");
   expect(a).toContain("MAGMA Indonesia, PVMBG");
   expect(a).toContain("&lt;b&gt;x&lt;/b&gt; &amp; y");

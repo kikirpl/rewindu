@@ -11,7 +11,12 @@ import type { LapisanPeta } from "@rewindu/shared";
 import { jarakKePuncak, LABEL_ILUSTRASI, LABEL_PERKIRAAN_BENTUK } from "./lapisan.js";
 import type { StatusFasil } from "./tampilan.js";
 
-export const ATRIBUSI_DEM = "SRTM courtesy of the U.S. Geological Survey";
+/** Atribusi ubin Terrarium (AWS Terrain Tiles): SRTM/USGS (DATA_LICENSES.md) + ETOPO1/NOAA (kalimat resmi joerd, catatan-stack-teknis.md). */
+export const ATRIBUSI_DEM_BAGIAN = [
+  "SRTM courtesy of the U.S. Geological Survey",
+  "Global ETOPO1 terrain data U.S. National Oceanic and Atmospheric Administration",
+] as const;
+export const ATRIBUSI_DEM = ATRIBUSI_DEM_BAGIAN.join(" · ");
 export const ATRIBUSI_OSM = "© OpenStreetMap contributors";
 /** Cadangan daring bila `data/basemap.pmtiles` tidak ada (plan.md "Peta 3D"). Host ini diizinkan CSP server. */
 export const URL_STYLE_DARING = "https://tiles.openfreemap.org/styles/liberty";
@@ -119,6 +124,12 @@ function keKoleksi(g: unknown): FeatureCollection | null {
   return null;
 }
 
+/** `tinggiM` valid: angka hingga, lebih dari nol. */
+function tinggiValid(f: Feature): boolean {
+  const t = f.properties?.tinggiM;
+  return typeof t === "number" && Number.isFinite(t) && t > 0;
+}
+
 const teksLabel = (ukuran = 18): LayerSpecification["layout"] => ({
   "text-field": ["get", "labelTampil"], "text-font": FONT, "text-size": ukuran,
   "text-allow-overlap": true, "text-ignore-placement": true, "text-max-width": 14,
@@ -135,9 +146,12 @@ export function spesifikasiLapisan(l: LapisanPeta, puncak: [number, number]): { 
   const fc = keKoleksi(l.geojson);
   if (!fc) return null;
   const label = labelLapisan(l);
+  // Kolom abu wajib punya tinggi resmi (`tinggiM` > 0). Fitur tanpa tinggi tidak digambar, tanpa nilai karangan.
+  const fitur = l.jenis === "kolom" ? fc.features.filter(tinggiValid) : fc.features;
+  if (l.jenis === "kolom" && fitur.length === 0) return null;
   const data: FeatureCollection = {
     type: "FeatureCollection",
-    features: fc.features.map((f) => {
+    features: fitur.map((f) => {
       const titik = f.geometry?.type === "Point" ? (f.geometry.coordinates as [number, number]) : null;
       const labelTampil = titik ? `${label} · ${jarakKePuncak(puncak, titik)}` : label;
       return { ...f, properties: { ...(f.properties ?? {}), labelTampil } };
@@ -165,11 +179,11 @@ export function spesifikasiLapisan(l: LapisanPeta, puncak: [number, number]): { 
         sym({ "text-offset": [0, 1.4], "text-anchor": "top" }),
       ] };
     case "kolom":
-      // Tinggi kolom di atas permukaan dari properti `tinggiM` (angka resmi, ditulis T09); bawaan 1000 m.
+      // Tinggi kolom di atas permukaan dari properti `tinggiM` (angka resmi, ditulis T09). Tanpa nilai bawaan.
       return { id, data, layers: [
         { id: `${id}-kolom`, type: "fill-extrusion", source: src, paint: {
           "fill-extrusion-color": "#9c8fb8", "fill-extrusion-opacity": 0.75,
-          "fill-extrusion-height": ["coalesce", ["get", "tinggiM"], 1000], "fill-extrusion-base": 0,
+          "fill-extrusion-height": ["get", "tinggiM"], "fill-extrusion-base": 0,
         } },
         sym(),
       ] };
