@@ -8,15 +8,20 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@protomaps/basemaps": "^5.7.2",
     "@rewindu/shared": "^0.1.0",
     "@turf/circle": "^7.5.1",
     "@turf/distance": "^7.5.1",
     "@turf/line-slice-along": "^7.5.1",
     "@turf/sector": "^7.5.1",
+    "maplibre-gl": "^6.22.0",
+    "pmtiles": "^4.5.0",
+    "qrcode": "^1.5.4",
     "socket.io-client": "^4.8.4"
   },
   "devDependencies": {
     "@types/geojson": "^7946.0.16",
+    "@types/qrcode": "^1.5.6",
     "happy-dom": "^21.0.4",
     "typescript": "^7.0.2",
     "vite": "^8.4.2",

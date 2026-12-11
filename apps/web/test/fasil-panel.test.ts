@@ -1,0 +1,171 @@
+// @vitest-environment happy-dom
+import { expect, test } from "vitest";
+import { Fase, type Butir, type LapisanPeta } from "@rewindu/shared";
+import { blokHasil, blokStatusTerkini, kartuButir, konfirmasi, renderBawah, renderPanel } from "../src/fasil/panel.js";
+import { barisHasil, bolehTampil, ringkasStatusTerkini, type StatusFasil } from "../src/fasil/tampilan.js";
+
+const ZONA = "Asia/Jakarta";
+const sumber = { lembaga: "MAGMA Indonesia, PVMBG", judul: "VAR Semeru", url: "https://magma.esdm.go.id/x" };
+const b = (id: string, p: Partial<Butir> = {}): Butir =>
+  ({ id, jenis: "info_saat_itu", teks: `TEKS-${id}`, sumber, diketahuiPada: "2021-12-04T05:00:00Z", jenisWaktu: "terbit", ...p }) as Butir;
+
+const zona: LapisanPeta = { id: "zona", jenis: "poligon", label: "Zona 5 km", sumber, ilustrasi: true, geojson: { type: "Polygon", coordinates: [] } };
+
+function status(fase: Fase, p: Partial<StatusFasil> = {}): StatusFasil {
+  return {
+    sesiId: "s1", kodeRuang: "ABCDEF", scenarioId: "x", tahapIndex: 1, jumlahTahap: 3, fase,
+    batasWaktu: null, ditutup: fase === "ditutup", tanggalKejadian: "4 Des 2021", zonaWaktu: ZONA,
+    gunung: { kode: "SMR", nama: "Semeru", lon: 112.922, lat: -8.108 },
+    tahap: {
+      id: "t1", judul: "Awan panas", waktu: "2021-12-04T07:50:00Z", tokoh: "Penambang pasir", lokasi: { nama: "Besuk Kobokan", lon: 112.922, lat: -8.148 },
+      kamera: { zoom: 12, pitch: 60, bearing: 0 }, pertanyaan: "Apa yang kamu lakukan?", pilihan: [{ id: "A", teks: "Tetap bekerja" }, { id: "B", teks: "Naik" }],
+      pilihanPerPeran: null, timerDetik: 60, lapisan: ["zona"], pertanyaanDiskusi: ["DISKUSI-TAHAP"],
+    },
+    konten: {
+      peristiwa: [b("p1", { jenis: "peristiwa", jenisWaktu: "kejadian", waktuKejadian: "2021-12-04T07:47:00Z" })],
+      info: [b("i1")],
+      rekomendasi: b("r1", { jenis: "rekomendasi", teks: "REKOMENDASI-RESMI" }),
+      panduan: [b("g1", { teks: "PANDUAN-RESMI" })],
+    },
+    ...(fase === "debrief" ? { debrief: { butir: [b("k1", { jenis: "terbit_kemudian", teks: "TERBIT-KEMUDIAN", diketahuiPada: "2021-12-11T00:00:00Z" })], lapisan: [], pertanyaanDiskusi: ["DISKUSI-AKHIR"] } } : {}),
+    infoPembuka: [b("s0", { teks: "Level II (Waspada)" })],
+    lapisanPeta: [zona], atribusiPeta: [],
+    ...p,
+  };
+}
+
+const nol = { warga: 0, pelajar: 0, guru: 0, perangkat_desa: 0, bpbd_relawan: 0, lainnya: 0 };
+const hasil = { perPilihan: { A: { ...nol, warga: 2 }, B: { ...nol, guru: 1 } }, tidakMenjawab: { ...nol } };
+
+test("panel tidak membocorkan rekomendasi, panduan, debrief, atau hasil sebelum fasenya (semua fase)", () => {
+  for (const fase of Fase.options) {
+    // Server mengirim debrief hanya di fase debrief, tapi uji juga bila data itu ada lebih awal.
+    const s = status(fase, { debrief: { butir: [b("k1", { jenis: "terbit_kemudian", teks: "TERBIT-KEMUDIAN" })], lapisan: [], pertanyaanDiskusi: ["DISKUSI-AKHIR"] } });
+    const root = document.createElement("div");
+    renderPanel(root, s, hasil);
+    const t = root.textContent ?? "";
+    const boleh = bolehTampil(fase);
+    expect(t.includes("REKOMENDASI-RESMI"), `${fase} rekomendasi`).toBe(boleh.rekomendasi);
+    expect(t.includes("PANDUAN-RESMI"), `${fase} panduan`).toBe(boleh.panduan);
+    expect(t.includes("TERBIT-KEMUDIAN"), `${fase} debrief`).toBe(boleh.debrief);
+    expect(t.includes("DISKUSI-AKHIR"), `${fase} diskusi akhir`).toBe(boleh.debrief);
+    expect(root.querySelector(".hasil") !== null, `${fase} hasil`).toBe(boleh.hasil);
+  }
+});
+
+test("panel tahap: status saat itu dari pembuka, PERISTIWA dan INFO SAAT ITU bersumber, label lapisan", () => {
+  const root = document.createElement("div");
+  renderPanel(root, status("pengantar"), null);
+  const t = root.textContent ?? "";
+  expect(t).toContain("Tahap 2/3");
+  expect(t).toContain("4 Des 2021, 14.50 WIB");
+  expect(t).toContain("Status saat itu");
+  expect(t).toContain("Level II (Waspada)");
+  expect(t).toContain("PERISTIWA");
+  expect(t).toContain("INFO SAAT ITU");
+  expect(t).toContain("MAGMA Indonesia, PVMBG");
+  expect(t).toContain("Zona 5 km (perkiraan bentuk)");
+});
+
+test("debrief: butir terbit kemudian berlabel dan bertanggal", () => {
+  const root = document.createElement("div");
+  renderPanel(root, status("debrief"), null);
+  const k = [...root.querySelectorAll(".butir")].find((e) => e.textContent?.includes("TERBIT-KEMUDIAN"))!;
+  expect(k.textContent).toContain("Terbit kemudian");
+  expect(k.textContent).toContain("terbit 11 Des 2021, 07.00 WIB");
+});
+
+test("kartuButir: HTML tampil sebagai teks, catatanWaktu di samping waktu, periode laporan, tautan hanya http/https", () => {
+  const k = kartuButir(b("x", {
+    teks: "<img src=x onerror=alert(1)><b>tebal</b>", jenisWaktu: "periode", catatanWaktu: "perkiraan dari nama berkas foto VEN",
+    periode: { mulai: "2021-12-03T17:00:00Z", selesai: "2021-12-04T17:00:00Z" }, diketahuiPada: "2021-12-04T17:00:00Z",
+  }), ZONA);
+  expect(k.querySelector("img, b")).toBeNull();
+  expect(k.textContent).toContain("<img src=x onerror=alert(1)><b>tebal</b>");
+  const waktu = k.querySelector(".waktu")!.textContent!;
+  expect(waktu).toContain("periode laporan");
+  expect(waktu).toContain("(perkiraan dari nama berkas foto VEN)");
+  const a = k.querySelector("a")!;
+  expect(a.getAttribute("href")).toBe("https://magma.esdm.go.id/x");
+  expect(a.getAttribute("rel")).toBe("noopener noreferrer");
+  const jahat = kartuButir(b("y", { sumber: { ...sumber, url: "javascript:alert(1)" } }), ZONA);
+  expect(jahat.querySelector("a")).toBeNull();
+});
+
+test("blokHasil: batang HTML/CSS per pilihan × peran, tanpa skor", () => {
+  const el = blokHasil(barisHasil(hasil, [{ id: "A", teks: "Tetap bekerja" }, { id: "B", teks: "Naik" }]));
+  expect(el.querySelectorAll(".baris-hasil")).toHaveLength(3); // A, B, tidak menjawab
+  const seg = el.querySelector(".segmen") as HTMLElement;
+  expect(seg.style.width).toBe("66.7%");
+  expect(el.textContent).toContain("Warga 2");
+  expect(el.textContent).toContain("Tidak menjawab");
+  expect(el.textContent).not.toMatch(/skor|poin|benar|salah|peringkat/i);
+});
+
+test("renderBawah: tokoh, jarak dihitung aplikasi, timer, jumlah menjawab, tombol nonaktif saat menunggu, tutup ada", () => {
+  const root = document.createElement("div");
+  const s = status("voting", { batasWaktu: new Date(Date.now() + 42_000).toISOString() });
+  const klik: string[] = [];
+  renderBawah(root, s, { jumlah: { menjawab: 21, total: 26 }, menunggu: false, onAksi: (a) => klik.push(a), onTutup: () => klik.push("tutup") });
+  const t = root.textContent ?? "";
+  expect(t).toContain("Kamu: Penambang pasir di Besuk Kobokan");
+  expect(t).toContain("(dihitung aplikasi)");
+  expect(t).toContain("Apa yang kamu lakukan?");
+  expect(t).toContain("21/26 menjawab");
+  expect(root.querySelector(".timer")!.textContent).toMatch(/0:4[12]/);
+  const tombol = [...root.querySelectorAll("button")] as HTMLButtonElement[];
+  expect(tombol.map((x) => x.textContent)).toEqual(["Kunci voting", "Tutup sesi"]);
+  tombol[0]!.click();
+  tombol[1]!.click();
+  expect(klik).toEqual(["kunci", "tutup"]);
+
+  const r2 = document.createElement("div");
+  renderBawah(r2, s, { jumlah: null, menunggu: true, onAksi: () => {}, onTutup: () => {} });
+  for (const x of r2.querySelectorAll("button")) expect((x as HTMLButtonElement).disabled).toBe(true);
+
+  const r3 = document.createElement("div");
+  renderBawah(r3, status("ditutup"), { jumlah: null, menunggu: false, onAksi: () => {}, onTutup: () => {} });
+  expect(r3.querySelectorAll("button")).toHaveLength(0);
+});
+
+test("konfirmasi: Batal → false, Ya → true, dialog hilang setelahnya", async () => {
+  const root = document.createElement("div");
+  const p1 = konfirmasi(root, "Tutup sesi sekarang?");
+  expect(root.textContent).toContain("Tutup sesi sekarang?");
+  (root.querySelector("button.batal") as HTMLButtonElement).click();
+  expect(await p1).toBe(false);
+  expect(root.querySelector(".konfirmasi")).toBeNull();
+  const p2 = konfirmasi(root, "Tutup?");
+  (root.querySelector("button.ya") as HTMLButtonElement).click();
+  expect(await p2).toBe(true);
+});
+
+test("blokStatusTerkini: terpisah dari replay, dengan waktu pengambilan dan lencana", () => {
+  const el = blokStatusTerkini("Semeru", ringkasStatusTerkini({ data: { status: "Level III" }, retrieved_at: "2026-12-11T03:05:00Z", kedaluwarsa: true, pembaruanTersedia: false }, ZONA));
+  const t = el.textContent ?? "";
+  expect(t).toContain("Status gunung saat ini");
+  expect(t).toContain("bukan bagian replay");
+  expect(t).toContain("Level III");
+  expect(t).toContain("diambil 11 Des 2026, 10.05 WIB");
+  expect(t).toContain("mungkin kedaluwarsa");
+  expect(t).toContain("pembaruan tidak tersedia");
+  const kosong = blokStatusTerkini("Semeru", ringkasStatusTerkini({ data: null, retrieved_at: null, kedaluwarsa: true, pembaruanTersedia: false }, ZONA));
+  expect(kosong.textContent).toContain("Belum ada data status terkini tersimpan");
+});
+
+test("reveal terbaru di atas konteks tahap; nama lokasi tidak diulang bila sudah ada di teks tokoh", () => {
+  const root = document.createElement("div");
+  renderPanel(root, status("rekomendasi"), hasil);
+  const judul = [...root.querySelectorAll("h3")].map((h) => h.textContent ?? "");
+  const iRek = judul.findIndex((t) => t.startsWith("Lapis 1"));
+  const iHasil = judul.findIndex((t) => t.startsWith("Hasil"));
+  const iPeristiwa = judul.indexOf("PERISTIWA");
+  expect(iRek).toBeGreaterThanOrEqual(0);
+  expect(iRek).toBeLessThan(iHasil);
+  expect(iHasil).toBeLessThan(iPeristiwa);
+
+  const r2 = document.createElement("div");
+  const s = status("pengantar");
+  renderBawah(r2, { ...s, tahap: { ...s.tahap, tokoh: "Penambang pasir di Besuk Kobokan" } }, { jumlah: null, menunggu: false, onAksi: () => {}, onTutup: () => {} });
+  expect(r2.querySelector(".tokoh")!.textContent).toMatch(/^Kamu: Penambang pasir di Besuk Kobokan, ±4,4 km \(dihitung aplikasi\) dari puncak$/);
+});

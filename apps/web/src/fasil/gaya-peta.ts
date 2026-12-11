@@ -1,0 +1,199 @@
+// Logika murni peta fasilitator: style MapLibre, atribusi, kamera, dan lapisan.
+// Tidak mengimpor MapLibre saat runtime (hanya tipe), jadi bisa diuji tanpa WebGL.
+//
+// Koordinat selalu [lon, lat] (GeoJSON). Warna replay sengaja ungu/magenta/sian, berbeda dari
+// warna level status MAGMA (hijau/kuning/oranye/merah) (Prinsip II).
+
+import { layers as layerProtomaps, namedFlavor } from "@protomaps/basemaps";
+import type { Feature, FeatureCollection, Geometry } from "geojson";
+import type { LayerSpecification, SourceSpecification, StyleSpecification } from "maplibre-gl";
+import type { LapisanPeta } from "@rewindu/shared";
+import { jarakKePuncak, LABEL_ILUSTRASI, LABEL_PERKIRAAN_BENTUK } from "./lapisan.js";
+import type { StatusFasil } from "./tampilan.js";
+
+export const ATRIBUSI_DEM = "SRTM courtesy of the U.S. Geological Survey";
+export const ATRIBUSI_OSM = "© OpenStreetMap contributors";
+/** Cadangan daring bila `data/basemap.pmtiles` tidak ada (plan.md "Peta 3D"). Host ini diizinkan CSP server. */
+export const URL_STYLE_DARING = "https://tiles.openfreemap.org/styles/liberty";
+/** Durasi terbang kamera: cukup pelan supaya penonton proyektor tidak pusing. */
+export const DURASI_TERBANG_MS = 4000;
+export const EXAGGERATION = 1.5;
+/** Bbox skenario Semeru = cakupan ubin DEM yang diunduh (tools/fetch-dem-tiles.ts). */
+const BATAS_DEM: [number, number, number, number] = [112.65, -8.38, 113.2, -7.84];
+const FONT = ["Noto Sans Regular"];
+
+export type JenisBasemap = "luring" | "daring";
+
+/** Pilih basemap: luring bila server punya `/basemap.pmtiles` (cek HEAD), selain itu cadangan daring. */
+export async function cekBasemap(origin: string, f: typeof fetch = fetch): Promise<JenisBasemap> {
+  try {
+    const r = await f(`${origin}/basemap.pmtiles`, { method: "HEAD" });
+    return r.ok ? "luring" : "daring";
+  } catch {
+    return "daring";
+  }
+}
+
+/**
+ * Style basemap luring: Protomaps (`@protomaps/basemaps`, BSD-3) di atas `basemap.pmtiles`, dengan
+ * glyph dan sprite yang di-host sendiri di bawah `TILES_DIR` (lihat tools/extract-basemap.md).
+ */
+export function styleLuring(origin: string): StyleSpecification {
+  return {
+    version: 8,
+    glyphs: `${origin}/tiles/fonts/{fontstack}/{range}.pbf`,
+    sprite: `${origin}/tiles/sprites/v4/light`,
+    sources: {
+      protomaps: { type: "vector", url: `pmtiles://${origin}/basemap.pmtiles`, attribution: ATRIBUSI_OSM },
+    },
+    layers: layerProtomaps("protomaps", namedFlavor("light"), { lang: "id" }) as LayerSpecification[],
+  };
+}
+
+/**
+ * Tambah medan 3D ke style mana pun (luring atau OpenFreeMap): `raster-dem` Terrarium lokal,
+ * `terrain` exaggeration 1.5, dan `hillshade` di bawah garis/label pertama. Masukan tidak diubah.
+ */
+export function tambahMedan(style: StyleSpecification, origin: string): StyleSpecification {
+  const dem = (): SourceSpecification => ({
+    type: "raster-dem", encoding: "terrarium", tileSize: 256, minzoom: 8, maxzoom: 13, bounds: BATAS_DEM,
+    tiles: [`${origin}/tiles/terrarium/{z}/{x}/{y}.png`], attribution: ATRIBUSI_DEM,
+  });
+  const hillshade: LayerSpecification = {
+    id: "hillshade", type: "hillshade", source: "dem-hillshade",
+    paint: { "hillshade-exaggeration": 0.6, "hillshade-shadow-color": "#3b3b3b" },
+  };
+  const layers = [...style.layers];
+  const i = layers.findIndex((l) => l.type === "line" || l.type === "symbol");
+  layers.splice(i < 0 ? layers.length : i, 0, hillshade);
+  return {
+    ...style,
+    sources: { ...style.sources, dem: dem(), "dem-hillshade": dem() },
+    terrain: { source: "dem", exaggeration: EXAGGERATION },
+    layers,
+  };
+}
+
+/** Escape HTML: kontrol atribusi MapLibre merender HTML, jadi teks skenario di-escape (tanpa innerHTML data). */
+export function escapeHtml(s: string): string {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+/** Atribusi peta: `atribusiPeta` skenario + SRTM/USGS + OSM, tanpa duplikat, sudah di-escape. */
+export function daftarAtribusi(atribusiPeta: string[]): string[] {
+  return [...new Set([...atribusiPeta, ATRIBUSI_DEM, ATRIBUSI_OSM])].map(escapeHtml);
+}
+
+const batasi = (x: number, min: number, max: number) => Math.min(max, Math.max(min, x));
+
+/** Opsi `flyTo` dari `tahap.kamera` + `tahap.lokasi`; di luar tahap: ikhtisar puncak. */
+export function opsiKamera(s: StatusFasil): { center: [number, number]; zoom: number; pitch: number; bearing: number; duration: number } {
+  if (s.fase === "lobi" || s.fase === "pembuka" || s.fase === "debrief" || s.fase === "ditutup") {
+    return { center: [s.gunung.lon, s.gunung.lat], zoom: 11, pitch: 60, bearing: 0, duration: DURASI_TERBANG_MS };
+  }
+  const k = s.tahap.kamera;
+  return {
+    center: [s.tahap.lokasi.lon, s.tahap.lokasi.lat],
+    zoom: batasi(k.zoom, 8, 16), pitch: batasi(k.pitch, 0, 70), bearing: k.bearing, duration: DURASI_TERBANG_MS,
+  };
+}
+
+/** Lapisan aktif: `tahap.lapisan`, atau `debrief.lapisan` di fase debrief. Id yang tidak dikirim server diabaikan. */
+export function lapisanAktif(s: StatusFasil): LapisanPeta[] {
+  const ids = s.fase === "debrief" ? (s.debrief?.lapisan ?? []) : s.tahap.lapisan;
+  return ids.flatMap((id) => s.lapisanPeta.filter((l) => l.id === id));
+}
+
+/** Label tampil: zona/poligon "perkiraan bentuk", garis/kolom/lainnya "ilustrasi" (Prinsip II, FR-024). */
+export function labelLapisan(l: LapisanPeta): string {
+  if (!l.ilustrasi) return l.label;
+  return `${l.label} (${l.jenis === "poligon" ? LABEL_PERKIRAAN_BENTUK : LABEL_ILUSTRASI})`;
+}
+
+function keKoleksi(g: unknown): FeatureCollection | null {
+  if (!g || typeof g !== "object") return null;
+  const o = g as { type?: string };
+  if (o.type === "FeatureCollection") return g as FeatureCollection;
+  if (o.type === "Feature") return { type: "FeatureCollection", features: [g as Feature] };
+  if (typeof o.type === "string") return { type: "FeatureCollection", features: [{ type: "Feature", properties: {}, geometry: g as Geometry }] };
+  return null;
+}
+
+const teksLabel = (ukuran = 18): LayerSpecification["layout"] => ({
+  "text-field": ["get", "labelTampil"], "text-font": FONT, "text-size": ukuran,
+  "text-allow-overlap": true, "text-ignore-placement": true, "text-max-width": 14,
+});
+const catTeks = { "text-color": "#ffffff", "text-halo-color": "#1a1033", "text-halo-width": 2.5 };
+
+/**
+ * Sumber + layer MapLibre untuk satu lapisan skenario. Setiap fitur membawa `labelTampil`
+ * (label + "ilustrasi"/"perkiraan bentuk"; titik + jarak "dihitung aplikasi").
+ * `wms` (KRB) belum didukung: nama layer belum ada, gambar diambil lewat CLI (`wms:fetch`).
+ */
+export function spesifikasiLapisan(l: LapisanPeta, puncak: [number, number]): { id: string; data: FeatureCollection; layers: LayerSpecification[] } | null {
+  if (l.jenis === "wms") return null;
+  const fc = keKoleksi(l.geojson);
+  if (!fc) return null;
+  const label = labelLapisan(l);
+  const data: FeatureCollection = {
+    type: "FeatureCollection",
+    features: fc.features.map((f) => {
+      const titik = f.geometry?.type === "Point" ? (f.geometry.coordinates as [number, number]) : null;
+      const labelTampil = titik ? `${label} · ${jarakKePuncak(puncak, titik)}` : label;
+      return { ...f, properties: { ...(f.properties ?? {}), labelTampil } };
+    }),
+  };
+  const id = `lapisan-${l.id}`;
+  const src = id;
+  const sym = (extra: Record<string, unknown> = {}): LayerSpecification =>
+    ({ id: `${id}-label`, type: "symbol", source: src, layout: { ...teksLabel(), ...extra }, paint: catTeks }) as LayerSpecification;
+  switch (l.jenis) {
+    case "poligon":
+      return { id, data, layers: [
+        { id: `${id}-isi`, type: "fill", source: src, paint: { "fill-color": "#b04dff", "fill-opacity": 0.22 } },
+        { id: `${id}-tepi`, type: "line", source: src, paint: { "line-color": "#d9a6ff", "line-width": 3, "line-dasharray": [2, 1.5] } },
+        sym(),
+      ] };
+    case "garis":
+      return { id, data, layers: [
+        { id: `${id}-garis`, type: "line", source: src, layout: { "line-cap": "round" }, paint: { "line-color": "#ff3df0", "line-width": 6, "line-dasharray": [1.5, 1] } },
+        sym({ "symbol-placement": "line", "text-offset": [0, -1.2] }),
+      ] };
+    case "titik":
+      return { id, data, layers: [
+        { id: `${id}-titik`, type: "circle", source: src, paint: { "circle-radius": 9, "circle-color": "#22d3ee", "circle-stroke-color": "#0b1020", "circle-stroke-width": 3 } },
+        sym({ "text-offset": [0, 1.4], "text-anchor": "top" }),
+      ] };
+    case "kolom":
+      // Tinggi kolom di atas permukaan dari properti `tinggiM` (angka resmi, ditulis T09); bawaan 1000 m.
+      return { id, data, layers: [
+        { id: `${id}-kolom`, type: "fill-extrusion", source: src, paint: {
+          "fill-extrusion-color": "#9c8fb8", "fill-extrusion-opacity": 0.75,
+          "fill-extrusion-height": ["coalesce", ["get", "tinggiM"], 1000], "fill-extrusion-base": 0,
+        } },
+        sym(),
+      ] };
+  }
+}
+
+/** Titik dasar: puncak (selalu) + lokasi tokoh dengan jarak "dihitung aplikasi" (hanya saat tahap berjalan). */
+export function fiturDasar(s: StatusFasil): FeatureCollection {
+  const puncak: [number, number] = [s.gunung.lon, s.gunung.lat];
+  const features: Feature[] = [
+    { type: "Feature", properties: { jenis: "puncak", labelTampil: `Puncak ${s.gunung.nama}` }, geometry: { type: "Point", coordinates: puncak } },
+  ];
+  const diTahap = !["lobi", "pembuka", "debrief", "ditutup"].includes(s.fase);
+  if (diTahap) {
+    const lok: [number, number] = [s.tahap.lokasi.lon, s.tahap.lokasi.lat];
+    features.push({
+      type: "Feature", properties: { jenis: "tokoh", labelTampil: `${s.tahap.lokasi.nama} · ${jarakKePuncak(puncak, lok)}` },
+      geometry: { type: "Point", coordinates: lok },
+    });
+  }
+  return { type: "FeatureCollection", features };
+}
+
+/** Kunci target kamera: `flyTo` hanya dipanggil bila kunci berubah (tahap baru, atau masuk/keluar ikhtisar). */
+export function kunciKamera(s: StatusFasil): string {
+  return ["lobi", "pembuka", "debrief", "ditutup"].includes(s.fase) ? `ikhtisar:${s.fase === "debrief" || s.fase === "ditutup" ? "akhir" : "awal"}` : `tahap:${s.tahapIndex}`;
+}

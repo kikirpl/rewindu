@@ -6,10 +6,14 @@ Dua aset peta disimpan di folder `data/` (tidak masuk git) dan disajikan server 
 |---|---|---|---|
 | Ubin DEM Terrarium z8–13 (medan 3D + hillshade) | `data/tiles/terrarium/{z}/{x}/{y}.png` | AWS Terrain Tiles (`s3.amazonaws.com/elevation-tiles-prod`) | Data SRTM dkk.; atribusi "SRTM courtesy of the U.S. Geological Survey" |
 | Basemap vektor (jalan, sungai, nama tempat) | `data/basemap.pmtiles` | Build harian Protomaps (`build.protomaps.com`) | Data OpenStreetMap, ODbL; atribusi "© OpenStreetMap contributors" |
+| Glyph (huruf label peta) | `data/tiles/fonts/{fontstack}/{range}.pbf` | `protomaps/basemaps-assets` (GitHub) | Noto Sans, SIL Open Font License 1.1 |
+| Sprite (ikon peta) | `data/tiles/sprites/v4/light.json`, `light.png`, `light@2x.json`, `light@2x.png` | `protomaps/basemaps-assets` (GitHub) | Turunan `tangrams/icons`, MIT |
 
 Bbox keduanya sama dengan skenario Semeru: **lon 112,65–113,20; lat −8,38 – −7,84** (`112.65,-8.38,113.20,-7.84`).
 
-Bila `data/basemap.pmtiles` tidak ada, layar fasilitator memakai style OpenFreeMap daring (butuh internet). Bila ubin DEM tidak ada, peta tetap tampil tetapi datar.
+Bila `data/basemap.pmtiles` tidak ada, layar fasilitator memakai style OpenFreeMap daring (butuh internet). Bila ubin DEM tidak ada, peta tetap tampil tetapi datar. Bila glyph tidak ada, label peta digambar dengan huruf bawaan peramban (bisa berbeda tampilan) dan basemap luring kehilangan sebagian label; sprite yang tidak ada membuat ikon basemap hilang.
+
+Glyph dan sprite disimpan **di dalam** `data/tiles/` karena server sudah menyajikan folder itu di `/tiles/*` (tidak perlu route baru). Layar fasilitator memintanya di `/tiles/fonts/...` dan `/tiles/sprites/v4/light`.
 
 Semua perintah di bawah dijalankan di **PowerShell** dari **root repo** (folder yang berisi `package.json` utama), setelah `npm install`.
 
@@ -38,7 +42,7 @@ CLI resmi Protomaps berupa satu berkas `pmtiles.exe`, tanpa instalasi. Ambil ril
 $rilis = Invoke-RestMethod https://api.github.com/repos/protomaps/go-pmtiles/releases/latest
 $aset  = $rilis.assets | Where-Object name -like "*Windows_x86_64.zip"
 Invoke-WebRequest $aset.browser_download_url -OutFile "$env:TEMP\pmtiles.zip"
-Expand-Archive "$env:TEMP\pmtiles.zip" -DestinationPath "$env:USERPROFILE\alat\pmtiles" -Force
+Expand-Archive "$env:TEMP\basemaps-assets.zip" -DestinationPath "$env:TEMP\basemaps-assets" -Force
 $pmtiles = "$env:USERPROFILE\alat\pmtiles\pmtiles.exe"
 & $pmtiles version
 ```
@@ -74,12 +78,41 @@ mkdir data
 "%USERPROFILE%\alat\pmtiles\pmtiles.exe" extract https://build.protomaps.com/20261209.pmtiles data\basemap.pmtiles --bbox=112.65,-8.38,113.20,-7.84 --maxzoom=15
 ```
 
-## 4. Catat untuk dokumentasi
+## 4. Glyph dan sprite basemap (label dan ikon peta saat luring)
+
+Style Protomaps memakai huruf `Noto Sans Regular`, `Noto Sans Medium`, `Noto Sans Italic` dan sprite `v4/light`. Ambil dari zip repo `protomaps/basemaps-assets` (sekali saja, sekitar puluhan MB):
+
+```powershell
+Invoke-WebRequest https://github.com/protomaps/basemaps-assets/archive/refs/heads/main.zip -OutFile "$env:TEMP\basemaps-assets.zip"
+Expand-Archive "$env:TEMP\basemaps-assets.zip" -DestinationPath "$env:TEMP\basemaps-assets" -Force
+$aset = "$env:TEMP\basemaps-assets\basemaps-assets-main"
+New-Item -ItemType Directory -Force data\tiles\fonts, data\tiles\sprites\v4 | Out-Null
+foreach ($f in "Noto Sans Regular", "Noto Sans Medium", "Noto Sans Italic") { Copy-Item -Recurse -Force "$aset\fonts\$f" data\tiles\fonts\ }
+Copy-Item -Force "$aset\fonts\OFL.txt" data\tiles\fonts\
+Copy-Item -Force "$aset\sprites\v4\light*" data\tiles\sprites\v4\
+```
+
+- Bila `TILES_DIR` diubah, ganti `data\tiles` di atas dengan folder itu.
+- Bila `Invoke-WebRequest` diblokir, unduh zip yang sama lewat peramban (tombol **Code → Download ZIP** di <https://github.com/protomaps/basemaps-assets>), ekstrak, lalu salin folder yang sama secara manual.
+
+Cek hasil:
+
+```powershell
+Test-Path "data\tiles\fonts\Noto Sans Regular\0-255.pbf"   # harus True
+Test-Path "data\tiles\fonts\Noto Sans Medium\0-255.pbf"    # harus True
+Test-Path data\tiles\sprites\v4\light.json                  # harus True
+Test-Path data\tiles\sprites\v4\light@2x.png                # harus True
+```
+
+Setelah server jalan, `http://localhost:3000/tiles/fonts/Noto%20Sans%20Regular/0-255.pbf` harus terunduh (bukan 404).
+
+## 5. Catat untuk dokumentasi
 
 Kirim ke koordinator (untuk `docs/DATA_LICENSES.md` dan `docs/KOMPONEN.md`):
 
 - tanggal build Protomaps yang dipakai (`$tanggal`),
 - versi `pmtiles` (`& $pmtiles version`),
-- jumlah ubin DEM dan ukuran `data\basemap.pmtiles` (`(Get-Item data\basemap.pmtiles).Length / 1MB`).
+- jumlah ubin DEM dan ukuran `data\basemap.pmtiles` (`(Get-Item data\basemap.pmtiles).Length / 1MB`),
+- tanggal unduh zip `basemaps-assets` (glyph OFL-1.1, sprite MIT).
 
 Jangan commit isi `data/` (sudah di `.gitignore`).

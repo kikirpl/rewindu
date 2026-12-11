@@ -100,3 +100,73 @@ Data (untuk `docs/DATA_LICENSES.md`): AWS Terrain Tiles Terrarium (SRTM, "courte
 5. **Apakah unduhan ini memakai kredensial MAGMA?** — Tidak. Data peta terbuka. Skrip tidak membaca `.env`.
 6. **Apakah jalur di peta itu jalur awan panas yang sebenarnya?** — Bukan data resmi. `jalurApg` hanya memotong garis alur OSM sepanjang angka km resmi, dan diberi label "ilustrasi". Pengecekan angka km ada di data skenario (validator T05 mewajibkan `ilustrasi: true` untuk garis, poligon, dan kolom). Perlu dicek tim: pengecekan ini belum diuji dengan data skenario asli.
 7. **Berapa ubin yang diunduh?** — 253 ubin untuk zoom 8 sampai 13, dengan kotak Semeru. Jumlah di laptop server perlu dicek tim dengan `Get-ChildItem` seperti di panduan.
+
+---
+
+## T11b: layar fasilitator 3D (langkah 6 dan 8; langkah 7 manual belum)
+
+> Bagian ini catatan pelaksana T11b (Claude Code, Opus 5.5). Penjelasan lengkap untuk tim/juri ditulis penulis dokumen setelah merge.
+
+**Berkas baru:** `apps/web/fasil.html`, `apps/web/src/fasil/{main,peta,panel,tampilan,gaya-peta}.ts`, `apps/web/src/fasil/style.css`, `apps/web/test/fasil-{tampilan,peta,panel}.test.ts`.
+**Berkas diubah:** `apps/web/vite.config.ts` (input `fasil`), `apps/web/package.json`, `apps/server/src/{server.ts,realtime/socket.ts,routes/fasil.ts}`, `apps/server/test/server.test.ts`, `tools/extract-basemap.md` (langkah 4 glyph dan sprite).
+
+### Keputusan (T11b)
+
+- Keputusan: layar fasil menahan tampilan sendiri lewat fungsi murni `bolehTampil(fase)` — rekomendasi hanya di fase rekomendasi/panduan/debrief, panduan hanya di panduan/debrief, debrief (termasuk `terbit_kemudian`) hanya di debrief, hasil hanya di hasil/rekomendasi/panduan — alasan: `sesi:status` fasil memuat rekomendasi dan panduan sejak awal tahap (T08), sedangkan layar ini diproyeksikan; tes untuk semua 10 fase, di tingkat fungsi dan DOM — risiko: spec F5 menyebut layar pembuka menampilkan "status & rekomendasi yang berlaku saat itu"; dengan aturan koordinator, rekomendasi tahap pembuka (tanpa voting, hanya fase `pengantar`) tidak pernah tampil di layar fasil. Bila tim ingin rekomendasi pembuka tampil, ubah `bolehTampil` untuk tahap tanpa `pertanyaan` (satu baris + tes).
+- Keputusan: `sesi:status` fasil ditambah `infoPembuka` (butir `info_saat_itu` tahap 0 hasil `kontenTahap`, disaring lagi `diketahuiPada` ≤ jam tahap berjalan), `lapisanPeta` (hanya definisi lapisan aktif: `tahap.lapisan`, atau `debrief.lapisan` di fase debrief), dan `atribusiPeta` — alasan: berkas task meminta "status saat itu (dari tahap pembuka)", lapisan dari `tahap.lapisan`, dan atribusi skenario, tetapi payload T08 tidak memuat data itu; lapisan debrief (lokasi terdampak) tidak terkirim sebelum debrief — risiko: bila status berubah di tengah skenario (mis. skenario cadangan 2025), panel "Status saat itu (dari pembuka)" tetap menampilkan status pembuka; status baru harus ditulis sebagai `info_saat_itu` di tahap itu (tampil di kartu INFO SAAT ITU).
+- Keputusan: `GET /api/fasil/scenarios` menambah `kodeGunung` — alasan: panel "Status gunung saat ini" sudah tampil di layar pilih skenario (spec flow F2) — risiko: tidak ada.
+- Keputusan: CSP `connect-src` dan `img-src` mengizinkan `https://tiles.openfreemap.org` (konstanta `ORIGIN_OPENFREEMAP`) — alasan: tanpa itu cadangan basemap daring diblokir CSP `default-src 'self'` — risiko: satu host luar diizinkan; hanya dipakai bila `basemap.pmtiles` tidak ada.
+- Keputusan: glyph dan sprite di-host di `TILES_DIR` (`data/tiles/fonts/{fontstack}/{range}.pbf`, `data/tiles/sprites/v4/light*`), disajikan route `/tiles/*` yang sudah ada (tanpa route baru; tes server membuktikan nama berspasi `Noto%20Sans%20Regular` tersaji) — risiko: bila `TILES_DIR` diubah, aset harus disalin ke folder itu.
+- Keputusan: route `/fasil` → `fasil.html` dan opsi `dirWeb` di `buildServer` (untuk tes; bawaan `apps/web/dist`) — alasan: spec menyebut halaman `/fasil`; route `/j/:kode` sebelumnya belum dites — risiko: tidak ada.
+- Keputusan: pilihan basemap lewat `HEAD /basemap.pmtiles` (200 → luring Protomaps `light`, label `lang: "id"`; selain itu OpenFreeMap `liberty`; bila OpenFreeMap juga gagal → latar polos + medan lokal). Medan (`raster-dem` Terrarium, exaggeration 1,5, `hillshade` di bawah garis/label pertama) ditambahkan ke style mana pun lewat `tambahMedan` — risiko: tanpa internet dan tanpa `basemap.pmtiles`, peta hanya latar polos + medan.
+- Keputusan: MapLibre 6 memuat worker dari samping modulnya; setelah dibundel Vite lokasinya diberikan lewat `setWorkerUrl(import "maplibre-gl/dist/maplibre-gl-worker.mjs?url")` — risiko: tidak ada (worker dari origin sendiri, sesuai CSP `worker-src 'self'`).
+- Keputusan: kontrol atribusi `compact: false` (selalu terbuka) berisi `atribusiPeta` + "SRTM courtesy of the U.S. Geological Survey" + "© OpenStreetMap contributors"; teks skenario di-escape dulu karena kontrol atribusi MapLibre merender HTML — risiko: tidak ada.
+- Keputusan: label lapisan dari `labelLapisan`: `poligon` + `ilustrasi:true` → "(perkiraan bentuk)", `garis`/`kolom`/`titik` + `ilustrasi:true` → "(ilustrasi)"; titik diberi jarak `jarakKePuncak` "(dihitung aplikasi)"; daftar lapisan aktif juga tampil di panel ("Di peta") supaya label tetap terbaca bila bertumpuk di peta. Lapisan `wms` (KRB) belum digambar (nama layer belum ada). Lapisan `kolom` memakai properti fitur `tinggiM` (tinggi kolom di atas permukaan, m; bawaan 1000) — risiko: **T09** harus menulis `tinggiM` dari angka resmi bila memakai lapisan kolom; `zonaRekomendasi`/`jalurApg` (T11a) dipakai T09 untuk membuat GeoJSON lapisan, layar fasil tidak menghitung ulang geometri.
+- Keputusan: `flyTo` 4.000 ms, hanya saat target berganti (`kunciKamera`: tahap baru, atau masuk/keluar ikhtisar), zoom dibatasi 8–16 dan pitch 0–70 (`maxPitch` 70), tanpa `essential` (pengguna `prefers-reduced-motion` langsung melompat) — risiko: tidak ada.
+- Keputusan: tombol aksi (termasuk Tutup sesi) nonaktif sejak diklik sampai `sesi:status` atau `galat` berikutnya, dengan pengaman 5 detik; `galat` ditampilkan sopan (`pesanGalat`; `terlalu_cepat` → "Tunggu sebentar…"); `fasil:tutup` hanya dikirim setelah dialog konfirmasi (overlay sendiri, bukan `window.confirm`) — risiko: tidak ada.
+- Keputusan: label jenis waktu memakai `labelJenisWaktu` bersama (T10b; `periode` → "periode laporan"); `catatanWaktu` ditulis dalam kurung tepat di samping waktunya; banner tanpa tanggal (`pasangBanner` tanpa tanggal, T10b) di layar login dan pilih skenario — risiko: tidak ada.
+- Keputusan: QR lobi digambar di peramban dengan `qrcode` (MIT, sudah dipakai server) dari `location.origin + /j/<kode>`; bila layar dibuka lewat `localhost`/`127.0.0.1` muncul peringatan untuk membuka lewat alamat LAN — alasan: FR-001 dan spec flow F4 (QR besar di proyektor) — risiko: tidak ada.
+- Keputusan: sesi terakhir disimpan di `localStorage` (`rewindu.fasil.sesi`: `sessionId`, `roomCode`) untuk tombol "Lanjutkan sesi"; UUID sesi tidak pernah tampil di layar (hanya di `href` ekspor) — risiko: siapa pun dengan akses peramban laptop itu dan cookie fasil yang berlaku bisa melanjutkan sesi; sama dengan keputusan T08.
+- Keputusan: panel status terkini menampilkan semua field skalar record `/v2/volcano/list` apa adanya (objek bersarang diratakan satu tingkat), karena nama field belum dipastikan — risiko: panel bisa panjang; rapikan setelah nama field asli diketahui dari keluaran CLI.
+- Keputusan: reveal terbaru (lapis 1, lapis 2, hasil, debrief) ditaruh di atas panel dan panel digulir ke atas saat fase berganti; halaman dikunci satu layar (panel bergulir di dalam) sehingga bilah aksi, atribusi peta, dan footer selalu terlihat — alasan: hasil smoke test 1600×900 — risiko: tidak ada.
+- Catatan: konsol peramban mencatat satu pelanggaran CSP `script-src` dari chunk bersama: itu probe `allowsEval` zod (`try { Function("") } catch`), sudah ada sejak `j.html` T10, ditangkap zod dan tidak berdampak. Bisa dibisukan dengan `z.config({ jitless: true })` di `packages/shared` bila tim mau.
+
+### Komponen baru (T11b)
+
+Versi persis dari `package-lock.json`. Semua dipakai runtime hanya di bundle `fasil` (bundle `j` tidak memuatnya).
+
+| Nama | Versi | Lisensi | Dipakai untuk |
+|---|---|---|---|
+| maplibre-gl | 6.22.0 | BSD-3-Clause | peta 3D, medan, hillshade (runtime, `apps/web`) |
+| pmtiles | 4.5.0 | BSD-3-Clause | protokol `pmtiles://` untuk basemap luring (runtime, `apps/web`) |
+| @protomaps/basemaps | 5.7.2 | BSD-3-Clause | layer style Protomaps `light` (runtime, `apps/web`) |
+| qrcode | 1.5.4 | MIT | QR kode ruang di lobi (runtime, `apps/web`; versi sama dengan server) |
+| @types/qrcode | 1.5.6 | MIT | tipe (pengembangan) |
+
+Dependensi transitif baru (semua open source): @mapbox/point-geometry 1.1.0 (ISC), @mapbox/tiny-sdf 2.3.0 (BSD-2-Clause), @mapbox/unitbezier 1.0.0 (BSD-2-Clause), @mapbox/vector-tile 3.0.0 (BSD-3-Clause), @mapbox/jsonlint-lines-primitives 2.0.3 (MIT), @maplibre/geojson-vt 7.0.1 (ISC), @maplibre/maplibre-gl-style-spec 27.2.0 (ISC), @maplibre/mlt 1.4.0 (MIT OR Apache-2.0), @maplibre/vt-pbf 4.3.3 (MIT), bidi-js 1.1.0 (MIT), earcut 3.2.4 (ISC), fflate 0.8.4 (MIT), gl-matrix 3.4.4 (MIT), json-stringify-pretty-compact 4.0.0 (MIT), kdbush 4.1.0 (ISC), minimist 1.2.8 (MIT), murmurhash-js 1.0.0 (MIT), pbf 5.2.1 (BSD-3-Clause), potpack 2.1.0 (ISC), protocol-buffers-schema 3.6.1 (MIT), quickselect 3.0.0 (ISC), tinyqueue 3.0.0 (ISC), zustand 5.1.0 (MIT). Paket `@mapbox/*` adalah pustaka open source, bukan layanan Mapbox.
+
+Aset data (diunduh manual, tidak di git): glyph Noto Sans dari `protomaps/basemaps-assets` (SIL Open Font License 1.1); sprite `v4/light` dari repo yang sama (turunan `tangrams/icons`, MIT). Layanan cadangan daring: OpenFreeMap (`tiles.openfreemap.org`, data OSM ODbL; atribusi dari style-nya ikut tampil).
+
+Ukuran bundle (gzip, `vite build`): halaman `j` 43,7 KB (j.js 3,0 + chunk bersama 39,4 + css 0,8 + html 0,4; tanpa MapLibre; sebelumnya 41,7 KB, kenaikan dari T10b dan pemecahan chunk bersama). Halaman `fasil`: 381 KB (fasil.js 329,1 + chunk bersama 39,4 + css 12,1 + html 0,6) + worker MapLibre 150 KB dimuat terpisah.
+
+### Uji manual untuk ketua tim (langkah 7, BELUM dijalankan)
+
+Di laptop server, setelah langkah 5 dan `tools/extract-basemap.md` langkah 1–4 (ubin DEM, `basemap.pmtiles`, glyph, sprite).
+
+1. Siapkan: `npm install && npm run build`. Pastikan skenario terbit (`npm run admin -- validate` lalu `npm run admin -- publish`) dan buat kode akses (`npm run admin -- code:create --label uji --hari 1`, catat kodenya).
+2. `npm start`. Catat alamat LAN yang dicetak (mis. `http://192.168.137.1:3000`).
+3. Di Chrome/Edge laptop buka **`http://<alamat-LAN>:3000/fasil`** (bukan `localhost`, supaya QR bisa dipakai ponsel). Harus terlihat: banner "REPLAY HISTORIS, bukan status terkini, …" dan form kode akses. Masuk dengan kode dari langkah 1.
+4. Layar pilih: tombol "Buat sesi baru: Semeru, …" dan kotak bergaris putus "Status gunung saat ini · Semeru" dengan "diambil … WIB" (atau "Belum ada data status terkini tersimpan" + "pembaruan tidak tersedia" bila tanpa kredensial). Klik buat sesi.
+5. Lobi: QR besar, kode ruang 6 huruf, URL `http://<alamat-LAN>:3000/j/<kode>`. Buka URL itu di **2 tab peserta** (atau 2 ponsel di hotspot), pilih peran berbeda. Lobi harus menulis "2 peserta bergabung".
+6. Footer bawah peta harus berisi "Basemap: luring (PMTiles lokal)". Bila tertulis "daring (OpenFreeMap)" berarti `data/basemap.pmtiles` tidak ditemukan; "tidak tersedia" berarti tidak ada basemap dan tidak ada internet.
+7. Klik **Mulai sesi** → **Mulai tahap 1**. Harus terlihat: medan Semeru **3D** (kerucut terlihat, ada bayangan hillshade), label jalan/desa berbahasa Indonesia dengan huruf rapi (bukan kotak), kamera terbang pelan (±4 detik) ke lokasi tokoh, titik puncak dan titik tokoh dengan "±x,x km (dihitung aplikasi)". Kontrol atribusi kanan bawah peta selalu terbuka dan memuat atribusi skenario + "SRTM courtesy of the U.S. Geological Survey" + "© OpenStreetMap contributors".
+8. Di setiap tahap: zona berlabel "(perkiraan bentuk)" dan jalur awan panas berlabel "(ilustrasi)" di peta dan di daftar "Di peta" panel. Kartu PERISTIWA dan INFO SAAT ITU punya sumber dan waktu; butir VEN dengan `catatanWaktu` menampilkan catatan itu dalam kurung di samping waktunya; laporan berperiode tertulis "periode laporan …".
+9. Sebelum fase rekomendasi: **tidak boleh** ada teks rekomendasi resmi, panduan, atau butir "Terbit kemudian" di layar fasil (cek di fase pengantar, voting, terkunci, hasil).
+10. **Buka voting**: timer berjalan mundur dari `timerDetik`, "x/y menjawab" berubah saat tab peserta memilih (tanpa distribusi). Klik tombol cepat dua kali: tombol harus nonaktif sampai layar berganti; bila muncul "Tunggu sebentar, permintaan terlalu cepat", itu batas server dan aman.
+11. **Kunci voting** → **Buka hasil**: batang per pilihan dipecah per peran + "Tidak menjawab", tanpa skor. **Buka rekomendasi resmi** (lapis 1, teks verbatim) → **Buka kewenangan dan panduan** (lapis 2 + pertanyaan diskusi). Ponsel peserta menampilkan rekomendasi pada saat yang sama.
+12. Ulangi sampai tahap terakhir → **Buka debrief**: butir "Terbit kemudian" bertanggal, pertanyaan diskusi, lapisan debrief di peta, tombol **Ekspor CSV** dan **Ekspor JSON** di footer mengunduh berkas.
+13. **Tutup sesi**: muncul dialog konfirmasi. **Batal** → sesi tetap. **Ya, tutup sesi** → panel "Sesi ditutup", ekspor tetap bisa.
+14. Uji pulih: di tengah voting, muat ulang halaman fasil → "Lanjutkan sesi ruang …" kembali ke fase yang sama dengan timer yang sama.
+15. Uji luring: putus Wi-Fi internet laptop (hotspot tetap jalan), muat ulang `/fasil`: peta, label, dan medan tetap tampil.
+
+Kirim ke koordinator: screenshot langkah 7, 11, dan 12; teks footer "Basemap: …"; dan galat merah di konsol peramban (F12) bila ada (abaikan pesan CSP `script-src` dari probe zod).

@@ -1,0 +1,157 @@
+import { expect, test } from "vitest";
+import type { LapisanPeta } from "@rewindu/shared";
+import {
+  ATRIBUSI_DEM, ATRIBUSI_OSM, DURASI_TERBANG_MS, URL_STYLE_DARING,
+  cekBasemap, daftarAtribusi, fiturDasar, labelLapisan, lapisanAktif, opsiKamera, spesifikasiLapisan, styleLuring, tambahMedan,
+} from "../src/fasil/gaya-peta.js";
+import type { StatusFasil } from "../src/fasil/tampilan.js";
+
+const ORIGIN = "http://192.168.1.5:3000";
+const PUNCAK: [number, number] = [112.922, -8.108];
+const sumber = { lembaga: "OpenStreetMap", judul: "Alur sungai" };
+
+const zona: LapisanPeta = {
+  id: "zona", jenis: "poligon", label: "Zona rekomendasi 1 km + 5 km SSE", sumber, ilustrasi: true,
+  geojson: { type: "FeatureCollection", features: [{ type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [[[112.9, -8.1], [112.95, -8.1], [112.95, -8.15], [112.9, -8.1]]] } }] },
+};
+const jalur: LapisanPeta = {
+  id: "apg", jenis: "garis", label: "Jalur awan panas 4 km", sumber, ilustrasi: true,
+  geojson: { type: "Feature", properties: { label: "ilustrasi" }, geometry: { type: "LineString", coordinates: [PUNCAK, [112.95, -8.15]] } },
+};
+const terdampak: LapisanPeta = {
+  id: "terdampak", jenis: "titik", label: "Curah Kobokan", sumber: { lembaga: "BNPB", judul: "Lokasi terdampak" }, ilustrasi: false,
+  geojson: { type: "FeatureCollection", features: [{ type: "Feature", properties: {}, geometry: { type: "Point", coordinates: [112.922, -8.208] } }] },
+};
+const kolom: LapisanPeta = {
+  id: "kolom", jenis: "kolom", label: "Kolom abu", sumber, ilustrasi: true,
+  geojson: { type: "Feature", properties: { tinggiM: 2000 }, geometry: { type: "Polygon", coordinates: [[[112.92, -8.10], [112.925, -8.10], [112.925, -8.105], [112.92, -8.10]]] } },
+};
+
+function status(p: Partial<StatusFasil> = {}, lapisan: string[] = ["zona", "apg"]): StatusFasil {
+  return {
+    sesiId: "s1", kodeRuang: "ABCDEF", scenarioId: "x", tahapIndex: 1, jumlahTahap: 3, fase: "pengantar",
+    batasWaktu: null, ditutup: false, tanggalKejadian: "4 Des 2021", zonaWaktu: "Asia/Jakarta",
+    gunung: { kode: "SMR", nama: "Semeru", lon: PUNCAK[0], lat: PUNCAK[1] },
+    tahap: {
+      id: "t1", judul: "Tahap", waktu: "2021-12-04T07:50:00Z", tokoh: "Penambang", lokasi: { nama: "Besuk Kobokan", lon: 112.922, lat: -8.148 },
+      kamera: { zoom: 12.5, pitch: 65, bearing: 200 }, pertanyaan: "Apa?", pilihan: [], pilihanPerPeran: null, timerDetik: 60,
+      lapisan, pertanyaanDiskusi: [],
+    },
+    konten: { peristiwa: [], info: [], panduan: [] }, infoPembuka: [],
+    lapisanPeta: [zona, jalur, terdampak], atribusiPeta: ["Data sungai © OpenStreetMap contributors (ODbL)", "<b>x</b> & y"],
+    ...p,
+  };
+}
+
+test("cekBasemap: luring bila HEAD /basemap.pmtiles 200, daring bila 404 atau galat", async () => {
+  const dipanggil: [string, string | undefined][] = [];
+  const f = (status: number) => (async (url: string, init?: RequestInit) => { dipanggil.push([url, init?.method]); return new Response(null, { status }); }) as typeof fetch;
+  expect(await cekBasemap(ORIGIN, f(200))).toBe("luring");
+  expect(dipanggil[0]).toEqual([`${ORIGIN}/basemap.pmtiles`, "HEAD"]);
+  expect(await cekBasemap(ORIGIN, f(404))).toBe("daring");
+  expect(await cekBasemap(ORIGIN, (async () => { throw new Error("x"); }) as typeof fetch)).toBe("daring");
+});
+
+test("styleLuring: PMTiles lewat protokol pmtiles, glyph dan sprite di-host sendiri, label bahasa Indonesia", () => {
+  const s = styleLuring(ORIGIN);
+  expect(s.version).toBe(8);
+  expect(s.glyphs).toBe(`${ORIGIN}/tiles/fonts/{fontstack}/{range}.pbf`);
+  expect(s.sprite).toBe(`${ORIGIN}/tiles/sprites/v4/light`);
+  expect(s.sources.protomaps).toMatchObject({ type: "vector", url: `pmtiles://${ORIGIN}/basemap.pmtiles`, attribution: ATRIBUSI_OSM });
+  expect(s.layers.length).toBeGreaterThan(10);
+  expect(JSON.stringify(s)).not.toMatch(/protomaps\.github\.io|api\.protomaps\.com|mapbox\.com|tile\.openstreetmap\.org/);
+});
+
+test("URL_STYLE_DARING memakai OpenFreeMap (cadangan)", () => {
+  expect(URL_STYLE_DARING).toMatch(/^https:\/\/tiles\.openfreemap\.org\/styles\//);
+});
+
+test("tambahMedan: raster-dem Terrarium lokal, exaggeration 1.5, hillshade di bawah garis dan label", () => {
+  const dasar = {
+    version: 8 as const, sources: { b: { type: "vector" as const, url: "x" } },
+    layers: [
+      { id: "bg", type: "background" as const },
+      { id: "air", type: "fill" as const, source: "b", "source-layer": "water" },
+      { id: "jalan", type: "line" as const, source: "b", "source-layer": "roads" },
+      { id: "nama", type: "symbol" as const, source: "b", "source-layer": "places" },
+    ],
+  };
+  const s = tambahMedan(dasar, ORIGIN);
+  expect(s.sources.dem).toMatchObject({
+    type: "raster-dem", encoding: "terrarium", tileSize: 256, maxzoom: 13,
+    tiles: [`${ORIGIN}/tiles/terrarium/{z}/{x}/{y}.png`], attribution: ATRIBUSI_DEM,
+  });
+  expect(s.terrain).toEqual({ source: "dem", exaggeration: 1.5 });
+  expect(s.layers.map((l) => l.id)).toEqual(["bg", "air", "hillshade", "jalan", "nama"]);
+  const hs = s.layers.find((l) => l.id === "hillshade")!;
+  expect(hs.type).toBe("hillshade");
+  expect(dasar.layers).toHaveLength(4); // masukan tidak diubah
+});
+
+test("daftarAtribusi: SRTM dan OSM selalu ada, atribusiPeta skenario di-escape (tanpa HTML), tanpa duplikat", () => {
+  const a = daftarAtribusi(["MAGMA Indonesia, PVMBG", "<b>x</b> & y", ATRIBUSI_OSM]);
+  expect(a).toContain("SRTM courtesy of the U.S. Geological Survey");
+  expect(a).toContain("© OpenStreetMap contributors");
+  expect(a).toContain("MAGMA Indonesia, PVMBG");
+  expect(a).toContain("&lt;b&gt;x&lt;/b&gt; &amp; y");
+  expect(a.filter((x) => x === ATRIBUSI_OSM)).toHaveLength(1);
+});
+
+test("opsiKamera: tahap.kamera + tahap.lokasi [lon, lat], durasi wajar; ikhtisar puncak di lobi/pembuka/debrief", () => {
+  expect(opsiKamera(status())).toEqual({ center: [112.922, -8.148], zoom: 12.5, pitch: 65, bearing: 200, duration: DURASI_TERBANG_MS });
+  expect(DURASI_TERBANG_MS).toBeGreaterThanOrEqual(2500);
+  expect(DURASI_TERBANG_MS).toBeLessThanOrEqual(6000);
+  const s = status();
+  expect(opsiKamera({ ...s, tahap: { ...s.tahap, kamera: { zoom: 30, pitch: 89, bearing: 10 } } })).toMatchObject({ zoom: 16, pitch: 70 });
+  for (const fase of ["lobi", "pembuka", "debrief", "ditutup"] as const) {
+    expect(opsiKamera(status({ fase })).center).toEqual(PUNCAK);
+  }
+});
+
+test("lapisanAktif: dari tahap.lapisan, atau debrief.lapisan di fase debrief; id tak dikenal diabaikan", () => {
+  expect(lapisanAktif(status()).map((l) => l.id)).toEqual(["zona", "apg"]);
+  expect(lapisanAktif(status({}, ["apg", "tidak-ada"])).map((l) => l.id)).toEqual(["apg"]);
+  const d = status({ fase: "debrief", debrief: { butir: [], lapisan: ["terdampak"], pertanyaanDiskusi: [] } });
+  expect(lapisanAktif(d).map((l) => l.id)).toEqual(["terdampak"]);
+  expect(lapisanAktif(status({ fase: "debrief" })).map((l) => l.id)).toEqual([]);
+});
+
+test("labelLapisan: poligon 'perkiraan bentuk', garis/kolom 'ilustrasi', titik resmi tanpa label tambahan", () => {
+  expect(labelLapisan(zona)).toBe("Zona rekomendasi 1 km + 5 km SSE (perkiraan bentuk)");
+  expect(labelLapisan(jalur)).toBe("Jalur awan panas 4 km (ilustrasi)");
+  expect(labelLapisan(kolom)).toBe("Kolom abu (ilustrasi)");
+  expect(labelLapisan(terdampak)).toBe("Curah Kobokan");
+  expect(labelLapisan({ ...terdampak, ilustrasi: true })).toBe("Curah Kobokan (ilustrasi)");
+});
+
+test("spesifikasiLapisan: fitur membawa labelTampil; titik diberi jarak dihitung aplikasi; tipe layer per jenis", () => {
+  const z = spesifikasiLapisan(zona, PUNCAK)!;
+  expect(z.data.features[0]!.properties!.labelTampil).toBe("Zona rekomendasi 1 km + 5 km SSE (perkiraan bentuk)");
+  expect(z.layers.map((l) => l.type)).toEqual(["fill", "line", "symbol"]);
+  const j = spesifikasiLapisan(jalur, PUNCAK)!;
+  expect(j.data.type).toBe("FeatureCollection");
+  expect(j.layers.map((l) => l.type)).toEqual(["line", "symbol"]);
+  const t = spesifikasiLapisan(terdampak, PUNCAK)!;
+  expect(t.data.features[0]!.properties!.labelTampil).toBe("Curah Kobokan · ±11,1 km (dihitung aplikasi)");
+  expect(t.layers.map((l) => l.type)).toEqual(["circle", "symbol"]);
+  expect(spesifikasiLapisan(kolom, PUNCAK)!.layers.map((l) => l.type)).toEqual(["fill-extrusion", "symbol"]);
+  expect(spesifikasiLapisan({ ...zona, jenis: "wms", geojson: undefined, wms: { layer: "krb" } }, PUNCAK)).toBeNull();
+  expect(spesifikasiLapisan({ ...zona, geojson: undefined }, PUNCAK)).toBeNull();
+  for (const l of [...z.layers, ...j.layers, ...t.layers]) expect(l.id.startsWith("lapisan-")).toBe(true);
+});
+
+test("fiturDasar: puncak selalu; lokasi tokoh dengan jarak (dihitung aplikasi) hanya saat tahap berjalan", () => {
+  const f = fiturDasar(status());
+  expect(f.features.map((x) => x.properties!.labelTampil)).toEqual(["Puncak Semeru", "Besuk Kobokan · ±4,4 km (dihitung aplikasi)"]);
+  expect(f.features[1]!.geometry).toEqual({ type: "Point", coordinates: [112.922, -8.148] });
+  expect(fiturDasar(status({ fase: "lobi" })).features).toHaveLength(1);
+  expect(fiturDasar(status({ fase: "debrief" })).features).toHaveLength(1);
+});
+
+test("kunciKamera: kamera hanya terbang saat tahap berganti atau masuk/keluar ikhtisar", async () => {
+  const { kunciKamera } = await import("../src/fasil/gaya-peta.js");
+  expect(kunciKamera(status({ fase: "lobi" }))).toBe(kunciKamera(status({ fase: "pembuka" })));
+  expect(kunciKamera(status({ fase: "pengantar" }))).toBe(kunciKamera(status({ fase: "panduan" })));
+  expect(kunciKamera(status({ fase: "pengantar" }))).not.toBe(kunciKamera(status({ fase: "pengantar", tahapIndex: 2 })));
+  expect(kunciKamera(status({ fase: "panduan" }))).not.toBe(kunciKamera(status({ fase: "debrief" })));
+});
