@@ -37,13 +37,26 @@ function dasar(): Skenario {
         butir: [
           butir({ id: "r1", jenis: "rekomendasi", diketahuiPada: "2021-12-04T03:00:00Z" }),
         ],
+        timerDetik: 60,
+        lapisan: ["l1"],
+        panduan: [],
+        pertanyaanDiskusi: [],
+      }, // tahap 0 = pembuka tanpa voting (review akhir kedua, I-B)
+      {
+        id: "t2",
+        judul: "Tahap 2",
+        waktu: W,
+        tokoh: "x",
+        lokasi: { nama: "Desa", lon: 112.9, lat: -8.1 },
+        kamera: { zoom: 10, pitch: 60, bearing: 0 },
+        butir: [butir({ id: "r-vote", jenis: "rekomendasi", diketahuiPada: "2021-12-04T03:00:00Z" })],
         pertanyaan: "Apa yang dilakukan?",
         pilihan: [
           { id: "a", teks: "A" },
           { id: "b", teks: "B" },
         ],
         timerDetik: 60,
-        lapisan: ["l1"],
+        lapisan: [],
         panduan: [],
         pertanyaanDiskusi: [],
       },
@@ -135,12 +148,26 @@ describe("validasiSkenario", () => {
   });
   test("validator menolak tahap bervoting tanpa rekomendasi yang berlaku", () => {
     const s = dasar();
-    s.tahap[0].butir = [butir({ id: "r1", jenis: "rekomendasi", diketahuiPada: "2021-12-04T09:00:00Z" })];
-    expect(galat(s).some((x) => x.includes("rekomendasi"))).toBe(true);
+    s.tahap[1].butir = [butir({ id: "r1", jenis: "rekomendasi", diketahuiPada: "2021-12-04T09:00:00Z" })];
+    expect(galat(s).some((x) => x.includes("tahap[1]") && x.includes("rekomendasi"))).toBe(true);
+  });
+  test("I-B: tahap 0 bervoting ditolak dengan pesan jelas; pertanyaan saja, pilihan saja, atau pilihanPerPeran saja", () => {
+    for (const ubah of [
+      (t: Skenario["tahap"][number]) => { t.pertanyaan = "Apa?"; },
+      (t: Skenario["tahap"][number]) => { t.pilihan = [{ id: "a", teks: "A" }, { id: "b", teks: "B" }]; },
+      (t: Skenario["tahap"][number]) => { t.pilihanPerPeran = { warga: [{ id: "a", teks: "A" }, { id: "b", teks: "B" }] }; },
+    ]) {
+      const s = dasar();
+      ubah(s.tahap[0]);
+      expect(galat(s).some((x) => x.includes("tahap[0]") && x.includes("pembuka tanpa voting"))).toBe(true);
+    }
+  });
+  test("I-B: tahap 0 tanpa voting dan tahap 1 bervoting lolos", () => {
+    expect(galat(dasar())).toEqual([]);
   });
   test("validator menolak jumlah pilihan bukan 2-4", () => {
     const s = dasar();
-    s.tahap[0].pilihan = [{ id: "a", teks: "A" }];
+    s.tahap[1].pilihan = [{ id: "a", teks: "A" }];
     expect(galat(s).some((x) => x.includes("pilihan"))).toBe(true);
   });
   test("validator menolak lapisan garis/poligon/kolom (bukan wms) dengan ilustrasi:false", () => {
@@ -189,10 +216,10 @@ describe("laporan berperiode (T05b)", () => {
     const s = dasar();
     s.batasRekonstruksi = "2021-12-04T23:00:00Z";
     s.tahap[0].butir.push(var24());
-    s.tahap.push({ ...s.tahap[0], id: "t2", waktu: "2021-12-04T23:00:00Z", butir: [var24({ id: "var-0412b" }), { ...s.tahap[0].butir[0], id: "r2" }] });
+    s.tahap.push({ ...s.tahap[0], id: "t3", waktu: "2021-12-04T23:00:00Z", butir: [var24({ id: "var-0412b" }), { ...s.tahap[0].butir[0], id: "r2" }] });
     expect(galat(s)).toEqual([]);
     expect(kontenTahap(s, 0).peristiwa.map((b) => b.id)).not.toContain("var-0412");
-    expect(kontenTahap(s, 1).peristiwa.map((b) => b.id)).toContain("var-0412b");
+    expect(kontenTahap(s, 2).peristiwa.map((b) => b.id)).toContain("var-0412b");
   });
   test("peristiwa jenisWaktu periode tanpa periode ditolak", () => {
     const s = dasar();
@@ -331,17 +358,17 @@ describe("CLI skenario", () => {
 
 describe("aturan tambahan review (T05d)", () => {
   const tambahPilihan = (s: Skenario) => {
-    s.tahap[0].pilihanPerPeran = { warga: [{ id: "a", teks: "A" }, { id: "b", teks: "B" }] };
+    s.tahap[1].pilihanPerPeran = { warga: [{ id: "a", teks: "A" }, { id: "b", teks: "B" }] };
     return s;
   };
   test("id pilihan ganda dalam satu tahap ditolak", () => {
     const s = dasar();
-    s.tahap[0].pilihan = [{ id: "a", teks: "A" }, { id: "a", teks: "B" }];
-    expect(galat(s).some((x) => x.includes("tahap[0].pilihan") && x.includes('"a"') && x.includes("ganda"))).toBe(true);
+    s.tahap[1].pilihan = [{ id: "a", teks: "A" }, { id: "a", teks: "B" }];
+    expect(galat(s).some((x) => x.includes("tahap[1].pilihan") && x.includes('"a"') && x.includes("ganda"))).toBe(true);
   });
   test("id pilihan ganda di dalam satu daftar pilihanPerPeran ditolak", () => {
     const s = dasar();
-    s.tahap[0].pilihanPerPeran = { warga: [{ id: "a", teks: "A" }, { id: "a", teks: "B" }] };
+    s.tahap[1].pilihanPerPeran = { warga: [{ id: "a", teks: "A" }, { id: "a", teks: "B" }] };
     expect(galat(s).some((x) => x.includes("pilihanPerPeran.warga") && x.includes("ganda"))).toBe(true);
   });
   test("id butir ganda dalam skenario ditolak (tahap dan debrief)", () => {
@@ -355,18 +382,18 @@ describe("aturan tambahan review (T05d)", () => {
   test("butir id sama di tahap berbeda dianggap ganda", () => {
     const s = dasar();
     const t2 = structuredClone(s.tahap[0]);
-    t2.id = "t2";
+    t2.id = "t3";
     s.tahap.push(t2);
-    expect(galat(s).some((x) => x.includes("tahap[1].butir[0]") && x.includes("ganda"))).toBe(true);
+    expect(galat(s).some((x) => x.includes("tahap[2].butir[0]") && x.includes("ganda"))).toBe(true);
   });
   test("kunci pilihanPerPeran di luar enum Peran ditolak", () => {
     const s = tambahPilihan(dasar());
-    s.tahap[0].pilihanPerPeran!["astronot"] = [{ id: "a", teks: "A" }, { id: "b", teks: "B" }];
+    s.tahap[1].pilihanPerPeran!["astronot"] = [{ id: "a", teks: "A" }, { id: "b", teks: "B" }];
     expect(galat(s).some((x) => x.includes("pilihanPerPeran") && x.includes('"astronot"') && x.includes("Peran"))).toBe(true);
   });
   test("id pilihanPerPeran yang tidak ada di pilihan tahap ditolak", () => {
     const s = dasar();
-    s.tahap[0].pilihanPerPeran = { warga: [{ id: "a", teks: "A" }, { id: "z", teks: "Z" }] };
+    s.tahap[1].pilihanPerPeran = { warga: [{ id: "a", teks: "A" }, { id: "z", teks: "Z" }] };
     expect(galat(s).some((x) => x.includes("pilihanPerPeran.warga") && x.includes('"z"'))).toBe(true);
   });
   test("pilihanPerPeran sah (id ada di pilihan tahap) lolos", () => {
