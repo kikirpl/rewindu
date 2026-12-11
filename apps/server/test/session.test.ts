@@ -330,6 +330,7 @@ describe("T08b Minor 5: peserta yang gabung sesudah voting selesai tidak dihitun
     store.gabung(s.id, "d1", "warga");
     jam.t += 1_000;
     store.transisi(s.id, "kunci");
+    jam.t += 1_000;
     store.gabung(s.id, "d2", "pelajar");
     const csv = eksporCsv(store, s.id);
     expect(csv).toContain("1,Satu,-,Tidak menjawab,Warga,1");

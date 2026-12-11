@@ -64,6 +64,14 @@ create table if not exists participant (
   joined_at text not null,
   unique (session_id, device_id)
 );
+-- Kapan voting tiap tahap dikunci. Dipakai agar peserta yang gabung sesudahnya tidak dihitung "tidak menjawab".
+-- Tabel baru (create if not exists): aman untuk db lama; tahap tanpa catatan menghitung semua peserta.
+create table if not exists stage_lock (
+  session_id text not null,
+  stage_index integer not null,
+  locked_at text not null,
+  primary key (session_id, stage_index)
+);
 create table if not exists vote (
   session_id text not null,
   stage_index integer not null,
