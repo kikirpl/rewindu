@@ -85,7 +85,7 @@ test("I-B: panel pembuka dengan tahap bervoting tidak memuat rekomendasi (pertah
   expect(root.textContent ?? "").not.toContain("Rekomendasi resmi yang berlaku saat itu");
 });
 
-test("panel tahap: status saat itu dari pembuka, PERISTIWA dan INFO SAAT ITU bersumber, label lapisan", () => {
+test("panel tahap: status saat itu dari pembuka, Peristiwa dan Info saat itu bersumber, label lapisan", () => {
   const root = document.createElement("div");
   renderPanel(root, status("pengantar"), null);
   const t = root.textContent ?? "";
@@ -94,10 +94,53 @@ test("panel tahap: status saat itu dari pembuka, PERISTIWA dan INFO SAAT ITU ber
   expect(t).toContain("4 Des 2021, 14.50 WIB");
   expect(t).toContain("Status saat itu");
   expect(t).toContain("Level II (Waspada)");
-  expect(t).toContain("PERISTIWA");
-  expect(t).toContain("INFO SAAT ITU");
+  expect(t).toContain("Peristiwa sampai jam ini");
+  expect(t).toContain("Info saat itu");
   expect(t).toContain("MAGMA Indonesia, PVMBG");
   expect(t).toContain("Zona 5 km (perkiraan bentuk)");
+});
+
+test("T14 F3: di tahap, peristiwa dan info tahap ini tampil sebelum status pembuka yang berulang", () => {
+  const root = document.createElement("div");
+  renderPanel(root, status("pengantar"), null);
+  const judul = [...root.querySelectorAll("h3")].map((h) => h.textContent ?? "");
+  const iPeristiwa = judul.findIndex((t) => /peristiwa/i.test(t));
+  const iInfo = judul.findIndex((t) => /info saat itu/i.test(t));
+  const iStatus = judul.findIndex((t) => t.startsWith("Status saat itu"));
+  expect(iPeristiwa).toBeGreaterThanOrEqual(0);
+  expect(iPeristiwa).toBeLessThan(iInfo);
+  expect(iInfo).toBeLessThan(iStatus);
+});
+
+test("T14 F5: debrief dimulai dari yang terbit kemudian dan pertanyaan diskusi, lalu rekomendasi terakhir", () => {
+  const root = document.createElement("div");
+  renderPanel(root, status("debrief"), null);
+  const judul = [...root.querySelectorAll("h3")].map((h) => h.textContent ?? "");
+  const iKemudian = judul.findIndex((t) => t.startsWith("Yang terbit kemudian"));
+  const iDiskusi = judul.findIndex((t) => t.startsWith("Pertanyaan diskusi"));
+  const iRek = judul.findIndex((t) => t.startsWith("Lapis 1"));
+  expect(iKemudian).toBe(0);
+  expect(iDiskusi).toBeLessThan(iRek);
+});
+
+test("T14 F2: bilah bawah meringkas hasil per pilihan hanya pada fase yang membolehkan hasil", () => {
+  for (const fase of Fase.options) {
+    const root = document.createElement("div");
+    renderBawah(root, status(fase), { jumlah: null, menunggu: false, onAksi: () => {}, onTutup: () => {}, hasil });
+    const ringkas = root.querySelector(".ringkas-hasil");
+    expect(ringkas !== null, `${fase}`).toBe(bolehTampil(fase, true).hasil);
+    if (!ringkas) continue;
+    const t = ringkas.textContent ?? "";
+    expect(t).toContain("A. Tetap bekerja");
+    expect(t).toContain("B. Naik");
+    expect(t).toContain("Tidak menjawab");
+    expect(t).not.toMatch(/skor|poin|benar|salah|peringkat/i);
+    const angka = [...ringkas.querySelectorAll(".angka")].map((e) => e.textContent);
+    expect(angka).toEqual(["2", "1", "0"]);
+    // Ruang untuk ringkasan: baris tokoh hanya sampai voting dikunci; pertanyaan tetap ada.
+    expect(root.querySelector(".tokoh"), `${fase} tokoh`).toBeNull();
+    expect(root.querySelector(".pertanyaan")).not.toBeNull();
+  }
 });
 
 test("debrief: butir terbit kemudian berlabel dan bertanggal", () => {
@@ -119,6 +162,7 @@ test("kartuButir: HTML tampil sebagai teks, catatanWaktu di samping waktu, perio
   expect(waktu).toContain("periode laporan");
   expect(waktu).toContain("(perkiraan dari nama berkas foto VEN)");
   const a = k.querySelector("a")!;
+  expect(a.textContent).toBe("Buka sumber resmi"); // T14: seragam dengan ponsel peserta
   expect(a.getAttribute("href")).toBe("https://magma.esdm.go.id/x");
   expect(a.getAttribute("rel")).toBe("noopener noreferrer");
   const jahat = kartuButir(b("y", { sumber: { ...sumber, url: "javascript:alert(1)" } }), ZONA);
@@ -133,6 +177,15 @@ test("blokHasil: batang HTML/CSS per pilihan × peran, tanpa skor", () => {
   expect(el.textContent).toContain("Warga 2");
   expect(el.textContent).toContain("Tidak menjawab");
   expect(el.textContent).not.toMatch(/skor|poin|benar|salah|peringkat/i);
+});
+
+test("T14 F9: rincian hasil memberi setiap peran penanda warna yang sama dengan segmennya (tidak hanya warna di batang)", () => {
+  const el = blokHasil(barisHasil(hasil, [{ id: "A", teks: "Tetap bekerja" }, { id: "B", teks: "Naik" }]));
+  const rincianA = el.querySelectorAll(".baris-hasil")[0]!.querySelector(".rincian")!;
+  const chip = rincianA.querySelector(".chip")!;
+  expect(chip.textContent).toBe("Warga 2");
+  expect(chip.querySelector(".swatch.peran-warga")).not.toBeNull();
+  expect(chip.querySelector(".swatch")!.getAttribute("aria-hidden")).toBe("true");
 });
 
 test("blokHasil: Peran lain tampil di batang dan rincian, dengan kelas warna sendiri", () => {
@@ -208,7 +261,7 @@ test("reveal terbaru di atas konteks tahap; nama lokasi tidak diulang bila sudah
   const judul = [...root.querySelectorAll("h3")].map((h) => h.textContent ?? "");
   const iRek = judul.findIndex((t) => t.startsWith("Lapis 1"));
   const iHasil = judul.findIndex((t) => t.startsWith("Hasil"));
-  const iPeristiwa = judul.indexOf("PERISTIWA");
+  const iPeristiwa = judul.indexOf("Peristiwa sampai jam ini");
   expect(iRek).toBeGreaterThanOrEqual(0);
   expect(iRek).toBeLessThan(iHasil);
   expect(iHasil).toBeLessThan(iPeristiwa);
@@ -217,4 +270,25 @@ test("reveal terbaru di atas konteks tahap; nama lokasi tidak diulang bila sudah
   const s = status("pengantar");
   renderBawah(r2, { ...s, tahap: { ...s.tahap, tokoh: "Penambang pasir di Besuk Kobokan" } }, { jumlah: null, menunggu: false, onAksi: () => {}, onTutup: () => {} });
   expect(r2.querySelector(".tokoh")!.textContent).toMatch(/^Kamu: Penambang pasir di Besuk Kobokan, ±4,4 km \(dihitung aplikasi\) dari puncak$/);
+});
+
+test("T14 delight: panel sesi ditutup berterima kasih kepada fasilitator dan menyebut ekspor", () => {
+  const root = document.createElement("div");
+  renderPanel(root, status("ditutup"), null);
+  const t = root.textContent ?? "";
+  expect(t).toContain("Sesi ditutup");
+  expect(t).toMatch(/terima kasih/i);
+  expect(t).toMatch(/ekspor/i);
+  expect(t).not.toMatch(/\p{Extended_Pictographic}/u);
+});
+
+test("T14 F1: legenda 'Di peta' (label + ilustrasi/perkiraan bentuk) tampil di setiap fase yang menggambar lapisan", () => {
+  for (const fase of Fase.options) {
+    if (fase === "ditutup") continue;
+    const root = document.createElement("div");
+    renderPanel(root, status(fase, { debrief: { butir: [], lapisan: ["zona"], pertanyaanDiskusi: [] } }), null);
+    const legenda = root.querySelector(".di-peta");
+    expect(legenda, fase).not.toBeNull();
+    expect(legenda!.textContent, fase).toContain("Zona 5 km (perkiraan bentuk)");
+  }
 });

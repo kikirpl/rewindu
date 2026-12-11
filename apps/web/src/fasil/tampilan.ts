@@ -164,6 +164,15 @@ export function urlGabung(origin: string, kodeRuang: string): string {
   return `${origin}/j/${kodeRuang}`;
 }
 
+/** Langkah gabung untuk layar lobi (T14 onboard): tiga kalimat pendek, menegaskan anonim dan tanpa skor. */
+export function langkahGabung(url: string): string[] {
+  return [
+    `Pindai QR ini dengan kamera ponsel, atau ketik ${url}.`,
+    "Pilih peranmu: warga, pelajar, guru, perangkat desa, BPBD/relawan, atau lainnya.",
+    "Jawab dari ponsel di setiap tahap. Tanpa nama, tanpa skor.",
+  ];
+}
+
 /** Peringatan bila layar dibuka lewat localhost: QR akan menunjuk ke ponsel itu sendiri, bukan laptop server. */
 export function peringatanAlamat(origin: string): string | null {
   const host = new URL(origin).hostname;

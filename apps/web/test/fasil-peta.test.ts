@@ -183,3 +183,12 @@ test("kunciKamera: kamera hanya terbang saat tahap berganti atau masuk/keluar ik
   expect(kunciKamera(status({ fase: "pengantar" }))).not.toBe(kunciKamera(status({ fase: "pengantar", tahapIndex: 2 })));
   expect(kunciKamera(status({ fase: "panduan" }))).not.toBe(kunciKamera(status({ fase: "debrief" })));
 });
+
+test("T14 F1: label lapisan tidak dipaksa saling menimpa; MapLibre memilih posisi yang tidak bertabrakan", () => {
+  for (const l of [zona, jalur, terdampak, kolom]) {
+    const sym = spesifikasiLapisan(l, PUNCAK)!.layers.find((x) => x.type === "symbol") as { layout: Record<string, unknown> };
+    expect(sym.layout["text-allow-overlap"], l.id).not.toBe(true);
+    expect(sym.layout["text-ignore-placement"], l.id).not.toBe(true);
+    if (l.jenis !== "garis") expect(sym.layout["text-variable-anchor"], l.id).toBeDefined();
+  }
+});

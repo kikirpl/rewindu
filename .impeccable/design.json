@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "source": "DESIGN.md",
+  "northStar": "Arsip yang Dibacakan",
+  "overview": "Fasilitator membacakan berkas arsip resmi di depan ruangan: kertas terang, tinta biru tua, cap tanggal, kutipan yang disalin utuh, suara yang tenang. Tidak ada yang berteriak di layar. Yang paling menonjol adalah dua hal: bahwa ini **replay historis** (pita dan cap di atas), dan apa yang **baru dibuka** pada fase ini.",
+  "keyCharacteristics": [
+    "Kertas hangat dan tinta gelap, satu rona aksen (biru tinta).",
+    "Teks resmi selalu berada di kartu berbingkai penuh bersama sumber, waktu, dan jenis waktunya.",
+    "Satu tombol aksi utama per fase.",
+    "Gerak hanya saat fase berganti."
+  ],
+  "rules": [
+    { "section": "Colors", "text": "**The Level Colors Belong to MAGMA Rule.** Hijau, kuning, oranye, dan merah adalah warna level aktivitas (Normal, Waspada, Siaga, Awas). Warna itu tidak pernah dipakai untuk banner, aksen, tombol, galat, atau grafik hasil. Uji: cari heksadesimal hijau/kuning/oranye/merah di `apps/web/src`; hasilnya harus kosong." },
+    { "section": "Colors", "text": "**The One Ink Rule.** Hanya ada satu rona aksen. Bila sesuatu perlu menonjol, pakai ketebalan, ukuran, atau bingkai, bukan warna baru." },
+    { "section": "Typography", "text": "**The Label Floor Rule.** Label yang diwajibkan aturan (sumber, waktu, \"ilustrasi\", \"dihitung aplikasi\") tidak pernah lebih kecil dari 1rem di proyektor atau 14 px di ponsel." },
+    { "section": "Shapes", "text": "**The Full Frame Rule.** Kartu tidak pernah memakai garis tebal di satu sisi. Jenis butir dibedakan dengan bingkai penuh (rekomendasi: bingkai biru 2 px; terbit kemudian: bingkai putus-putus + lencana) dan label teks." }
+  ],
+  "dos": [
+    "Tampilkan teks resmi utuh di kartu berbingkai, dengan sumber dan waktu di bawahnya.",
+    "Buat yang baru dibuka berada di atas atau ditunjuk dengan jelas.",
+    "Tulis teks antarmuka seperti fasilitator yang ramah: pendek, sehari-hari, selalu menyebut langkah berikutnya.",
+    "Dahulukan label teks daripada warna untuk setiap makna."
+  ],
+  "donts": [
+    "Jangan memakai hijau, kuning, oranye, atau merah di luar tampilan level resmi.",
+    "Jangan memakai garis diagonal, kedip, suara, atau getar: itu bahasa peringatan sungguhan.",
+    "Jangan memberi skor, peringkat, benar/salah, konfeti, maskot, atau emoji.",
+    "Jangan mewarnai, menyingkat, atau merangkum teks resmi.",
+    "Jangan memakai garis tebal di satu sisi kartu, teks gradien, atau tema gelap untuk proyektor."
+  ],
+  "colorMeta": {
+    "aksen": { "name": "Biru Tinta", "role": "aksi utama, pilihan terpilih, fokus", "tonalRamp": ["#0d2142", "#143265", "#1f4f99", "#3f6db3", "#6c90c8", "#9db5dc", "#cbd8ee", "#eef3fb"] },
+    "pita": { "name": "Pita Arsip", "role": "banner, cap, lencana", "tonalRamp": ["#0b1a31", "#13294b", "#22406f", "#3a5a8c", "#5f7ca8", "#8fa4c4", "#c3cfe0", "#ecf0f6"] },
+    "kertas": { "name": "Kertas", "role": "latar halaman", "tonalRamp": ["#2b2925", "#4a4740", "#7a766c", "#a9a499", "#cdc8bc", "#e2ded4", "#ece9e1", "#f6f4ef"] },
+    "tinta": { "name": "Tinta", "role": "teks utama", "tonalRamp": ["#1a1f2b", "#2a3040", "#3a4152", "#4a5060", "#6b7180", "#9297a3", "#bfc2ca", "#e7e8ec"] }
+  },
+  "typographyMeta": {
+    "proyektor-dasar": { "note": "20 px di 1600, 24 px di 1920; semua ukuran proyektor dalam rem" },
+    "proyektor-label-wajib": { "note": "lantai untuk sumber, waktu, catatan waktu, ilustrasi, dihitung aplikasi" },
+    "ponsel-badan": { "note": "17 px, satu tangan, ponsel 360–430 px" }
+  },
+  "components": [
+    { "name": "Pita replay", "html": "<header class=\"ds-pita\"><span class=\"ds-cap\">REPLAY HISTORIS 4 Des 2021</span> · bukan status terkini · bukan kanal peringatan resmi PVMBG</header>", "css": ".ds-pita{background:#13294b;color:#fff;padding:.45rem 1rem;font:700 1.05rem/1.3 'Atkinson Hyperlegible Next',system-ui,sans-serif;text-align:center}.ds-cap{display:inline-block;padding:.05rem .55rem;border:2px solid rgba(255,255,255,.85);border-radius:4px;letter-spacing:.04em}" },
+    { "name": "Tombol utama", "html": "<button class=\"ds-tombol-utama\">Buka rekomendasi resmi</button>", "css": ".ds-tombol-utama{font:700 1.05rem/1.2 'Atkinson Hyperlegible Next',system-ui,sans-serif;padding:.65rem 1.15rem;border-radius:10px;border:2px solid #1f4f99;background:#1f4f99;color:#fff;cursor:pointer;transition:background-color 150ms ease-out}.ds-tombol-utama:hover{background:#173d78;border-color:#173d78}.ds-tombol-utama:focus-visible{outline:3px solid #1f4f99;outline-offset:3px}.ds-tombol-utama:active{transform:translateY(1px)}" },
+    { "name": "Tombol sekunder", "html": "<button class=\"ds-tombol\">Tutup sesi</button>", "css": ".ds-tombol{font:600 1.05rem/1.2 'Atkinson Hyperlegible Next',system-ui,sans-serif;padding:.65rem 1.15rem;border-radius:10px;border:2px solid #7a7f8c;background:#fff;color:#4a5060;cursor:pointer}.ds-tombol:hover{border-color:#1f4f99}.ds-tombol:focus-visible{outline:3px solid #1f4f99;outline-offset:3px}" },
+    { "name": "Kartu butir resmi", "html": "<article class=\"ds-butir ds-rekomendasi\"><p class=\"ds-teks\">1. Masyarakat/pengunjung/wisatawan tidak beraktivitas dalam radius 1 Km …</p><p class=\"ds-meta\">MAGMA Indonesia, PVMBG · Rekomendasi dalam Laporan 24 Jam</p><p class=\"ds-meta\">periode laporan 3 Des 2021, 00.00 WIB – 4 Des 2021, 00.00 WIB</p><a class=\"ds-tautan\" href=\"#\">Buka sumber resmi</a></article>", "css": ".ds-butir{background:#fff;border:1px solid #dcd8cd;border-radius:10px;padding:.85rem 1.05rem;font-family:'Atkinson Hyperlegible Next',system-ui,sans-serif;color:#1a1f2b}.ds-rekomendasi{border:2px solid #1f4f99}.ds-teks{margin:0 0 .5rem;font-size:1.15rem;line-height:1.45;white-space:pre-wrap}.ds-meta{margin:0;font-size:1rem;color:#4a5060;font-variant-numeric:tabular-nums}.ds-tautan{display:inline-block;margin-top:.25rem;font-weight:700;color:#1b4485;text-underline-offset:.18em}.ds-tautan:focus-visible{outline:3px solid #1f4f99;outline-offset:3px}" },
+    { "name": "Pilihan ponsel", "html": "<button class=\"ds-opsi ds-terpilih\" aria-pressed=\"true\"><span class=\"ds-kode\">A</span><span class=\"ds-isi\">Berangkat menambang seperti biasa.<span class=\"ds-tanda\">Pilihanmu</span></span></button>", "css": ".ds-opsi{display:flex;gap:12px;align-items:flex-start;width:100%;min-height:56px;padding:14px 16px;text-align:left;font:400 1.0625rem/1.4 'Atkinson Hyperlegible Next',system-ui,sans-serif;color:#1a1f2b;background:#fff;border:2px solid #7a7f8c;border-radius:12px;cursor:pointer;transition:border-color 150ms ease-out,background-color 150ms ease-out}.ds-opsi:focus-visible{outline:3px solid #1f4f99;outline-offset:3px}.ds-opsi:active{transform:scale(.985)}.ds-terpilih{border-color:#1f4f99;background:#e7eefa;box-shadow:inset 0 0 0 1px #1f4f99}.ds-kode{font-weight:700;min-width:1.2em;color:#1b4485}.ds-isi{display:flex;flex-direction:column;gap:6px}.ds-tanda{align-self:flex-start;font-size:.8125rem;font-weight:700;color:#fff;background:#1f4f99;border-radius:999px;padding:1px 10px}" },
+    { "name": "Lencana terbit kemudian", "html": "<span class=\"ds-lencana\">Terbit kemudian</span>", "css": ".ds-lencana{display:inline-block;font:700 .9rem/1.3 'Atkinson Hyperlegible Next',system-ui,sans-serif;padding:.1rem .55rem;border-radius:999px;background:#13294b;color:#fff}" },
+    { "name": "Catatan koneksi", "html": "<p class=\"ds-catatan\">Koneksi terputus. Pilihan yang sudah terkirim tetap tersimpan. Menyambung lagi…</p>", "css": ".ds-catatan{margin:0;padding:14px 16px;border-radius:12px;background:#e8eef8;border:1px solid #7a7f8c;color:#13294b;font:600 1.0625rem/1.5 'Atkinson Hyperlegible Next',system-ui,sans-serif;box-shadow:0 4px 16px rgba(26,31,43,.12)}" }
+  ]
+}

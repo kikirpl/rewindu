@@ -1,0 +1,29 @@
+/* Token warna bersama layar fasilitator dan ponsel peserta (T14).
+   Identitas replay = biru tinta di atas kertas hangat ("Arsip yang Dibacakan"; keputusan ketua tim 11 Des 2026,
+   menggantikan ungu). Sengaja tidak memakai hijau, kuning, oranye, atau merah: itu warna level aktivitas
+   gunung api (Permen ESDM 15/2011: Normal hijau, Waspada kuning, Siaga oranye, Awas merah), jadi tidak dipakai
+   untuk banner, aksen, tombol, galat, atau grafik hasil (Konstitusi Prinsip II). Kontras dicek: lihat docs/tasks/T14.
+   Nama token menurut peran, bukan rona, supaya identitas bisa diganti tanpa membongkar CSS. */
+:root {
+  /* permukaan */
+  --kertas: #f6f4ef;          /* latar halaman: kertas arsip hangat */
+  --permukaan: #ffffff;       /* kartu */
+  --permukaan-2: #ece9e1;     /* bilah dan panel sekunder */
+  /* teks */
+  --tinta: #1a1f2b;           /* teks utama */
+  --tinta-2: #4a5060;         /* teks sekunder: sumber, waktu, catatan */
+  /* garis */
+  --garis: #dcd8cd;           /* pemisah dekoratif */
+  --garis-kontrol: #7a7f8c;   /* tepi tombol/isian: ≥ 3:1 terhadap latar */
+  /* biru tinta replay */
+  --aksen: #1f4f99;           /* aksi utama, pilihan terpilih, fokus */
+  --aksen-tekan: #173d78;
+  --aksen-tinta: #1b4485;     /* judul bagian dan tautan di atas latar terang */
+  --aksen-muda: #e7eefa;      /* latar pilihan terpilih */
+  --pita: #13294b;            /* banner REPLAY HISTORIS, cap, lencana */
+  /* catatan netral (koneksi, galat buatan aplikasi): biru pucat, bukan merah */
+  --catatan: #e8eef8;
+  /* panel cache MAGMA: abu dingin bergaris putus, terpisah jelas dari replay */
+  --cache: #f1f2f4;
+  --cache-garis: #7b8290;
+}

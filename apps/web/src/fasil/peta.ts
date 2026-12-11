@@ -22,7 +22,7 @@ function styleMinimal(origin: string): StyleSpecification {
     version: 8,
     glyphs: `${origin}/tiles/fonts/{fontstack}/{range}.pbf`,
     sources: {},
-    layers: [{ id: "latar", type: "background", paint: { "background-color": "#2a2f3a" } }],
+    layers: [{ id: "latar", type: "background", paint: { "background-color": "#e9e7e1" } }],
   };
 }
 
@@ -78,8 +78,8 @@ export class PetaFasil {
       id: "dasar-titik", type: "circle", source: "dasar",
       paint: {
         "circle-radius": ["match", ["get", "jenis"], "tokoh", 11, 8],
-        "circle-color": ["match", ["get", "jenis"], "tokoh", "#ffffff", "#1a1033"],
-        "circle-stroke-color": ["match", ["get", "jenis"], "tokoh", "#7c3aed", "#ffffff"],
+        "circle-color": ["match", ["get", "jenis"], "tokoh", "#ffffff", "#13294b"],
+        "circle-stroke-color": ["match", ["get", "jenis"], "tokoh", "#1f4f99", "#ffffff"],
         "circle-stroke-width": 4,
       },
     });
@@ -87,9 +87,11 @@ export class PetaFasil {
       id: "dasar-label", type: "symbol", source: "dasar",
       layout: {
         "text-field": ["get", "labelTampil"], "text-font": ["Noto Sans Regular"], "text-size": 20,
-        "text-offset": [0, -1.6], "text-anchor": "bottom", "text-allow-overlap": true, "text-ignore-placement": true,
+        "text-offset": [0, -1.6], "text-anchor": "bottom", "text-allow-overlap": true,
+        // Puncak dan lokasi tokoh selalu tampil dan menjadi penghalang: label lapisan bergeser menghindarinya (T14 F1).
+        "text-ignore-placement": false,
       },
-      paint: { "text-color": "#ffffff", "text-halo-color": "#1a1033", "text-halo-width": 2.5 },
+      paint: { "text-color": "#1d1729", "text-halo-color": "#ffffff", "text-halo-width": 2.5 },
     });
   }
 

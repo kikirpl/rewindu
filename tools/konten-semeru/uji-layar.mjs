@@ -1,5 +1,6 @@
 // Uji visual layar fasilitator lewat Edge headless + DevTools Protocol (tanpa paket tambahan).
 import fs from "node:fs";
+import path from "node:path";
 import { spawn } from "node:child_process";
 // Jalankan dari root repo. Butuh server yang sudah berjalan, Microsoft Edge, dan env REWINDU_KODE. Tangkapan layar ke data/uji-layar/.
 const DIR = (process.env.KELUARAN_UJI ?? "data/uji-layar") + "/";
@@ -9,9 +10,12 @@ const BASE = process.env.REWINDU_BASE ?? "http://127.0.0.1:3999";
 const kode = process.env.REWINDU_KODE;
 if (!kode) throw new Error("isi env REWINDU_KODE dengan kode akses fasilitator (npm run admin -- code:create)");
 const jeda = (ms) => new Promise((r) => setTimeout(r, ms));
-const profil = DIR + "edge-profil";
+// Ukuran layar proyektor (bawaan 1600x900); mis. LEBAR=1920 TINGGI=1080 atau LEBAR=1280 TINGGI=720.
+const LEBAR = Number(process.env.LEBAR ?? 1600), TINGGI = Number(process.env.TINGGI ?? 900);
+// Edge menolak --user-data-dir relatif ("requires a non-default data directory"), jadi path dijadikan absolut.
+const profil = path.resolve(DIR, "edge-profil");
 fs.rmSync(profil, { recursive: true, force: true });
-const edge = spawn(EDGE, ["--headless=new", "--remote-debugging-port=9333", `--user-data-dir=${profil}`, "--window-size=1600,900",
+const edge = spawn(EDGE, ["--headless=new", "--remote-debugging-port=9333", `--user-data-dir=${profil}`, `--window-size=${LEBAR},${TINGGI}`,
   "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--no-first-run", "about:blank"], { stdio: "ignore" });
 let target;
 for (let i = 0; i < 50 && !target; i++) { try { target = (await (await fetch("http://127.0.0.1:9333/json")).json()).find((t) => t.type === "page"); } catch {} await jeda(200); }
@@ -27,7 +31,7 @@ ws.addEventListener("message", (e) => {
 const kirim = (method, params = {}) => new Promise((r) => { const i = ++id; tunggu.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
 const ev = async (expr) => (await kirim("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true })).result?.result?.value;
 await kirim("Runtime.enable"); await kirim("Page.enable");
-await kirim("Emulation.setDeviceMetricsOverride", { width: 1600, height: 900, deviceScaleFactor: 1, mobile: false });
+await kirim("Emulation.setDeviceMetricsOverride", { width: LEBAR, height: TINGGI, deviceScaleFactor: 1, mobile: false });
 async function foto(nama, tunggu = 6000) {
   await jeda(tunggu);
   const r = await kirim("Page.captureScreenshot", { format: "png" });

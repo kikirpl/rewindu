@@ -42,4 +42,4 @@ node tools/konten-semeru/uji-layar.mjs                  # tangkapan layar di dat
 Catatan:
 - Jalankan server uji dari folder yang **tidak** berisi `.env` bila ingin memastikan tanpa kredensial, atau kosongkan `MAGMA_APP_ID` dan `MAGMA_SECRET_KEY` di environment jendela itu.
 - Server memuat isi skenario sekali per proses: setelah `publish` ulang, hentikan lalu jalankan ulang server.
-- `REWINDU_BASE` (bawaan `http://127.0.0.1:3999`), `KELUARAN_UJI`, `EDGE_PATH`, dan `SUMBER_T09` bisa diganti lewat environment.
+- `REWINDU_BASE` (bawaan `http://127.0.0.1:3999`), `KELUARAN_UJI`, `EDGE_PATH`, `SUMBER_T09`, serta `LEBAR`/`TINGGI` (ukuran layar uji-layar, bawaan 1600×900) bisa diganti lewat environment.

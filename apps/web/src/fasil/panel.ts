@@ -31,7 +31,7 @@ export function kartuButir(b: Butir, zona: string): HTMLElement {
   k.append(el("p", "waktu", teksWaktuButir(b, zona)));
   if (b.diolah) k.append(el("p", "diolah", `Diolah: ${b.diolah}`));
   if (b.sumber.url && tautanAman(b.sumber.url)) {
-    const a = el("a", "tautan", "Buka sumber");
+    const a = el("a", "tautan", "Buka sumber resmi");
     a.href = b.sumber.url;
     a.target = "_blank";
     a.rel = "noopener noreferrer";
@@ -62,7 +62,18 @@ export function blokHasil(h: ReturnType<typeof barisHasil>): HTMLElement {
       batang.append(seg);
     }
     baris.append(batang);
-    baris.append(el("p", "rincian", r.segmen.length ? r.segmen.map((sg) => `${sg.label} ${sg.jumlah}`).join(" · ") : "–"));
+    // Setiap peran punya penanda warna sama dengan segmennya, jadi batang terbaca tanpa tooltip (T14 F9).
+    const rincian = el("p", "rincian");
+    if (r.segmen.length === 0) aturTeks(rincian, "–");
+    for (const sg of r.segmen) {
+      const chip = el("span", "chip");
+      const swatch = el("span", `swatch peran-${sg.peran}`);
+      swatch.setAttribute("aria-hidden", "true");
+      chip.append(swatch, document.createTextNode(`${sg.label} ${sg.jumlah}`));
+      if (rincian.childNodes.length) rincian.append(" "); // spasi antarchip untuk pembaca layar (tidak tampil di flex)
+      rincian.append(chip);
+    }
+    baris.append(rincian);
     s.append(baris);
   }
   return s;
@@ -96,7 +107,10 @@ export function renderPanel(root: HTMLElement, s: StatusFasil, hasil: HasilSesi 
   const diTahap = !["lobi", "pembuka", "debrief", "ditutup"].includes(s.fase);
 
   if (s.fase === "ditutup") {
-    isi.push(el("h2", "judul-panel", "Sesi ditutup"), el("p", "", "Hasil masih bisa diekspor lewat tombol di bawah."));
+    isi.push(
+      el("h2", "judul-panel", "Sesi ditutup"),
+      el("p", "", "Terima kasih sudah memandu sesi ini. Hasil masih bisa diekspor lewat tombol di bawah (CSV atau JSON)."),
+    );
     root.replaceChildren(...isi);
     return;
   }
@@ -108,36 +122,45 @@ export function renderPanel(root: HTMLElement, s: StatusFasil, hasil: HasilSesi 
     isi.push(el("p", "waktu-tahap", formatWaktu(s.tahap.waktu, z)));
   }
 
-  // Yang baru dibuka (lapis 1, lapis 2, hasil) di atas, supaya terlihat di proyektor tanpa menggulir.
-  if (boleh.rekomendasi) {
+  const blokRekomendasi = () => {
     const judulRek = s.fase === "pembuka" ? "Rekomendasi resmi yang berlaku saat itu" : "Lapis 1 · Rekomendasi resmi yang berlaku saat itu";
-    isi.push(bagian(judulRek, "rekomendasi",
-      s.konten.rekomendasi ? [s.konten.rekomendasi] : [], z, "Belum ada rekomendasi tercatat untuk jam ini."));
-  }
-  if (boleh.panduan) {
-    isi.push(bagian("Lapis 2 · Kewenangan dan panduan kesiapsiagaan", "panduan", s.konten.panduan, z, "Belum ada panduan untuk tahap ini."));
-    if (s.fase === "panduan" && s.tahap.pertanyaanDiskusi.length) isi.push(blokDiskusi(s.tahap.pertanyaanDiskusi));
-  }
-  if (boleh.hasil && hasil) isi.push(blokHasil(barisHasil(hasil, s.tahap.pilihan)));
-  if (boleh.debrief && s.debrief) {
-    isi.push(bagian("Yang terbit kemudian", "debrief", s.debrief.butir, z));
-    if (s.debrief.pertanyaanDiskusi.length) isi.push(blokDiskusi(s.debrief.pertanyaanDiskusi));
-  }
-  // Konteks tahap.
-  if (s.fase !== "debrief") {
+    return bagian(judulRek, "rekomendasi", s.konten.rekomendasi ? [s.konten.rekomendasi] : [], z, "Belum ada rekomendasi tercatat untuk jam ini.");
+  };
+  const blokPanduan = () => bagian("Lapis 2 · Kewenangan dan panduan kesiapsiagaan", "panduan", s.konten.panduan, z, "Belum ada panduan untuk tahap ini.");
+
+  if (s.fase === "debrief") {
+    // T14 F5: yang khas debrief (terbit kemudian, pertanyaan diskusi) di atas; rekomendasi dan panduan terakhir sesudahnya.
+    if (boleh.debrief && s.debrief) {
+      isi.push(bagian("Yang terbit kemudian", "debrief", s.debrief.butir, z));
+      if (s.debrief.pertanyaanDiskusi.length) isi.push(blokDiskusi(s.debrief.pertanyaanDiskusi));
+    }
+    if (boleh.rekomendasi) isi.push(blokRekomendasi());
+    if (boleh.panduan) isi.push(blokPanduan());
+  } else {
+    // Yang baru dibuka (lapis 1, lapis 2, hasil) di atas, supaya terlihat di proyektor tanpa menggulir.
+    if (boleh.rekomendasi) isi.push(blokRekomendasi());
+    if (boleh.panduan) {
+      isi.push(blokPanduan());
+      if (s.fase === "panduan" && s.tahap.pertanyaanDiskusi.length) isi.push(blokDiskusi(s.tahap.pertanyaanDiskusi));
+    }
+    if (boleh.hasil && hasil) isi.push(blokHasil(barisHasil(hasil, s.tahap.pilihan)));
+    // T14 F3: yang baru di tahap ini (peristiwa, info) sebelum status pembuka yang sama di setiap tahap.
+    if (diTahap) {
+      isi.push(bagian("Peristiwa sampai jam ini", "peristiwa", s.konten.peristiwa, z, "Tidak ada peristiwa tercatat sampai jam ini."));
+      isi.push(bagian("Info saat itu", "info", s.konten.info, z, "Tidak ada info tambahan pada jam ini."));
+    }
     isi.push(bagian("Status saat itu (dari pembuka)", "status-saat-itu", s.infoPembuka, z, "Belum ada butir status di tahap pembuka."));
   }
-  if (diTahap) {
-    isi.push(bagian("PERISTIWA", "peristiwa", s.konten.peristiwa, z, "Tidak ada peristiwa tercatat sampai jam ini."));
-    isi.push(bagian("INFO SAAT ITU", "info", s.konten.info, z, "Tidak ada info tambahan pada jam ini."));
-  }
-  const peta = diTahap || s.fase === "debrief" ? blokDiPeta(s) : null;
+  // Legenda tampil di setiap fase yang menggambar lapisan (termasuk lobi/pembuka), jadi label wajib selalu terbaca (T14 F1).
+  const peta = blokDiPeta(s);
   if (peta) isi.push(peta);
   root.replaceChildren(...isi);
 }
 
 export type OpsiBawah = {
   jumlah: { menjawab: number; total: number } | null;
+  /** Hasil voting (sesi:hasil). Hanya dirangkum di bilah bawah bila fasenya membolehkan (`bolehTampil`). */
+  hasil?: HasilSesi | null;
   menunggu: boolean;
   onAksi: (a: AksiFasil) => void;
   onTutup: () => void;
@@ -150,13 +173,16 @@ export function renderBawah(root: HTMLElement, s: StatusFasil, o: OpsiBawah): vo
   if (diTahap) {
     const jarak = jarakKePuncak([s.gunung.lon, s.gunung.lat], [s.tahap.lokasi.lon, s.tahap.lokasi.lat]);
     const siapa = s.tahap.tokoh.includes(s.tahap.lokasi.nama) ? s.tahap.tokoh : `${s.tahap.tokoh} di ${s.tahap.lokasi.nama}`;
-    kiri.append(el("p", "tokoh", `Kamu: ${siapa}, ${jarak} dari puncak`));
+    // Sesudah voting dikunci, tempat baris tokoh dipakai ringkasan hasil (jarak tetap ada di label peta).
+    if (["pengantar", "voting", "terkunci"].includes(s.fase)) kiri.append(el("p", "tokoh", `Kamu: ${siapa}, ${jarak} dari puncak`));
     if (s.tahap.pertanyaan) kiri.append(el("p", "pertanyaan", s.tahap.pertanyaan));
     if (["pengantar", "voting", "terkunci"].includes(s.fase) && s.tahap.pilihan.length) {
       const ol = el("ol", "daftar-pilihan");
       for (const p of s.tahap.pilihan) ol.append(el("li", "", `${p.id}. ${p.teks}`));
       kiri.append(ol);
     }
+    // T14 F2: pilihan ruangan tetap terlihat di bawah saat rekomendasi resmi dibuka di panel.
+    if (o.hasil && bolehTampil(s.fase).hasil) kiri.append(ringkasHasil(barisHasil(o.hasil, s.tahap.pilihan)));
   } else if (s.fase === "lobi") {
     kiri.append(el("p", "tokoh", `Ruang ${s.kodeRuang}: ${o.jumlah?.total ?? 0} peserta bergabung`));
   }
@@ -184,6 +210,23 @@ export function renderBawah(root: HTMLElement, s: StatusFasil, o: OpsiBawah): vo
     kanan.append(t);
   }
   root.replaceChildren(kiri, tengah, kanan);
+}
+
+/** Ringkasan hasil satu baris per pilihan (huruf, teks, jumlah, batang total). Tanpa skor dan tanpa urutan peringkat. */
+function ringkasHasil(h: ReturnType<typeof barisHasil>): HTMLElement {
+  const ol = el("ol", "ringkas-hasil");
+  ol.setAttribute("aria-label", `Pilihan ruangan, ${h.totalPeserta} peserta`);
+  for (const r of [...h.baris, h.tidakMenjawab]) {
+    const li = el("li", r.id === "-" ? "tidak-menjawab" : "");
+    li.append(el("span", "label", r.id === "-" ? r.teks : `${r.id}. ${r.teks}`), el("span", "angka", String(r.total)));
+    const batang = el("span", "batang-ringkas");
+    const isi = el("span", "isi");
+    isi.style.width = `${h.totalPeserta > 0 ? Math.round((r.total / h.totalPeserta) * 1000) / 10 : 0}%`; // CSSOM, aman untuk CSP
+    batang.append(isi);
+    li.append(batang);
+    ol.append(li);
+  }
+  return ol;
 }
 
 /** Dialog konfirmasi (overlay biasa, tanpa window.confirm). */

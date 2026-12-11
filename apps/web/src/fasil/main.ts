@@ -11,7 +11,7 @@ import { pasangBanner } from "../shared-ui/banner.js";
 import { blokStatusTerkini, el, konfirmasi, renderBawah, renderPanel } from "./panel.js";
 import { PetaFasil } from "./peta.js";
 import {
-  formatSisa, peringatanAlamat, pesanGalat, ringkasStatusTerkini, sisaDetik, urlGabung,
+  formatSisa, langkahGabung, peringatanAlamat, pesanGalat, ringkasStatusTerkini, sisaDetik, urlGabung,
   type HasilSesi, type RespStatusTerkini, type StatusFasil,
 } from "./tampilan.js";
 import "./style.css";
@@ -90,16 +90,19 @@ function layarLogin(pesan = ""): void {
   layarAwal.hidden = false;
   const form = el("form", "kartu-awal");
   form.append(el("h1", "", "Rewindu · Layar fasilitator"));
-  form.append(el("p", "", "Masukkan kode akses fasilitator dari admin."));
+  form.append(el("p", "subjudul", "Putar ulang erupsi, latih keputusan."));
+  // Label terlihat (bukan hanya aria-label), terhubung ke isian lewat for/id.
+  const label = el("label", "label-kode", "Kode akses fasilitator (dari admin)");
+  label.htmlFor = "kode-akses";
   const input = el("input", "kode");
+  input.id = "kode-akses";
   input.name = "kode";
   input.autocomplete = "off";
   input.maxLength = 64;
   input.required = true;
-  input.setAttribute("aria-label", "Kode akses fasilitator");
   const tombol = el("button", "aksi utama", "Masuk");
   tombol.type = "submit";
-  form.append(input, tombol);
+  form.append(label, input, tombol);
   if (pesan) form.append(el("p", "galat", pesan));
   form.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -144,7 +147,7 @@ async function layarPilih(): Promise<void> {
     lanjut.addEventListener("click", () => sambung(lama.sessionId));
     kartu.append(lanjut);
   }
-  if (daftar.length === 0) kartu.append(el("p", "kosong", "Belum ada skenario terbit. Admin menjalankan `npm run admin -- publish`."));
+  if (daftar.length === 0) kartu.append(el("p", "kosong", "Belum ada skenario yang diterbitkan. Minta admin menjalankan `npm run admin -- publish`, lalu muat ulang halaman ini."));
   for (const s of daftar) {
     const t = el("button", "aksi utama", `Buat sesi baru: ${s.gunung}, ${s.tanggalKejadian} (${s.jumlahTahap} tahap)`);
     t.type = "button";
@@ -209,13 +212,15 @@ function renderLobi(s: StatusFasil): void {
   qrUntuk = url;
   const kanvas = el("canvas", "qr");
   void QRCode.toCanvas(kanvas, url, { width: 420, margin: 2 }).catch(() => undefined);
-  const isi: HTMLElement[] = [
-    el("h2", "", "Gabung dari ponsel"),
-    kanvas,
-    el("p", "kode-ruang", s.kodeRuang),
-    el("p", "url-gabung", url),
-    el("p", "jumlah-lobi", `${jumlah?.total ?? 0} peserta bergabung`),
-  ];
+  // T14 onboard: sambutan dengan nama produk dan tiga langkah gabung, QR dan kode ruang besar di sampingnya.
+  const langkah = el("ol", "langkah-gabung");
+  for (const t of langkahGabung(url)) langkah.append(el("li", "", t));
+  const kiri = el("div", "lobi-qr");
+  kiri.append(kanvas, el("p", "kode-ruang", s.kodeRuang));
+  const kanan = el("div", "lobi-teks");
+  kanan.append(el("p", "merek", "Rewindu"), el("p", "subjudul", "Putar ulang erupsi, latih keputusan."), el("h2", "", "Gabung dari ponsel"), langkah,
+    el("p", "jumlah-lobi", `${jumlah?.total ?? 0} peserta bergabung`));
+  const isi: HTMLElement[] = [kiri, kanan];
   const peringatan = peringatanAlamat(location.origin);
   if (peringatan) isi.push(el("p", "galat", peringatan));
   elLobi.replaceChildren(...isi);
@@ -236,10 +241,19 @@ function renderEkspor(s: StatusFasil): void {
 function render(): void {
   if (!status) return;
   const s = status;
+  layarSesi.dataset.fase = s.fase; // CSS memberi panel lebih lebar pada fase yang berisi teks resmi panjang
   renderPanel(elPanel, s, hasil);
-  renderBawah(elBawah, s, { jumlah, menunggu, onAksi: kirimAksi, onTutup: () => void tutupSesi() });
+  renderBawah(elBawah, s, { jumlah, hasil, menunggu, onAksi: kirimAksi, onTutup: () => void tutupSesi() });
   renderLobi(s);
   renderEkspor(s);
+}
+
+/** Kelas `transisi` sesaat setelah fase berganti: CSS memunculkan isi baru dengan halus (dimatikan saat reduced-motion). */
+function tandaiTransisi(el: HTMLElement): void {
+  el.classList.remove("transisi");
+  void el.offsetWidth; // mulai ulang animasi
+  el.classList.add("transisi");
+  setTimeout(() => el.classList.remove("transisi"), 700);
 }
 
 function terimaStatus(s: StatusFasil): void {
@@ -265,7 +279,14 @@ function terimaStatus(s: StatusFasil): void {
     void muatStatusTerkini(elTerkini, s.gunung.kode, s.gunung.nama, s.zonaWaktu);
   }
   render();
-  if (faseBaru) elPanel.parentElement!.scrollTop = 0; // reveal baru ada di atas panel
+  if (faseBaru) {
+    // Reveal baru ada di atas panel; di fase panduan, lapis 2 yang baru dibuka ada di bawah lapis 1, jadi panel digulir ke sana.
+    const panel = elPanel.parentElement!;
+    const lapis2 = s.fase === "panduan" ? elPanel.querySelector<HTMLElement>(".bagian.panduan") : null;
+    panel.scrollTop = lapis2 ? Math.max(0, lapis2.offsetTop - panel.offsetTop - 16) : 0;
+    tandaiTransisi(elPanel);
+    tandaiTransisi(elBawah);
+  }
 }
 
 function sambung(sessionId: string): void {
