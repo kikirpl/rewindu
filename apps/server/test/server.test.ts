@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "vitest";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Writable } from "node:stream";
@@ -103,8 +103,8 @@ async function siapkanFasil(s: Srv) {
   const cookie = r.headers.get("set-cookie")!.split(";")[0]!;
   return { cookie, kode };
 }
-async function buatSesi(s: Srv, cookie: string) {
-  const r = await fetch(`${s.base}/api/fasil/sessions`, { method: "POST", headers: { cookie, "content-type": "application/json" }, body: JSON.stringify({ scenarioId: "semeru-uji" }) });
+async function buatSesi(s: Srv, cookie: string, scenarioId = "semeru-uji") {
+  const r = await fetch(`${s.base}/api/fasil/sessions`, { method: "POST", headers: { cookie, "content-type": "application/json" }, body: JSON.stringify({ scenarioId }) });
   expect(r.status).toBe(200);
   return (await r.json()) as { sessionId: string; roomCode: string; joinUrl: string };
 }
@@ -578,4 +578,211 @@ test("halaman /fasil menyajikan fasil.html dan /j/:kode menyajikan j.html dari d
   expect(await f.text()).toContain("FASIL");
   expect(await (await fetch(`${s.base}/fasil.html`)).text()).toContain("FASIL");
   expect(await (await fetch(`${s.base}/j/ABCDEF`)).text()).toContain("PESERTA");
+});
+
+const tungguGalat = (r: Rekam, kode: string) => r.tunggu("galat", (g) => g.kode === kode);
+const tungguTolak = (r: Rekam) => new Promise<Error>((res) => r.socket.once("connect_error", res));
+
+describe("T08b perbaikan review: server dan sesi", () => {
+  test("I-1: skenario sesi lama hilang → handshake ditolak, proses hidup, sesi lain tetap terkunci tepat waktu", async () => {
+    const dirDb = mkdtempSync(join(tmpdir(), "rewindu-db-"));
+    const dir = mkdtempSync(join(tmpdir(), "rewindu-sk-"));
+    writeFileSync(join(dir, "semeru-uji.json"), JSON.stringify(skenario));
+    writeFileSync(join(dir, "semeru-dua.json"), JSON.stringify({ ...skenario, id: "semeru-dua" }));
+    const jam = jamPalsu();
+    const s1 = await mulai({ db: openDb(join(dirDb, "app.db")), jam, dir });
+    terbitkan(s1.db, dir, "semeru-dua");
+    const { cookie } = await siapkanFasil(s1);
+    const A = await buatSesi(s1, cookie, "semeru-uji"); // dibuat lebih dulu: diproses lebih dulu oleh timer
+    const B = await buatSesi(s1, cookie, "semeru-dua");
+    for (const x of [A, B]) {
+      const f = fasilSock(s1, cookie, x.sessionId);
+      await keVoting(f);
+      f.socket.close();
+    }
+    await s1.tutup();
+    rmSync(join(dir, "semeru-uji.json"));
+    jam.t += 31_000; // timer 30 dtk lewat untuk kedua sesi
+    const s2 = await mulai({ db: openDb(join(dirDb, "app.db")), jam, dir });
+
+    const pA = pesertaSock(s2, A.roomCode, "device-aaaaaaaa");
+    expect((await tungguTolak(pA)).message).toMatch(/skenario_tidak_tersedia/);
+    const fA = fasilSock(s2, cookie, A.sessionId);
+    expect((await tungguTolak(fA)).message).toMatch(/skenario_tidak_tersedia/);
+
+    const fB = fasilSock(s2, cookie, B.sessionId);
+    await fB.tunggu("sesi:status", (d) => d.fase === "terkunci", 5000);
+    expect((await fetch(`${s2.base}/api/join/${B.roomCode}`).then((r) => r.json())).ada).toBe(true);
+    expect(s2.app.server.listening).toBe(true);
+  });
+
+  test("I-1: galat tak terduga di handler socket → galat ke klien, log tanpa rahasia, koneksi dan proses tetap hidup", async () => {
+    const lines: string[] = [];
+    const log = new Writable({ write(c, _e, cb) { lines.push(String(c)); cb(); } });
+    const s = await mulai({ log });
+    const { cookie } = await siapkanFasil(s);
+    const { sessionId, roomCode } = await buatSesi(s, cookie);
+    const f = fasilSock(s, cookie, sessionId);
+    const p = pesertaSock(s, roomCode, "device-bbbbbbbb");
+    await p.tunggu("sesi:status");
+    p.socket.emit("peserta:gabung", { peran: "warga" });
+    await keVoting(f);
+    s.db.exec("drop table vote");
+    p.socket.emit("peserta:pilih", { tahapIndex: 0, optionId: "A" });
+    await tungguGalat(p, "galat_server");
+    expect(p.socket.connected).toBe(true);
+    expect(s.app.server.listening).toBe(true);
+    expect(lines.join("")).toContain("handler socket");
+    expect(lines.join("")).not.toContain(cookie.split("=")[1]!);
+  });
+
+  test("I-4: sesi tak aktif 6 jam ditutup oleh timer; 5j59m tetap terbuka (FR-011)", async () => {
+    const s = await mulai();
+    const { cookie } = await siapkanFasil(s);
+    const { sessionId, roomCode } = await buatSesi(s, cookie);
+    const f = fasilSock(s, cookie, sessionId);
+    await f.tunggu("sesi:status");
+    s.jam.t += 6 * 3600_000 - 60_000;
+    await new Promise((r) => setTimeout(r, 1300)); // sedikitnya satu tik timer
+    expect((await fetch(`${s.base}/api/join/${roomCode}`).then((r) => r.json())).ada).toBe(true);
+    s.jam.t += 60_000;
+    await f.tunggu("sesi:status", (d) => d.ditutup === true && d.fase === "ditutup", 4000);
+    expect(await fetch(`${s.base}/api/join/${roomCode}`).then((r) => r.json())).toEqual({ ada: false, ditutup: true });
+  });
+
+  test("I-5: kode akses dicabut lalu aksi fasil → sesi_auth_habis dan socket diputus", async () => {
+    const s = await mulai();
+    const { cookie } = await siapkanFasil(s);
+    const { sessionId } = await buatSesi(s, cookie);
+    const f = fasilSock(s, cookie, sessionId);
+    await f.tunggu("sesi:status");
+    const id = (s.db.prepare("select id from facilitator_code").get() as { id: number }).id;
+    cabutKodeAkses(s.db, id, s.jam);
+    await new Promise((r) => setTimeout(r, 210));
+    f.socket.emit("fasil:mulai", {});
+    await tungguGalat(f, "sesi_auth_habis");
+    await new Promise<void>((res) => (f.socket.connected ? f.socket.once("disconnect", () => res()) : res()));
+    expect(f.socket.connected).toBe(false);
+    expect(s.db.prepare("select phase from session where id = ?").get(sessionId)).toEqual({ phase: "lobi" });
+  });
+
+  test("I-5: peserta mengirim aksi fasil → tepat bukan_fasilitator, fase tidak berubah", async () => {
+    const s = await mulai();
+    const { cookie } = await siapkanFasil(s);
+    const { sessionId, roomCode } = await buatSesi(s, cookie);
+    const p = pesertaSock(s, roomCode, "device-cccccccc");
+    await p.tunggu("sesi:status");
+    for (const aksi of ["mulai", "tutup", "debrief"]) {
+      await new Promise((r) => setTimeout(r, 210));
+      p.socket.emit(`fasil:${aksi}`, {});
+    }
+    await new Promise((r) => setTimeout(r, 300));
+    const g = p.semua("galat");
+    expect(g).toHaveLength(3);
+    for (const x of g) expect(x.kode).toBe("bukan_fasilitator");
+    expect(s.db.prepare("select phase from session where id = ?").get(sessionId)).toEqual({ phase: "lobi" });
+  });
+
+  test("I-5: peserta ke-61 lewat socket → ruang_penuh; yang sudah ada tetap bisa gabung ulang", async () => {
+    const s = await mulai();
+    const { cookie } = await siapkanFasil(s);
+    const { roomCode } = await buatSesi(s, cookie);
+    const ps = Array.from({ length: 61 }, (_, i) => pesertaSock(s, roomCode, `device-${String(i).padStart(3, "0")}-yyyy`));
+    for (const p of ps) await p.tunggu("sesi:status");
+    for (const p of ps) p.socket.emit("peserta:gabung", { peran: "warga" });
+    await tungguGalat(ps[60]!, "ruang_penuh");
+    for (const p of ps.slice(0, 60)) expect(p.semua("galat")).toHaveLength(0);
+    expect((s.db.prepare("select count(*) as n from participant").get() as { n: number }).n).toBe(60);
+  }, 20000);
+
+  test("I-5: burst suara → paling banyak 4 sesi:jumlah per detik dan angka terakhir sampai", async () => {
+    const s = await mulai();
+    const { cookie } = await siapkanFasil(s);
+    const { sessionId, roomCode } = await buatSesi(s, cookie);
+    const f = fasilSock(s, cookie, sessionId);
+    const ps = Array.from({ length: 40 }, (_, i) => pesertaSock(s, roomCode, `device-${String(i).padStart(3, "0")}-vvvv`));
+    for (const p of ps) await p.tunggu("sesi:status");
+    for (const p of ps) p.socket.emit("peserta:gabung", { peran: "warga" });
+    await f.tunggu("sesi:jumlah", (d) => d.total === 40, 8000);
+    await keVoting(f);
+    await new Promise((r) => setTimeout(r, 400));
+    const sebelum = f.semua("sesi:jumlah").length;
+    const t0 = Date.now();
+    for (const p of ps) p.socket.emit("peserta:pilih", { tahapIndex: 0, optionId: "A" });
+    await f.tunggu("sesi:jumlah", (d) => d.menjawab === 40, 4000);
+    await new Promise((r) => setTimeout(r, 400));
+    const dt = (Date.now() - t0) / 1000;
+    const diterima = f.semua("sesi:jumlah").length - sebelum;
+    expect(diterima).toBeLessThanOrEqual(Math.ceil(4 * dt) + 1);
+    expect(diterima).toBeLessThanOrEqual(5);
+    expect(f.semua("sesi:jumlah").at(-1)).toEqual({ menjawab: 40, total: 40 });
+  }, 20000);
+
+  test("Minor 6: socket fasil yang kodenya dicabut diputus dan tidak menerima siaran lagi", async () => {
+    const s = await mulai();
+    const { cookie } = await siapkanFasil(s);
+    const { sessionId, roomCode } = await buatSesi(s, cookie);
+    const f = fasilSock(s, cookie, sessionId);
+    await f.tunggu("sesi:status");
+    const jumlahEvent = f.events.length;
+    const id = (s.db.prepare("select id from facilitator_code").get() as { id: number }).id;
+    cabutKodeAkses(s.db, id, s.jam);
+    const p = pesertaSock(s, roomCode, "device-dddddddd");
+    await p.tunggu("sesi:status");
+    p.socket.emit("peserta:gabung", { peran: "guru" }); // memicu siaran
+    await p.tunggu("sesi:status", (d) => d.peran === "guru");
+    await new Promise((r) => setTimeout(r, 400));
+    expect(f.socket.connected).toBe(false);
+    const baru = f.events.slice(jumlahEvent).map((e) => e.ev).filter((e) => e.startsWith("sesi:"));
+    expect(baru).toEqual([]);
+  });
+
+  test("Minor 6: cookie fasil kedaluwarsa menurut jam juga diputus saat siaran", async () => {
+    const s = await mulai();
+    const { cookie } = await siapkanFasil(s);
+    const { sessionId, roomCode } = await buatSesi(s, cookie);
+    const f = fasilSock(s, cookie, sessionId);
+    await f.tunggu("sesi:status");
+    s.jam.t += 8 * 3600_000 + 1000;
+    const p = pesertaSock(s, roomCode, "device-eeeeeeee");
+    await p.tunggu("sesi:status");
+    p.socket.emit("peserta:gabung", { peran: "guru" });
+    await p.tunggu("sesi:status", (d) => d.peran === "guru");
+    await new Promise((r) => setTimeout(r, 300));
+    expect(f.socket.connected).toBe(false);
+  });
+
+  test("Minor 9: CSP memuat base-uri, object-src, frame-ancestors, form-action; OpenFreeMap tetap; tanpa upgrade-insecure-requests", async () => {
+    const s = await mulai();
+    const csp = (await fetch(`${s.base}/api/join/XXXXXX`)).headers.get("content-security-policy")!;
+    expect(csp).toContain("base-uri 'self'");
+    expect(csp).toContain("object-src 'none'");
+    expect(csp).toContain("frame-ancestors 'none'");
+    expect(csp).toContain("form-action 'self'");
+    expect(csp).toContain("https://tiles.openfreemap.org");
+    expect(csp).not.toContain("upgrade-insecure-requests");
+  });
+
+  test("Minor 16: infoPembuka hanya butir tahap 0 yang diketahui pada jam tahap berjalan", async () => {
+    const sk: Skenario = structuredClone(skenario);
+    sk.tahap[0]!.butir = [
+      butir({ id: "awal", jenis: "info_saat_itu", diketahuiPada: "2021-12-04T05:00:00Z" }),
+      butir({ id: "tengah", jenis: "info_saat_itu", diketahuiPada: "2021-12-04T06:30:00Z" }),
+      butir({ id: "r1", jenis: "rekomendasi", teks: "REKOMENDASI-RESMI", diketahuiPada: "2021-12-04T03:00:00Z" }),
+    ];
+    sk.tahap[0]!.waktu = "2021-12-04T07:00:00Z";
+    sk.tahap[1]!.waktu = "2021-12-04T06:00:00Z"; // tahap berjalan lebih awal dari jam tahap 0: "tengah" belum diketahui
+    const dir = mkdtempSync(join(tmpdir(), "rewindu-sk-"));
+    writeFileSync(join(dir, "semeru-uji.json"), JSON.stringify(sk));
+    const s = await mulai({ dir });
+    const { cookie } = await siapkanFasil(s);
+    const { sessionId } = await buatSesi(s, cookie);
+    const f = fasilSock(s, cookie, sessionId);
+    const awal = await f.tunggu("sesi:status");
+    expect(awal.infoPembuka.map((b: Butir) => b.id)).toEqual(["awal", "tengah"]);
+    s.db.prepare("update session set stage_index = 1, phase = 'pengantar' where id = ?").run(sessionId);
+    const f2 = fasilSock(s, cookie, sessionId);
+    const st = await f2.tunggu("sesi:status", (d) => d.tahapIndex === 1);
+    expect(st.infoPembuka.map((b: Butir) => b.id)).toEqual(["awal"]);
+  });
 });

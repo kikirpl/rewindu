@@ -191,3 +191,161 @@ describe("ekspor", () => {
     expect(Peran.options).toHaveLength(6);
   });
 });
+
+// ---- T08b ----
+
+describe("T08b I-5: tabel mesin fase", () => {
+  const AKSI = ["mulai", "tahapBerikutnya", "bukaVoting", "kunci", "bukaHasil", "bukaRekomendasi", "bukaPanduan", "debrief", "tutup"] as const;
+  type Aksi = (typeof AKSI)[number];
+  const skenarioSatu = { ...skenario, id: "sk1", tahap: [skenario.tahap[0]!] } as unknown as Skenario; // tahap terakhir BERISI pertanyaan
+  const ambilBanyak = (id: string) => (id === "sk1" ? skenarioSatu : ambil(id));
+  const jalur: Record<string, { sk: string; aksi: Aksi[] }> = {
+    lobi: { sk: "sk", aksi: [] },
+    pembuka: { sk: "sk", aksi: ["mulai"] },
+    pengantar_pertanyaan: { sk: "sk", aksi: ["mulai", "tahapBerikutnya"] },
+    voting: { sk: "sk", aksi: ["mulai", "tahapBerikutnya", "bukaVoting"] },
+    terkunci: { sk: "sk", aksi: ["mulai", "tahapBerikutnya", "bukaVoting", "kunci"] },
+    hasil: { sk: "sk", aksi: ["mulai", "tahapBerikutnya", "bukaVoting", "kunci", "bukaHasil"] },
+    rekomendasi: { sk: "sk", aksi: ["mulai", "tahapBerikutnya", "bukaVoting", "kunci", "bukaHasil", "bukaRekomendasi"] },
+    panduan_bukan_terakhir: { sk: "sk", aksi: ["mulai", "tahapBerikutnya", "bukaVoting", "kunci", "bukaHasil", "bukaRekomendasi", "bukaPanduan"] },
+    panduan_terakhir: { sk: "sk1", aksi: ["mulai", "tahapBerikutnya", "bukaVoting", "kunci", "bukaHasil", "bukaRekomendasi", "bukaPanduan"] },
+    pengantar_terakhir_tanpa_pertanyaan: { sk: "sk", aksi: ["mulai", "tahapBerikutnya", "bukaVoting", "kunci", "bukaHasil", "bukaRekomendasi", "bukaPanduan", "tahapBerikutnya"] },
+    debrief: { sk: "sk", aksi: ["mulai", "tahapBerikutnya", "bukaVoting", "kunci", "bukaHasil", "bukaRekomendasi", "bukaPanduan", "tahapBerikutnya", "debrief"] },
+    ditutup: { sk: "sk", aksi: ["tutup"] },
+  };
+  // Hasil yang diharapkan menurut plan.md "Mesin fase": aksi yang sah -> [fase, tahapIndex]; sisanya ilegal.
+  const sah: Record<string, Partial<Record<Aksi, [string, number]>>> = {
+    lobi: { mulai: ["pembuka", 0], tutup: ["ditutup", 0] },
+    pembuka: { tahapBerikutnya: ["pengantar", 0], tutup: ["ditutup", 0] },
+    pengantar_pertanyaan: { bukaVoting: ["voting", 0], tutup: ["ditutup", 0] },
+    voting: { kunci: ["terkunci", 0], tutup: ["ditutup", 0] },
+    terkunci: { bukaHasil: ["hasil", 0], tutup: ["ditutup", 0] },
+    hasil: { bukaRekomendasi: ["rekomendasi", 0], tutup: ["ditutup", 0] },
+    rekomendasi: { bukaPanduan: ["panduan", 0], tutup: ["ditutup", 0] },
+    panduan_bukan_terakhir: { tahapBerikutnya: ["pengantar", 1], tutup: ["ditutup", 0] },
+    panduan_terakhir: { tahapBerikutnya: ["debrief", 0], debrief: ["debrief", 0], tutup: ["ditutup", 0] },
+    pengantar_terakhir_tanpa_pertanyaan: { tahapBerikutnya: ["debrief", 1], debrief: ["debrief", 1], tutup: ["ditutup", 1] },
+    debrief: { tutup: ["ditutup", 1] },
+    ditutup: {},
+  };
+
+  for (const [nama, { sk, aksi: jalan }] of Object.entries(jalur)) {
+    for (const aksi of AKSI) {
+      test(`${nama} + ${aksi}`, () => {
+        const st = new SesiStore(db, jam, ambilBanyak);
+        const s = st.buat(sk, 1);
+        for (const a of jalan) st.transisi(s.id, a);
+        const sebelum = st.ambil(s.id)!;
+        const harap = sah[nama]![aksi];
+        if (harap) {
+          const b = st.transisi(s.id, aksi);
+          expect([b.fase, b.tahapIndex]).toEqual(harap);
+        } else {
+          expect(() => st.transisi(s.id, aksi)).toThrow(TransisiIlegalError);
+          expect(st.ambil(s.id)).toEqual(sebelum); // tidak berubah sedikit pun
+        }
+      });
+    }
+  }
+
+  test("sesi ditutup tidak bisa dibuka lagi dan tutup dua kali ilegal", () => {
+    const s = store.buat("sk", 1);
+    store.transisi(s.id, "tutup");
+    expect(() => store.transisi(s.id, "tutup")).toThrow(TransisiIlegalError);
+    expect(() => store.transisi(s.id, "mulai")).toThrow(TransisiIlegalError);
+  });
+});
+
+describe("T08b I-4: sesi tidak aktif 6 jam ditutup (FR-011)", () => {
+  const JAM = 3600_000;
+  test("5j59m tetap terbuka; 6j ditutup; mengembalikan id yang ditutup", () => {
+    const s = store.buat("sk", 1);
+    jam.t += 6 * JAM - 60_000;
+    expect(store.tutupTidakAktif()).toEqual([]);
+    expect(store.ambil(s.id)!.ditutup).toBe(false);
+    jam.t += 60_000;
+    expect(store.tutupTidakAktif()).toEqual([s.id]);
+    expect(store.ambil(s.id)).toMatchObject({ fase: "ditutup", ditutup: true });
+    expect(store.tutupTidakAktif()).toEqual([]); // sekali saja
+  });
+
+  test("aktivitas gabung dan aksi fasil memperbarui last_active_at", () => {
+    const s = store.buat("sk", 1);
+    jam.t += 5 * JAM;
+    store.gabung(s.id, "d1", "warga");
+    jam.t += 5 * JAM; // 10 jam sejak dibuat, 5 jam sejak gabung
+    expect(store.tutupTidakAktif()).toEqual([]);
+    store.transisi(s.id, "mulai");
+    jam.t += 5 * JAM;
+    expect(store.tutupTidakAktif()).toEqual([]);
+    store.gabung(s.id, "d1", "warga"); // gabung ulang pun aktivitas
+    jam.t += 5 * JAM + 59 * 60_000;
+    expect(store.tutupTidakAktif()).toEqual([]);
+    jam.t += 60_000;
+    expect(store.tutupTidakAktif()).toEqual([s.id]);
+  });
+
+  test("pilih memperbarui last_active_at", () => {
+    const s = keVoting();
+    const p = store.gabung(s.id, "d1", "warga").participantId;
+    jam.t += 30_000;
+    store.pilih(s.id, p, 0, "A");
+    const la = (db.prepare("select last_active_at from session where id = ?").get(s.id) as { last_active_at: string }).last_active_at;
+    expect(la).toBe(new Date(jam.t).toISOString());
+  });
+
+  test("sesi yang sudah ditutup manual tidak diproses lagi", () => {
+    const s = store.buat("sk", 1);
+    store.transisi(s.id, "tutup");
+    jam.t += 7 * JAM;
+    expect(store.tutupTidakAktif()).toEqual([]);
+  });
+});
+
+describe("T08b Minor 5: peserta yang gabung sesudah voting selesai tidak dihitung tidak menjawab", () => {
+  const sk2 = { ...skenario, id: "sk2", tahap: [skenario.tahap[0]!, { ...skenario.tahap[0]!, id: "t1b", judul: "Satu b" }] } as unknown as Skenario;
+  const ambil2 = (id: string) => (id === "sk2" ? sk2 : ambil(id));
+
+  test("hasil per tahap", () => {
+    const st = new SesiStore(db, jam, ambil2);
+    const s = st.buat("sk2", 1);
+    st.transisi(s.id, "mulai"); st.transisi(s.id, "tahapBerikutnya"); st.transisi(s.id, "bukaVoting");
+    const a = st.gabung(s.id, "d1", "warga").participantId;
+    st.gabung(s.id, "d2", "guru"); // gabung saat voting, tidak menjawab: tetap dihitung
+    st.pilih(s.id, a, 0, "A");
+    jam.t += 5_000;
+    st.transisi(s.id, "kunci");
+    jam.t += 5_000;
+    st.gabung(s.id, "d3", "pelajar"); // gabung sesudah dikunci
+    expect(st.hasil(s.id, 0).tidakMenjawab).toMatchObject({ guru: 1, pelajar: 0, warga: 0 });
+    for (const x of ["bukaHasil", "bukaRekomendasi", "bukaPanduan", "tahapBerikutnya", "bukaVoting"] as const) st.transisi(s.id, x);
+    // tahap 2: pelajar sudah ada sebelum voting dibuka, jadi dihitung
+    expect(st.hasil(s.id, 1).tidakMenjawab).toMatchObject({ guru: 1, pelajar: 1, warga: 1 });
+    // tahap 1 tetap tidak menghitung pelajar
+    expect(st.hasil(s.id, 0).tidakMenjawab.pelajar).toBe(0);
+  });
+
+  test("ekspor CSV dan JSON memakai angka yang sama", () => {
+    const s = keVoting();
+    store.gabung(s.id, "d1", "warga");
+    jam.t += 1_000;
+    store.transisi(s.id, "kunci");
+    jam.t += 1_000;
+    store.gabung(s.id, "d2", "pelajar");
+    const csv = eksporCsv(store, s.id);
+    expect(csv).toContain("1,Satu,-,Tidak menjawab,Warga,1");
+    expect(csv).toContain("1,Satu,-,Tidak menjawab,Pelajar,0");
+    const json = JSON.parse(eksporJson(store, s.id)) as { baris: { peran: string; pilihan: string; jumlah: number }[] };
+    expect(json.baris.find((b) => b.pilihan === "-" && b.peran === "Pelajar")!.jumlah).toBe(0);
+  });
+
+  test("db lama tanpa catatan kunci: semua peserta tetap dihitung", () => {
+    const s = keVoting();
+    store.gabung(s.id, "d1", "warga");
+    store.transisi(s.id, "kunci");
+    db.exec("drop table stage_lock");
+    db.exec("create table stage_lock (session_id text not null, stage_index integer not null, locked_at text not null, primary key (session_id, stage_index))");
+    store.gabung(s.id, "d2", "pelajar");
+    expect(store.hasil(s.id, 0).tidakMenjawab).toMatchObject({ warga: 1, pelajar: 1 });
+  });
+});

@@ -82,6 +82,10 @@ export async function buildServer(deps: DepsServer): Promise<{ app: FastifyInsta
         // Cadangan basemap daring bila data/basemap.pmtiles tidak ada (plan.md "Peta 3D"): style, ubin, glyph, sprite.
         connectSrc: ["'self'", ORIGIN_OPENFREEMAP],
         imgSrc: ["'self'", "data:", "blob:", ORIGIN_OPENFREEMAP],
+        baseUri: ["'self'"],
+        objectSrc: ["'none'"],
+        frameAncestors: ["'none'"],
+        formAction: ["'self'"],
       },
     },
   });
@@ -116,7 +120,7 @@ export async function buildServer(deps: DepsServer): Promise<{ app: FastifyInsta
   daftarkanRouteStatus(app, k, wajibFasil);
 
   const io = new Server(app.server, { serveClient: false });
-  const timer = pasangSocket(io, k);
+  const timer = pasangSocket(io, k, app.log);
 
   return {
     app,

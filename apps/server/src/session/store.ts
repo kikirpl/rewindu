@@ -5,6 +5,8 @@ import type { Jam } from "../jam.js";
 import { buatKodeRuang } from "./kode-ruang.js";
 
 export const MAKS_PESERTA = 60;
+/** FR-011: sesi tanpa aktivitas selama ini ditutup otomatis. */
+export const BATAS_TIDAK_AKTIF_MS = 6 * 3600_000;
 
 export type Sesi = {
   id: string;
@@ -134,7 +136,25 @@ export class SesiStore {
     this.db.prepare(`update session set phase = ?, stage_index = ?, phase_deadline = ?, last_active_at = ?,
       closed_at = ? where id = ?`)
       .run(fase, idx, batas, now, fase === "ditutup" ? now : null, id);
+    if (fase === "terkunci") {
+      this.db.prepare("insert into stage_lock(session_id, stage_index, locked_at) values (?, ?, ?) on conflict do nothing")
+        .run(id, idx, now);
+    }
     return this.wajib(id);
+  }
+
+  private sentuh(id: string): void {
+    this.db.prepare("update session set last_active_at = ? where id = ?").run(this.iso(), id);
+  }
+
+  /** FR-011: tutup sesi terbuka yang `last_active_at`-nya setidaknya 6 jam lalu. Mengembalikan id yang baru ditutup. */
+  tutupTidakAktif(): string[] {
+    const now = this.iso();
+    const batas = new Date(this.jam.now().getTime() - BATAS_TIDAK_AKTIF_MS).toISOString();
+    const rows = this.db.prepare("select id from session where closed_at is null and phase != 'ditutup' and last_active_at <= ?")
+      .all(batas) as { id: string }[];
+    for (const r of rows) this.db.prepare("update session set phase = 'ditutup', closed_at = ? where id = ?").run(now, r.id);
+    return rows.map((r) => r.id);
   }
 
   kunciJikaWaktuHabis(id: string): Sesi | undefined {
@@ -148,6 +168,7 @@ export class SesiStore {
 
   gabung(sessionId: string, deviceId: string, peran: Peran): { participantId: string; baru: boolean } {
     this.wajib(sessionId);
+    this.sentuh(sessionId);
     const ada = this.db.prepare("select id from participant where session_id = ? and device_id = ?")
       .get(sessionId, deviceId) as { id: string } | undefined;
     if (ada) return { participantId: ada.id, baru: false };
@@ -178,6 +199,7 @@ export class SesiStore {
     this.db.prepare(`insert into vote(session_id, stage_index, participant_id, option_id, updated_at) values (?, ?, ?, ?, ?)
       on conflict(session_id, stage_index, participant_id) do update set option_id = excluded.option_id, updated_at = excluded.updated_at`)
       .run(sessionId, tahapIndex, participantId, optionId, now);
+    this.sentuh(sessionId);
   }
 
   jumlahMenjawab(sessionId: string): { menjawab: number; total: number } {
@@ -198,12 +220,15 @@ export class SesiStore {
     for (const o of tahap?.pilihan ?? []) perPilihan[o.id] = nolPerPeran();
     for (const daftar of Object.values(tahap?.pilihanPerPeran ?? {})) for (const o of daftar) perPilihan[o.id] ??= nolPerPeran();
     const tidakMenjawab = nolPerPeran();
-    const rows = this.db.prepare(`select p.role as role, v.option_id as opt from participant p
+    // Peserta yang gabung sesudah voting tahap ini dikunci tidak mungkin menjawab, jadi tidak dihitung "tidak menjawab".
+    const kunci = this.db.prepare("select locked_at from stage_lock where session_id = ? and stage_index = ?")
+      .get(sessionId, tahapIndex) as { locked_at: string } | undefined;
+    const rows = this.db.prepare(`select p.role as role, p.joined_at as joined, v.option_id as opt from participant p
       left join vote v on v.participant_id = p.id and v.session_id = p.session_id and v.stage_index = ?
-      where p.session_id = ?`).all(tahapIndex, sessionId) as { role: Peran; opt: string | null }[];
+      where p.session_id = ?`).all(tahapIndex, sessionId) as { role: Peran; joined: string; opt: string | null }[];
     for (const r of rows) {
-      if (r.opt === null) tidakMenjawab[r.role]++;
-      else (perPilihan[r.opt] ??= nolPerPeran())[r.role]++;
+      if (r.opt !== null) (perPilihan[r.opt] ??= nolPerPeran())[r.role]++;
+      else if (!kunci || r.joined <= kunci.locked_at) tidakMenjawab[r.role]++;
     }
     return { perPilihan, tidakMenjawab };
   }

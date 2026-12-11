@@ -176,3 +176,31 @@ Ada 22 tes di `apps/server/test/server.test.ts`. Saat penulisan dokumen ini, tes
 8. **Kalau kode fasilitator dicabut di tengah sesi, apa yang terjadi?** — Permintaan REST dan koneksi baru langsung ditolak. Aksi fasilitator di koneksi yang sudah tersambung juga dicek ulang, lalu koneksinya diputus. Sesi yang sedang berjalan tidak dihentikan otomatis. Tes untuk pemeriksaan di tengah sesi belum ada.
 9. **Berapa peserta maksimal per sesi?** — 60 peserta. Peserta ke-61 ditolak dengan galat `ruang_penuh`. Tes memastikan 60 peserta bisa masuk. Tes khusus untuk peserta ke-61 belum ada.
 10. **Apakah ada yang bisa membanjiri server dengan klik?** — Setiap koneksi dibatasi 5 event per detik. Event berlebih dibuang. Batas ini per koneksi, belum per perangkat.
+
+## T08b (perbaikan review)
+
+Menangani temuan I-1, I-4, I-5, Minor 5, 6, 9, 15, dan 16 di `docs/REVIEW_AKHIR.md`. Alat: Claude Code, Sonnet 5.5.
+
+### Keputusan
+
+- Keputusan: handshake socket (peserta dan fasilitator) ditolak dengan pesan `skenario_tidak_tersedia` bila skenario sesi tidak bisa dimuat — daripada membiarkan galat di handler `connection` menjadi `uncaughtException` yang mematikan server — risiko bila salah: sesi lama yang skenarionya hilang tidak bisa dibuka lagi sampai berkas skenario dikembalikan (sesi itu tetap ditutup otomatis setelah 6 jam).
+- Keputusan: setiap handler socket dibungkus `try/catch` yang mengirim `galat` kode `galat_server` ke klien dan mencatat log berisi id sesi, nama event, dan pesan galat saja — supaya satu galat tak terduga tidak menjatuhkan proses — risiko bila salah: galat yang sering berulang hanya terlihat sebagai pesan umum di klien; detail ada di log server.
+- Keputusan: timer 1 detik memakai `try/catch` per sesi, dan galat per sesi dicatat sekali saja (bukan tiap detik) — supaya sesi rusak tidak menunda penguncian sesi lain dan tidak membanjiri log — risiko bila salah: sesi rusak yang masih berstatus voting tidak pernah terkunci sendiri (ditutup oleh aturan 6 jam).
+- Keputusan: FR-011 dijalankan oleh timer yang sama (`SesiStore.tutupTidakAktif`), batas `last_active_at` <= sekarang - 6 jam; `last_active_at` diperbarui oleh aksi fasilitator, gabung (juga gabung ulang), dan suara — sambung socket saja tidak dihitung aktivitas, supaya layar yang dibiarkan terbuka tidak menahan sesi selamanya — risiko bila salah: fasilitator yang hanya memandangi layar selama 6 jam tanpa menekan apa pun kehilangan sesinya.
+- Keputusan: peserta yang bergabung sesudah voting suatu tahap dikunci tidak dihitung "tidak menjawab" untuk tahap itu, memakai tabel baru `stage_lock(session_id, stage_index, locked_at)` yang ditulis saat transisi ke `terkunci`, dibandingkan dengan `participant.joined_at` — `joined_at` saja tidak cukup karena waktu kunci tidak tersimpan — risiko bila salah: db lama tanpa catatan kunci menghitung semua peserta (perilaku lama) untuk tahap yang sudah terkunci. Migrasi: `create table if not exists`, aman untuk db lama.
+- Keputusan: socket fasilitator diperiksa ulang (`cekSesiAuth`) setiap menyiarkan `sesi:status`, `sesi:hasil`, dan `sesi:jumlah`; yang kodenya dicabut atau kedaluwarsa menerima `galat` `sesi_auth_habis` lalu diputus — risiko bila salah: satu kueri DB tambahan per siaran per socket fasilitator (diabaikan; siaran `sesi:jumlah` dibatasi 4 per detik).
+- Keputusan: `verifikasiKodeAkses` menjadi async (`crypto.scrypt` lewat `promisify`), tetap memeriksa semua baris tanpa berhenti dini dan tetap memakai `timingSafeEqual`; `buatKodeAkses` tetap memakai `scryptSync` karena hanya dipanggil CLI admin (sekali jalan, bukan jalur request) dan `src/cli/*` bukan bagian task ini — risiko bila salah: bila CLI kelak dipanggil dari dalam proses server, hashing itu memblokir event loop sebentar.
+- Keputusan: CSP ditambah `base-uri 'self'`, `object-src 'none'`, `frame-ancestors 'none'`, `form-action 'self'`; `upgrade-insecure-requests` tidak dipasang karena server melayani HTTP di LAN — risiko bila salah: tidak ada yang diketahui; semua aset memang satu origin.
+- Keputusan: tabel transisi mesin fase tidak mengubah kode store (semua transisi ilegal yang disebut review ternyata sudah ditolak); yang kurang adalah tesnya — risiko bila salah: tabel tes mengikuti pembacaan plan.md "Mesin fase"; bila plan berubah, tabel tes harus diubah bersama.
+
+### Perubahan skema dan kontrak
+
+- Tabel baru `stage_lock` (lihat di atas). Tidak ada kolom lama yang berubah.
+- Galat socket baru: `galat_server` (galat tak terduga di handler) dan pesan `connect_error` `skenario_tidak_tersedia: ...` saat handshake.
+- `pasangSocket(io, k, log?)` menerima log opsional (pino-kompatibel); `verifikasiKodeAkses` mengembalikan `Promise<number | null>`.
+
+### Tes baru
+
+- `apps/server/test/session.test.ts`: tabel mesin fase (12 keadaan x 9 aksi, hasil yang diharapkan menurut plan), tutup dua kali dan buka kembali sesi ditutup ilegal; `tutupTidakAktif` (5j59m terbuka, 6j ditutup, aktivitas memperpanjang, sesi tutup manual tidak diproses); `hasil` dan ekspor CSV/JSON tidak menghitung yang gabung sesudah kunci, serta kompatibilitas db tanpa catatan kunci.
+- `apps/server/test/auth.test.ts`: `verifikasiKodeAkses` async dan tidak memblokir event loop.
+- `apps/server/test/server.test.ts` (blok "T08b perbaikan review"): skenario sesi lama hilang (handshake ditolak, proses hidup, sesi lain tetap terkunci tepat waktu); galat tak terduga di handler socket; sesi tidak aktif ditutup timer dan `/api/join` menjawab `{ada:false, ditutup:true}`; kode dicabut lalu aksi fasil menghasilkan `sesi_auth_habis` dan socket diputus; peserta mengirim aksi fasil menghasilkan tepat `bukan_fasilitator`; peserta ke-61 menghasilkan `ruang_penuh`; burst 40 suara menghasilkan paling banyak 4 `sesi:jumlah` per detik dan angka terakhir tiba; socket fasil yang dicabut atau kedaluwarsa tidak menerima siaran; header CSP; filter `infoPembuka`.
