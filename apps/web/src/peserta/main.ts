@@ -109,7 +109,9 @@ function blokPilihan(st: StatusPeserta): HTMLElement {
     tombol.dataset.id = p.id;
     tombol.setAttribute("aria-pressed", String(st.pilihanSaya === p.id));
     if (st.pilihanSaya === p.id) tombol.classList.add("terpilih");
-    tombol.append(el("span", "kode", p.id), el("span", "", p.teks));
+    const isi = el("span", "isi-opsi", p.teks);
+    if (st.pilihanSaya === p.id) isi.append(el("span", "tanda-dipilih", TEKS.dipilih));
+    tombol.append(el("span", "kode", p.id), isi);
     tombol.addEventListener("click", () => pilih(st.tahapIndex, p.id));
     daftar.append(tombol);
   }
@@ -263,7 +265,7 @@ function isiLayarFase(st: StatusPeserta): void {
       app.append(blokRekomendasi(st), blokPanduan(st), blokDebrief(st), blokRingkasan());
       return;
     case "ditutup":
-      app.append(ket(), blokRingkasan());
+      app.append(el("h2", "", "Sesi sudah selesai"), el("p", "penutup", TEKS.penutup), blokRingkasan());
       return;
   }
 }
@@ -274,7 +276,7 @@ function render(): void {
   if (pesanKoneksi) app.append(el("p", "koneksi", pesanKoneksi));
   if (pesanGalat) app.append(el("p", "galat", pesanGalat));
   if (sesiSelesai) {
-    app.append(el("p", "info", TEKS.sesiSelesai), blokRingkasan());
+    app.append(el("h2", "", "Sesi sudah selesai"), el("p", "penutup", TEKS.penutup), blokRingkasan());
     return;
   }
   if (!status) {

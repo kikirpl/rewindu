@@ -80,3 +80,11 @@ test("T14 onboard F15: bagian yang baru dibuka di bawah lipatan diberi penunjuk 
   expect(teksBaruDibuka("rekomendasi")).toBeNull();
   expect(teksBaruDibuka("voting")).toBeNull();
 });
+
+test("T14 delight: penutup sesi tenang dan sopan, menegaskan kebiasaan membaca informasi resmi; tanpa emoji atau nuansa lomba", () => {
+  expect(TEKS.penutup).toMatch(/terima kasih/i);
+  expect(TEKS.penutup).toMatch(/informasi resmi/i);
+  expect(TEKS.penutup).not.toMatch(/\p{Extended_Pictographic}/u);
+  expect(TEKS.penutup).not.toMatch(/selamat|hebat|menang|skor|juara/i);
+  expect(TEKS.dipilih).toBe("Pilihanmu");
+});

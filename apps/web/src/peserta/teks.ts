@@ -23,6 +23,8 @@ export const TEKS = {
     "Sesudah itu, pilihan ruangan dibandingkan dengan rekomendasi resmi yang berlaku saat itu.",
   ],
   pratinjauPilihan: "Pilihan yang nanti bisa kamu pilih:",
+  dipilih: "Pilihanmu",
+  penutup: "Terima kasih sudah ikut berlatih. Satu kebiasaan yang bisa dibawa pulang: baca informasi resmi terbaru sebelum memutuskan.",
 } as const;
 
 /** Kalimat untuk live region (pembaca layar) saat fase berganti. Null: fase tanpa pengumuman. */

@@ -271,3 +271,13 @@ test("reveal terbaru di atas konteks tahap; nama lokasi tidak diulang bila sudah
   renderBawah(r2, { ...s, tahap: { ...s.tahap, tokoh: "Penambang pasir di Besuk Kobokan" } }, { jumlah: null, menunggu: false, onAksi: () => {}, onTutup: () => {} });
   expect(r2.querySelector(".tokoh")!.textContent).toMatch(/^Kamu: Penambang pasir di Besuk Kobokan, ±4,4 km \(dihitung aplikasi\) dari puncak$/);
 });
+
+test("T14 delight: panel sesi ditutup berterima kasih kepada fasilitator dan menyebut ekspor", () => {
+  const root = document.createElement("div");
+  renderPanel(root, status("ditutup"), null);
+  const t = root.textContent ?? "";
+  expect(t).toContain("Sesi ditutup");
+  expect(t).toMatch(/terima kasih/i);
+  expect(t).toMatch(/ekspor/i);
+  expect(t).not.toMatch(/\p{Extended_Pictographic}/u);
+});

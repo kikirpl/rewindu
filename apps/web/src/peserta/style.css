@@ -80,3 +80,8 @@ h3 { font-size: 1.125rem; line-height: 1.3; margin: 0 0 8px; color: var(--ungu-t
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* --- T14 delight: tanda pilihan sendiri dan penutup yang tenang --- */
+.isi-opsi { display: flex; flex-direction: column; gap: 6px; }
+.tanda-dipilih { align-self: flex-start; font-size: 0.8125rem; font-weight: 700; color: #fff; background: var(--ungu); border-radius: 999px; padding: 1px 10px; }
+.penutup { margin: 0; padding: 16px; border-radius: 12px; background: var(--ungu-muda); color: var(--ungu-pita); font-weight: 600; }

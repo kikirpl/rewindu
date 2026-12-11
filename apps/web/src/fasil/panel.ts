@@ -107,7 +107,10 @@ export function renderPanel(root: HTMLElement, s: StatusFasil, hasil: HasilSesi 
   const diTahap = !["lobi", "pembuka", "debrief", "ditutup"].includes(s.fase);
 
   if (s.fase === "ditutup") {
-    isi.push(el("h2", "judul-panel", "Sesi ditutup"), el("p", "", "Hasil masih bisa diekspor lewat tombol di bawah."));
+    isi.push(
+      el("h2", "judul-panel", "Sesi ditutup"),
+      el("p", "", "Terima kasih sudah memandu sesi ini. Hasil masih bisa diekspor lewat tombol di bawah (CSV atau JSON)."),
+    );
     root.replaceChildren(...isi);
     return;
   }
