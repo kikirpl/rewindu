@@ -73,7 +73,7 @@ input.kode:focus-visible { outline: 3px solid var(--ungu); outline-offset: 2px; 
 .peta .maplibregl-ctrl-attrib a { color: var(--tinta); }
 .lobi {
   position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: safe center;
-  background: rgba(246, 244, 249, 0.94); text-align: center; gap: 0.5rem; padding: 1.5rem 1rem; overflow-y: auto;
+  background: rgba(246, 244, 249, 0.97); text-align: center; gap: 0.5rem; padding: 1.5rem 1rem; overflow-y: auto;
 }
 .lobi { display: grid; grid-template-columns: auto minmax(0, 26rem); gap: 1.25rem 2.5rem; align-content: safe center; justify-content: center; align-items: center; text-align: left; }
 .lobi > .galat { grid-column: 1 / -1; max-width: 44rem; justify-self: center; text-align: center; }
@@ -85,7 +85,6 @@ input.kode:focus-visible { outline: 3px solid var(--ungu); outline-offset: 2px; 
 .lobi h2 { font-size: 1.8rem; line-height: 1.2; margin: 0; }
 .lobi .qr { background: #fff; border-radius: 10px; border: 1px solid var(--garis); width: min(360px, 32vh) !important; height: auto !important; flex-shrink: 0; }
 .kode-ruang { font-size: 3.6rem; font-weight: 800; letter-spacing: 0.2em; line-height: 1.1; margin: 0.2rem 0; font-variant-numeric: tabular-nums; color: var(--ungu-pita); }
-.url-gabung { font-size: 1.3rem; color: var(--tinta-2); margin: 0; }
 .jumlah-lobi { font-size: 1.5rem; font-variant-numeric: tabular-nums; margin: 0; }
 
 .panel { grid-area: panel; display: flex; flex-direction: column; min-height: 0; overflow-y: auto; background: var(--kertas); border-left: 1px solid var(--garis); padding: 1rem 1.25rem 1.5rem; gap: 1.5rem; }

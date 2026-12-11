@@ -280,7 +280,10 @@ function terimaStatus(s: StatusFasil): void {
   }
   render();
   if (faseBaru) {
-    elPanel.parentElement!.scrollTop = 0; // reveal baru ada di atas panel
+    // Reveal baru ada di atas panel; di fase panduan, lapis 2 yang baru dibuka ada di bawah lapis 1, jadi panel digulir ke sana.
+    const panel = elPanel.parentElement!;
+    const lapis2 = s.fase === "panduan" ? elPanel.querySelector<HTMLElement>(".bagian.panduan") : null;
+    panel.scrollTop = lapis2 ? Math.max(0, lapis2.offsetTop - panel.offsetTop - 16) : 0;
     tandaiTransisi(elPanel);
     tandaiTransisi(elBawah);
   }
