@@ -26,6 +26,8 @@ Wajib menurut Peraturan §6.5 dan Ketentuan Teknis §10.7. Perbarui tabel ini **
 
 Dependensi transitif MapLibre (semua open source, ISC/MIT/BSD/Apache-2.0): @mapbox/point-geometry, @mapbox/tiny-sdf, @mapbox/unitbezier, @mapbox/vector-tile, @mapbox/jsonlint-lines-primitives, @maplibre/geojson-vt, @maplibre/maplibre-gl-style-spec, @maplibre/mlt, @maplibre/vt-pbf, bidi-js, earcut, fflate, gl-matrix, json-stringify-pretty-compact, kdbush, minimist, murmurhash-js, pbf, potpack, protocol-buffers-schema, quickselect, tinyqueue, zustand (versi dan lisensi persis di `docs/tasks/T11-peta-3d-fasilitator.md`). Paket `@mapbox/*` adalah pustaka open source, bukan layanan Mapbox.
 
+Dependensi transitif runtime berlisensi BlueOak-1.0.0 (lisensi permisif yang disetujui OSI, setara MIT), ikut lewat `@fastify/static`: glob 14.0.9, minimatch 11.0.12, lru-cache 11.6.0, minipass 7.1.3, path-scurry 3.0.3, @isaacs/nonrecursive-glob-match 1.1.0.
+
 ## Alat pengembangan (tidak ikut runtime)
 
 | Nama | Versi | Sumber | Lisensi | Dipakai untuk |

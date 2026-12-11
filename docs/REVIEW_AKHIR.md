@@ -80,7 +80,7 @@ Tidak ada temuan Critical.
 | I-B | Rekomendasi tahap 0 tampil di fase pembuka sebelum voting bila tahap 0 bervoting; validator tidak melarang tahap 0 bervoting | `fasil/tampilan.ts:52-58`, `socket.ts:87`, `scenario/validator.ts` |
 | I-C | `sumber.url` yang bukan URL (mis. `""`, `esdm.go.id/x`) membuat refine melempar `TypeError`, sehingga validator, loader, dan daftar skenario fasilitator (semua skenario) gagal | `shared/src/scenario.ts:11`, `scenario/loader.ts:24`, `terbit.ts`, `routes/fasil.ts` |
 
-## Minor (ditunda)
+## Minor (dikerjakan sebelum pengumpulan: m1–m3 T06d, m6 dan m9 T11e, m4/m5/m7/m8 T04f, m10–m11 koordinator)
 
 | No | Temuan |
 |---|---|

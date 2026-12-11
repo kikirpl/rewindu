@@ -1,7 +1,7 @@
 # Implementation Plan: Rewindu
 
 **Branch**: `001-replay-erupsi` | **Tanggal**: 2026-12-10 | **Spec**: `specs/001-replay-erupsi/spec.md`
-**Konstitusi**: `.specify/memory/constitution.md` v1.0.0
+**Konstitusi**: `.specify/memory/constitution.md` v1.2.0
 
 ## Ringkasan
 

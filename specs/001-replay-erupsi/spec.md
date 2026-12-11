@@ -3,7 +3,7 @@
 **Feature branch**: `001-replay-erupsi`
 **Dibuat**: 2026-12-10
 **Status**: Draf, menunggu persetujuan tim
-**Konstitusi**: `.specify/memory/constitution.md` v1.0.0
+**Konstitusi**: `.specify/memory/constitution.md` v1.2.0
 
 **Input (kata-kata tim)**: "Kami membuat platform edukasi kesiapsiagaan bencana gunung api. Platform ini merekonstruksi erupsi yang pernah terjadi di Indonesia menjadi simulasi 3D interaktif dari data historis API MAGMA Indonesia, dan bisa diperluas ke gunung api serta kejadian lain. Contohnya erupsi Semeru Desember 2021: pengguna memutar ulang kejadian itu tahap demi tahap sesuai catatan resmi, mulai dari aktivitas kegempaan, kolom abu, awan panas, dan zona bahaya, sampai dusun yang masuk zona. Di setiap tahap simulasi berhenti, lalu peserta (warga, siswa, perangkat desa, atau BPBD) memilih tindakan lewat ponsel masing-masing. Setelah semua memilih, fasilitator membuka rekomendasi resmi PVMBG yang berlaku saat itu beserta panduan kesiapsiagaan, dan peserta membahas bedanya dengan pilihan mereka. [...] Semua data tampil apa adanya dari sumber resmi beserta waktu terbitnya. Aplikasi ini tidak memprakirakan status gunung api dan bukan kanal peringatan resmi PVMBG." Tambahan 10 Des: "simpelnya kayak reka ulang erupsi beneran, tapi interaktif [...] jatuhnya kayak Kahoot."
 
