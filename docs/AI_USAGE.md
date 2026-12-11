@@ -33,3 +33,6 @@ Wajib menurut Ketentuan Teknis §9. Tim bertanggung jawab penuh atas seluruh kod
 | Penjelasan T10 | Claude Code, subagent Haiku 5.5 | `docs/tasks/T10-halaman-peserta.md` untuk anggota tim dan juri |
 | T10b Perbaikan halaman peserta | Claude Code, subagent Sonnet 5.5 | Banner di setiap layar, label jenis waktu, pesan sesi selesai, tombol nonaktif saat waktu habis, kontrak `/api/join` beserta tes |
 | T11b Layar fasilitator 3D | Claude Code, subagent Opus 5.5 | Layar fasilitator (peta MapLibre, panel, alur sesi), logika tampilan per fase, perubahan kecil server beserta tes; smoke test Playwright |
+| Review akhir | Claude Code, subagent Opus 5.5 | `docs/REVIEW_AKHIR.md`: review seluruh kode, uji mutasi dan probe di salinan |
+| T04e Token dan salinan db | Claude Code, subagent Sonnet 5.5 | Perintah `db:salin-tanpa-token`, status setelah token kedaluwarsa, penjaga login atomik, override `ws` beserta tes |
+| T05d Validator tambahan | Claude Code, subagent Sonnet 5.5 | Aturan validator tambahan dari review beserta tes |

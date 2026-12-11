@@ -13,6 +13,8 @@ Hanya koordinator yang mengubah berkas ini, di `main`, setelah setiap merge. For
 | T03b SQLite bawaan Node | selesai (`c72e235..bfed427`, +1 tes db; main 90 tes) | Claude Code, subagent Sonnet. better-sqlite3 diganti `node:sqlite`; TDD nyata (tes DatabaseSync terlihat gagal dulu) |
 | T04 Klien MAGMA | langkah 1–5 selesai (`8070ee2..09d687f` + T04b `134bed9` + T04c `0a6340d` + T04d `b783346`, 39 tes magma/snapshot; main 108 tes); langkah 6–7 selesai 11 Des (VAR 149, VEN 21, VONA 0, siaran pers 0; GO Semeru 2021); langkah 6–7 menunggu ketua tim | Claude Code, subagent Sonnet. Tes ditulis setelah implementasi; koordinator menguji 6 mutasi (penjaga 60 menit, 401 tanpa login ulang, jeda 1 s, Retry-After, secret di log, login gagal dicatat) dan semuanya tertangkap tes |
 | T05 Validator | selesai (`8070ee2..540ca96` + T05b `981e79a` + T05c `045ab4c`, 34 tes skenario; main 123 tes) | Claude Code, subagent Sonnet. Belum direview; masuk review akhir |
+| T04e Token dan salinan db | selesai (`691a689..fc56e85`, +8 tes server) | Claude Code, subagent Sonnet. Review I-2, I-3, Minor 1, Minor 10. TDD nyata (5 tes terlihat gagal dulu) |
+| T05d Validator tambahan | selesai (`8d3a1f4..b20a95b`, +1 tes shared, +12 tes server; main 213 tes) | Claude Code, subagent Sonnet. Review Minor 2, 3. TDD nyata (10 tes terlihat gagal dulu) |
 | T06 Mesin sesi | selesai (`8070ee2..2099f7c`, 15 tes sesi; main 58 tes) | Claude Code, subagent Sonnet. Tes ditulis setelah implementasi; koordinator menguji 6 mutasi (fase voting, tahap salah, ruang penuh, opsi tak dikenal, ganti suara, waktu habis) dan semuanya tertangkap tes. Belum direview; masuk review akhir |
 | T07 Akses fasilitator | selesai (`8070ee2..fed8d72`, 6 tes auth; main 24 tes) | Claude Code, subagent Sonnet. Belum direview; masuk review akhir |
 | T08 Server realtime | selesai (`2166408..47892c5`, merge `63a5113`, 22 tes server; main 149 tes) | Claude Code, subagent Sonnet. TDD nyata (tes integrasi terlihat gagal dulu, commit `wip:`). Belum direview; masuk review akhir |
@@ -25,7 +27,7 @@ Hanya koordinator yang mengubah berkas ini, di `main`, setelah setiap merge. For
 | T13 Kepatuhan | belum | |
 | Review akhir | belum | `peninjau-opus` |
 
-Total tes saat ini: 192 lulus (shared 13, server 130, web 43, tools 6) (`npm test`).
+Total tes saat ini: 213 lulus (shared 14, server 150, web 43, tools 6) (`npm test`).
 
 ## Keputusan
 
@@ -110,3 +112,6 @@ Total tes saat ini: 192 lulus (shared 13, server 130, web 43, tools 6) (`npm tes
 - Catatan (T11b): panel "Status gunung saat ini" menampilkan semua field record apa adanya karena nama field `/v2/volcano/list` belum dipastikan; pesan CSP `allowsEval` di konsol berasal dari probe zod (tidak berdampak); belum ada: jumlah peserta per peran di lobi, rekap semua tahap di debrief (diganti ekspor).
 - Review akhir (peninjau-opus, Opus 5.5) selesai pada `3c4d237`: 0 Critical, 5 Important, 18 Minor; rincian dan pembagian perbaikan di `docs/REVIEW_AKHIR.md`. Perbaikan dikirim sebagai task kecil paralel: T08b (server/sesi: I-1, I-4, I-5, Minor 5, 6, 9, 15, 16), T04e (MAGMA/data: I-2, I-3, Minor 1, 10), T05d (validator: Minor 2, 3), T11c (web: Minor 4, 8, 11–14).
 - Keputusan (koordinator, dari review Minor 7): tidak ada batas jumlah koneksi socket per IP — alasan: 60 ponsel bisa berbagi satu IP hotspot (Review Focus 1), dipakai di LAN tertutup — risiko: satu skrip bisa memenuhi ruang 60 peserta; fasilitator bisa membuat sesi baru.
+- Keputusan (T04e): perintah `db:salin-tanpa-token <tujuan>` (`VACUUM INTO`, lalu `token`/`expired_at` dikosongkan, WAL di-checkpoint dan `VACUUM` ulang; tes memeriksa byte berkas) — hanya salinan ini yang boleh dibagikan ke anggota tim (`docs/PANDUAN_DATA_MAGMA.md`, `plan.md`); salinan mempertahankan `tidak_aktif` dan `last_login_at` — alasan: Prinsip V; mereset `tidak_aktif` bisa memicu login di laptop penerima — risiko: belum dijalankan pada `data/app.db` sungguhan.
+- Keputusan (T04e): `tokenMasihBerlaku(expiredAt, now)` dipakai bersama `TokenManager` dan `ambilStatusTerkini`; `pembaruanTersedia` false setelah token tersimpan kedaluwarsa walau `.env` terisi (tanpa login, tanpa memanggil MAGMA); reservasi `last_login_at` ditulis sebelum `login()` dan satu promise login dibagi untuk panggilan paralel (tes: 3 `client.get` paralel → 1 login); `overrides` `engine.io-client` → `ws ^8.23.2`, `npm audit --omit=dev` 0 temuan — risiko: tidak ada.
+- Keputusan (T05d): `sumber.url` hanya http/https (skema shared); validator menolak id pilihan ganda (termasuk di `pilihanPerPeran`), id butir ganda **di seluruh skenario**, kunci `pilihanPerPeran` di luar enum `Peran`, id `pilihanPerPeran` yang tidak ada di `pilihan`, `zonaWaktu` selain Asia/Jakarta|Pontianak|Makassar|Jayapura, `debrief.lapisan` di luar `lapisanPeta`, dan `waktuKejadian` > `diketahuiPada` — risiko: tim konten T09 harus memberi id berbeda untuk butir serupa di dua tahap. Catatan aturan untuk T09 ada di `docs/tasks/T05-validator-skenario.md`.
