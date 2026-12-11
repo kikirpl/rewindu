@@ -1,6 +1,7 @@
 // Pembangun DOM panel fasilitator. Semua teks dari server/skenario lewat `aturTeks` (textContent),
 // tidak pernah innerHTML. Apa yang boleh tampil per fase ditentukan `bolehTampil` (tampilan.ts).
 
+import { labelTahap } from "../shared-ui/label-tahap.js";
 import { formatWaktu, type AksiFasil, type Butir } from "@rewindu/shared";
 import { aturTeks } from "../shared-ui/dom.js";
 import { labelLapisan, lapisanAktif } from "./gaya-peta.js";
@@ -103,7 +104,7 @@ export function renderPanel(root: HTMLElement, s: StatusFasil, hasil: HasilSesi 
   else if (s.fase === "pembuka") isi.push(el("h2", "judul-panel", `Pembuka · ${s.gunung.nama}, ${s.tanggalKejadian}`));
   else if (s.fase === "debrief") isi.push(el("h2", "judul-panel", "Debrief"));
   else {
-    isi.push(el("h2", "judul-panel", `Tahap ${s.tahapIndex + 1}/${s.jumlahTahap} · ${s.tahap.judul}`));
+    isi.push(el("h2", "judul-panel", `${labelTahap(s.tahapIndex, s.jumlahTahap)} · ${s.tahap.judul}`));
     isi.push(el("p", "waktu-tahap", formatWaktu(s.tahap.waktu, z)));
   }
 
