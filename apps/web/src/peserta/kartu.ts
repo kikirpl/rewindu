@@ -2,6 +2,7 @@ import type { Butir } from "@rewindu/shared";
 import { aturTeks } from "../shared-ui/dom.js";
 import { tautanAman } from "../shared-ui/tautan.js";
 import { teksWaktuButir } from "../shared-ui/waktu-butir.js";
+import { TEKS } from "./teks.js";
 
 const LABEL_JENIS_BUTIR: Record<Butir["jenis"], string> = {
   peristiwa: "Peristiwa",
@@ -26,7 +27,7 @@ export function kartuButir(b: Butir, zona: string): HTMLElement {
   kartu.append(el("p", "meta", teksWaktuButir(b, zona)));
   if (b.diolah) kartu.append(el("p", "meta", `Diolah: ${b.diolah}`));
   if (b.sumber.url && tautanAman(b.sumber.url)) {
-    const tautan = el("a", "sumber", "Buka sumber resmi");
+    const tautan = el("a", "sumber", TEKS.bukaSumber);
     tautan.href = b.sumber.url;
     tautan.target = "_blank";
     tautan.rel = "noopener noreferrer";

@@ -31,7 +31,7 @@ export function kartuButir(b: Butir, zona: string): HTMLElement {
   k.append(el("p", "waktu", teksWaktuButir(b, zona)));
   if (b.diolah) k.append(el("p", "diolah", `Diolah: ${b.diolah}`));
   if (b.sumber.url && tautanAman(b.sumber.url)) {
-    const a = el("a", "tautan", "Buka sumber");
+    const a = el("a", "tautan", "Buka sumber resmi");
     a.href = b.sumber.url;
     a.target = "_blank";
     a.rel = "noopener noreferrer";
@@ -143,8 +143,8 @@ export function renderPanel(root: HTMLElement, s: StatusFasil, hasil: HasilSesi 
     if (boleh.hasil && hasil) isi.push(blokHasil(barisHasil(hasil, s.tahap.pilihan)));
     // T14 F3: yang baru di tahap ini (peristiwa, info) sebelum status pembuka yang sama di setiap tahap.
     if (diTahap) {
-      isi.push(bagian("PERISTIWA", "peristiwa", s.konten.peristiwa, z, "Tidak ada peristiwa tercatat sampai jam ini."));
-      isi.push(bagian("INFO SAAT ITU", "info", s.konten.info, z, "Tidak ada info tambahan pada jam ini."));
+      isi.push(bagian("Peristiwa sampai jam ini", "peristiwa", s.konten.peristiwa, z, "Tidak ada peristiwa tercatat sampai jam ini."));
+      isi.push(bagian("Info saat itu", "info", s.konten.info, z, "Tidak ada info tambahan pada jam ini."));
     }
     isi.push(bagian("Status saat itu (dari pembuka)", "status-saat-itu", s.infoPembuka, z, "Belum ada butir status di tahap pembuka."));
   }

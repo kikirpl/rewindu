@@ -17,9 +17,10 @@ export type KeputusanKoneksi = { selesai: boolean; teks: string };
 export function keputusanGalatKoneksi(pesan: string): KeputusanKoneksi {
   if (/sudah ditutup/i.test(pesan)) return { selesai: true, teks: "Sesi sudah selesai." };
   if (/tidak valid|tidak dikenal/i.test(pesan)) {
-    return { selesai: false, teks: "Tidak bisa masuk ke sesi ini. Pindai ulang QR dari layar fasilitator." };
+    return { selesai: false, teks: "Tidak bisa masuk ke sesi ini. Pindai ulang QR di layar depan." };
   }
-  return { selesai: false, teks: "Koneksi terputus, mencoba lagi…" };
+  // Suara yang sudah diterima server tersimpan di basis data, jadi kalimat "tetap tersimpan" benar.
+  return { selesai: false, teks: "Koneksi terputus. Pilihan yang sudah terkirim tetap tersimpan. Menyambung lagi…" };
 }
 
 export type RiwayatTahap = { tahap: number; judul: string; pilihan: string | null; rekomendasi: Butir | null };

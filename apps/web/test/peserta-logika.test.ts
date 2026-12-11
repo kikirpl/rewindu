@@ -21,10 +21,12 @@ test("keputusanGalatKoneksi: sesi sudah ditutup menampilkan layar 'Sesi sudah se
 });
 
 test("keputusanGalatKoneksi: galat koneksi lain tetap terlihat, tidak diam di layar lama (Minor 8)", () => {
-  expect(keputusanGalatKoneksi("xhr poll error")).toEqual({ selesai: false, teks: "Koneksi terputus, mencoba lagi…" });
-  expect(keputusanGalatKoneksi("websocket error")).toEqual({ selesai: false, teks: "Koneksi terputus, mencoba lagi…" });
+  // T14 F20: pesan koneksi menenangkan (pilihan yang sudah terkirim tetap tersimpan di server) dan menyebut langkahnya.
+  const putus = "Koneksi terputus. Pilihan yang sudah terkirim tetap tersimpan. Menyambung lagi…";
+  expect(keputusanGalatKoneksi("xhr poll error")).toEqual({ selesai: false, teks: putus });
+  expect(keputusanGalatKoneksi("websocket error")).toEqual({ selesai: false, teks: putus });
   expect(keputusanGalatKoneksi("Handshake peserta tidak valid")).toEqual({
-    selesai: false, teks: "Tidak bisa masuk ke sesi ini. Pindai ulang QR dari layar fasilitator.",
+    selesai: false, teks: "Tidak bisa masuk ke sesi ini. Pindai ulang QR di layar depan.",
   });
   expect(keputusanGalatKoneksi("Peran tidak dikenal").selesai).toBe(false);
 });

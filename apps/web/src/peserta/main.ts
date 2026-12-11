@@ -11,6 +11,7 @@ import { kartuButir } from "./kartu.js";
 import { tautanAman } from "../shared-ui/tautan.js";
 import { barisRingkasan, bisaPilih, keputusanGalatKoneksi } from "./logika.js";
 import { buatDeviceId } from "../shared-ui/device-id.js";
+import { TEKS, teksFase, teksGalatAwal, teksPeranSaya, teksPilihanSaya, teksSisaWaktu, teksTokoh } from "./teks.js";
 import "./style.css";
 
 /** Bentuk `sesi:status` untuk peserta (lihat server `statusPeserta`, plan.md Socket.IO). */
@@ -46,7 +47,7 @@ let socket: Socket | null = null;
 let status: StatusPeserta | null = null;
 /** true sejak klik sampai `sesi:status` atau `galat` berikutnya (batas 5 event/detik). */
 let menunggu = false;
-let pesanAwal = "Menyambungkan ke sesi…";
+let pesanAwal: string = TEKS.menyambung;
 let pesanKoneksi = "";
 let pesanGalat = "";
 /** Sesi sudah ditutup (dari `/api/join` atau galat handshake): layar "Sesi sudah selesai." walau status lama ada. */
@@ -74,10 +75,6 @@ function kodeDariPath(path: string): string | null {
   return POLA_KODE.test(kode) ? kode : null;
 }
 
-function formatSisa(detik: number): string {
-  return `${Math.floor(detik / 60)}:${String(detik % 60).padStart(2, "0")}`;
-}
-
 function sisaDetik(batas: string | null): number | null {
   if (!batas) return null;
   return Math.max(0, Math.ceil((Date.parse(batas) - Date.now()) / 1000));
@@ -87,15 +84,11 @@ function blokTahap(st: StatusPeserta): HTMLElement {
   const blok = el("section", "tahap");
   blok.append(el("h2", "judul", `${labelTahap(st.tahapIndex)} · ${st.judul ?? ""}`));
   if (st.waktuTahap) blok.append(el("p", "waktu", formatWaktu(st.waktuTahap, st.zonaWaktu)));
-  blok.append(el("p", "kamu", `Kamu: ${st.tokoh ?? ""} di ${st.lokasiNama ?? ""}`));
+  const siapa = teksTokoh(st.tokoh, st.lokasiNama);
+  if (siapa.tokoh) blok.append(el("p", "kamu", siapa.tokoh));
+  if (siapa.lokasi) blok.append(el("p", "lokasi", siapa.lokasi));
   if (st.pertanyaan) blok.append(el("p", "pertanyaan", st.pertanyaan));
   return blok;
-}
-
-function teksPilihanSaya(st: StatusPeserta): string {
-  if (!st.pilihanSaya) return "Kamu tidak menjawab tahap ini.";
-  const p = st.pilihan.find((x) => x.id === st.pilihanSaya);
-  return `Pilihan kamu: ${st.pilihanSaya}. ${p?.teks ?? ""}`;
 }
 
 function blokPilihan(st: StatusPeserta): HTMLElement {
@@ -115,9 +108,9 @@ function blokPilihan(st: StatusPeserta): HTMLElement {
 
 function blokRekomendasi(st: StatusPeserta): HTMLElement {
   const blok = el("section", "rekomendasi");
-  blok.append(el("h3", "", "Rekomendasi resmi yang berlaku pada jam ini"));
+  blok.append(el("h3", "", TEKS.judulRekomendasi));
   if (!st.rekomendasi) {
-    blok.append(el("p", "", "Belum ada rekomendasi tercatat untuk jam ini."));
+    blok.append(el("p", "", TEKS.rekomendasiKosong));
   } else {
     blok.append(kartuButir(st.rekomendasi, st.zonaWaktu));
   }
@@ -126,9 +119,9 @@ function blokRekomendasi(st: StatusPeserta): HTMLElement {
 
 function blokPanduan(st: StatusPeserta): HTMLElement {
   const blok = el("section", "panduan");
-  blok.append(el("h3", "", "Kewenangan dan panduan kesiapsiagaan"));
+  blok.append(el("h3", "", TEKS.judulPanduan));
   if (!st.panduan || st.panduan.length === 0) {
-    blok.append(el("p", "", "Belum ada panduan untuk tahap ini."));
+    blok.append(el("p", "", TEKS.panduanKosong));
   }
   for (const b of st.panduan ?? []) blok.append(kartuButir(b, st.zonaWaktu));
   return blok;
@@ -136,7 +129,7 @@ function blokPanduan(st: StatusPeserta): HTMLElement {
 
 function blokDebrief(st: StatusPeserta): HTMLElement {
   const blok = el("section", "debrief");
-  blok.append(el("h3", "", "Yang terbit kemudian dan pertanyaan diskusi"));
+  blok.append(el("h3", "", TEKS.judulDebrief));
   for (const b of st.debrief?.butir ?? []) blok.append(kartuButir(b, st.zonaWaktu));
   const daftar = el("ol", "diskusi");
   for (const q of st.debrief?.pertanyaanDiskusi ?? []) daftar.append(el("li", "", q));
@@ -147,20 +140,20 @@ function blokDebrief(st: StatusPeserta): HTMLElement {
 /** Ringkasan akhir (flow P9): pilihan vs rekomendasi resmi per tahap, dengan tautan sumber resmi. */
 function blokRingkasan(): HTMLElement {
   const blok = el("section", "ringkasan");
-  blok.append(el("h3", "", "Ringkasan pilihanmu"));
+  blok.append(el("h3", "", TEKS.judulRingkasan));
   const baris = barisRingkasan([...riwayat.entries()].map(([tahap, r]) => ({ tahap, ...r })));
   if (baris.length === 0) {
-    blok.append(el("p", "", "Belum ada tahap yang tercatat di halaman ini."));
+    blok.append(el("p", "", TEKS.ringkasanKosong));
     return blok;
   }
   const daftar = el("ol");
   for (const r of baris) {
     const item = el("li", "", `${labelTahap(r.tahap)} · ${r.judul}`);
-    item.append(el("p", "", r.pilihan ?? "Kamu tidak menjawab tahap ini."));
+    item.append(el("p", "", r.pilihan ?? teksPilihanSaya(null, [])));
     if (r.rekomendasi) {
       item.append(el("p", "meta", `Rekomendasi resmi: ${r.rekomendasi.teks} (${r.rekomendasi.lembaga})`));
       if (r.rekomendasi.url) {
-        const tautan = el("a", "sumber", "Buka sumber resmi");
+        const tautan = el("a", "sumber", TEKS.bukaSumber);
         tautan.href = r.rekomendasi.url;
         tautan.target = "_blank";
         tautan.rel = "noopener noreferrer";
@@ -175,8 +168,8 @@ function blokRingkasan(): HTMLElement {
 
 function blokPilihPeran(): HTMLElement {
   const blok = el("section", "peran");
-  blok.append(el("h2", "", "Pilih peranmu"));
-  blok.append(el("p", "", "Tanpa nama atau data pribadi. Pilihanmu dipakai untuk memecah hasil per peran."));
+  blok.append(el("h2", "", TEKS.pilihPeranJudul));
+  blok.append(el("p", "", TEKS.pilihPeranPenjelas));
   const daftar = el("div", "pilihan");
   for (const peran of Object.keys(LABEL_PERAN) as Peran[]) {
     const tombol = el("button", "opsi", LABEL_PERAN[peran]);
@@ -190,39 +183,39 @@ function blokPilihPeran(): HTMLElement {
 }
 
 function isiLayarFase(st: StatusPeserta): void {
+  const ket = (fase = st.fase) => el("p", "info", teksFase(fase, st.pilihanSaya !== null) ?? "");
+  const pilihanSaya = () => el("p", "info", teksPilihanSaya(st.pilihanSaya, st.pilihan));
   switch (st.fase) {
     case "lobi":
     case "pembuka":
-      app.append(el("p", "info", "Menunggu fasilitator memulai sesi."));
+      app.append(ket());
       return;
     case "pengantar":
-      app.append(blokTahap(st), el("p", "info", "Fasilitator sedang membacakan tahap ini. Pilihan dibuka sebentar lagi."));
+      app.append(blokTahap(st), ket());
       return;
     case "voting": {
       app.append(blokTahap(st));
       elTimer = el("p", "timer");
       const sisa = sisaDetik(st.batasWaktu);
-      aturTeks(elTimer, sisa === null ? "" : `Sisa waktu ${formatSisa(sisa)}`);
-      app.append(elTimer, blokPilihan(st));
+      aturTeks(elTimer, sisa === null ? "" : teksSisaWaktu(sisa));
+      app.append(elTimer, el("p", "petunjuk", teksFase("voting", st.pilihanSaya !== null) ?? ""), blokPilihan(st));
       return;
     }
     case "terkunci":
-      app.append(blokTahap(st), el("p", "info", teksPilihanSaya(st)), el("p", "info", "Pilihan dikunci. Menunggu fasilitator."));
-      return;
     case "hasil":
-      app.append(blokTahap(st), el("p", "info", teksPilihanSaya(st)), el("p", "info", "Hasil sedang dibuka di layar fasilitator."));
+      app.append(blokTahap(st), pilihanSaya(), ket());
       return;
     case "rekomendasi":
-      app.append(blokTahap(st), el("p", "info", teksPilihanSaya(st)), blokRekomendasi(st));
+      app.append(blokTahap(st), pilihanSaya(), blokRekomendasi(st));
       return;
     case "panduan":
-      app.append(blokTahap(st), el("p", "info", teksPilihanSaya(st)), blokRekomendasi(st), blokPanduan(st));
+      app.append(blokTahap(st), pilihanSaya(), blokRekomendasi(st), blokPanduan(st));
       return;
     case "debrief":
       app.append(blokRekomendasi(st), blokPanduan(st), blokDebrief(st), blokRingkasan());
       return;
     case "ditutup":
-      app.append(el("p", "info", "Sesi sudah selesai. Terima kasih sudah ikut."), blokRingkasan());
+      app.append(ket(), blokRingkasan());
       return;
   }
 }
@@ -233,7 +226,7 @@ function render(): void {
   if (pesanKoneksi) app.append(el("p", "koneksi", pesanKoneksi));
   if (pesanGalat) app.append(el("p", "galat", pesanGalat));
   if (sesiSelesai) {
-    app.append(el("p", "info", "Sesi sudah selesai."), blokRingkasan());
+    app.append(el("p", "info", TEKS.sesiSelesai), blokRingkasan());
     return;
   }
   if (!status) {
@@ -242,7 +235,7 @@ function render(): void {
   }
   app.append(el("p", "ruang", `Ruang ${kodeRuang}`));
   if (status.fase === "ditutup" || status.peran) {
-    if (status.peran) app.append(el("p", "peran-saya", `Kamu: ${LABEL_PERAN[status.peran]}`));
+    if (status.peran) app.append(el("p", "peran-saya", teksPeranSaya(LABEL_PERAN[status.peran])));
     isiLayarFase(status);
   } else {
     app.append(blokPilihPeran());
@@ -275,9 +268,7 @@ function terimaStatus(st: StatusPeserta): void {
   if (st.judul) {
     riwayat.set(st.tahapIndex, {
       judul: st.judul,
-      pilihan: st.pilihanSaya
-        ? `${st.pilihanSaya}. ${st.pilihan.find((x) => x.id === st.pilihanSaya)?.teks ?? ""}`
-        : null,
+      pilihan: st.pilihanSaya ? teksPilihanSaya(st.pilihanSaya, st.pilihan) : null,
       rekomendasi: st.rekomendasi ?? riwayat.get(st.tahapIndex)?.rekomendasi ?? null,
     });
   }
@@ -329,7 +320,7 @@ function sambung(kode: string): void {
 async function mulai(): Promise<void> {
   const kode = kodeDariPath(location.pathname);
   if (!kode) {
-    pesanAwal = "Kode ruang tidak valid. Pindai ulang QR dari layar fasilitator.";
+    pesanAwal = teksGalatAwal("kode_tidak_valid");
     render();
     return;
   }
@@ -337,20 +328,20 @@ async function mulai(): Promise<void> {
   try {
     const res = await fetch(`/api/join/${kode}`);
     if (res.status === 429) {
-      pesanAwal = "Server sedang sibuk. Coba lagi sebentar.";
+      pesanAwal = teksGalatAwal("sibuk");
       render();
       return;
     }
     const data = (await res.json()) as { ada?: unknown; ditutup?: unknown; tanggalKejadian?: unknown };
     if (data.ada !== true) {
       if (data.ditutup === true) sesiSelesai = true;
-      else pesanAwal = "Kode ruang tidak ditemukan.";
+      else pesanAwal = teksGalatAwal("tidak_ditemukan", kode);
       render();
       return;
     }
     if (typeof data.tanggalKejadian === "string") pasangBanner(banner, data.tanggalKejadian);
   } catch {
-    pesanAwal = "Tidak bisa menghubungi server. Pastikan ponselmu tersambung ke Wi-Fi atau hotspot yang sama dengan laptop fasilitator.";
+    pesanAwal = teksGalatAwal("tak_terjangkau");
     render();
     return;
   }
@@ -365,7 +356,7 @@ setInterval(() => {
   if (sisa === 0 && !bisaPilih(status.fase, status.batasWaktu, Date.now(), false)) {
     for (const t of app.querySelectorAll<HTMLButtonElement>(".pilihan .opsi")) t.disabled = true;
   }
-  aturTeks(elTimer, sisa > 0 ? `Sisa waktu ${formatSisa(sisa)}` : "Waktu habis, menunggu fasilitator");
+  aturTeks(elTimer, teksSisaWaktu(sisa));
 }, 1000);
 
 pasangBanner(banner);

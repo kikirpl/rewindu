@@ -90,16 +90,19 @@ function layarLogin(pesan = ""): void {
   layarAwal.hidden = false;
   const form = el("form", "kartu-awal");
   form.append(el("h1", "", "Rewindu · Layar fasilitator"));
-  form.append(el("p", "", "Masukkan kode akses fasilitator dari admin."));
+  form.append(el("p", "subjudul", "Putar ulang erupsi, latih keputusan."));
+  // Label terlihat (bukan hanya aria-label), terhubung ke isian lewat for/id.
+  const label = el("label", "label-kode", "Kode akses fasilitator (dari admin)");
+  label.htmlFor = "kode-akses";
   const input = el("input", "kode");
+  input.id = "kode-akses";
   input.name = "kode";
   input.autocomplete = "off";
   input.maxLength = 64;
   input.required = true;
-  input.setAttribute("aria-label", "Kode akses fasilitator");
   const tombol = el("button", "aksi utama", "Masuk");
   tombol.type = "submit";
-  form.append(input, tombol);
+  form.append(label, input, tombol);
   if (pesan) form.append(el("p", "galat", pesan));
   form.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -144,7 +147,7 @@ async function layarPilih(): Promise<void> {
     lanjut.addEventListener("click", () => sambung(lama.sessionId));
     kartu.append(lanjut);
   }
-  if (daftar.length === 0) kartu.append(el("p", "kosong", "Belum ada skenario terbit. Admin menjalankan `npm run admin -- publish`."));
+  if (daftar.length === 0) kartu.append(el("p", "kosong", "Belum ada skenario yang diterbitkan. Minta admin menjalankan `npm run admin -- publish`, lalu muat ulang halaman ini."));
   for (const s of daftar) {
     const t = el("button", "aksi utama", `Buat sesi baru: ${s.gunung}, ${s.tanggalKejadian} (${s.jumlahTahap} tahap)`);
     t.type = "button";
