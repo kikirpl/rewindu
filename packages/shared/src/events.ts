@@ -12,6 +12,16 @@ export const LABEL_PERAN: Record<Peran, string> = {
   lainnya: "Lainnya",
 };
 
+/** Prinsip VII: peran dengan peserta kurang dari ambang ini digabung ke kelompok "Peran lain" di hasil dan ekspor. */
+export const AMBANG_PERAN_MINIMAL = 3;
+export const PERAN_LAIN = "peran_lain" as const;
+export type KelompokHasil = Peran | typeof PERAN_LAIN;
+export const LABEL_KELOMPOK: Record<KelompokHasil, string> = { ...LABEL_PERAN, [PERAN_LAIN]: "Peran lain" };
+/** Hitungan per kelompok: hanya peran yang tampil (>= ambang) dan, bila ada peran yang digabung, `peran_lain`. */
+export type HitunganKelompok = Partial<Record<KelompokHasil, number>>;
+/** Muatan `sesi:hasil` ke fasilitator (sudah digabung di server). */
+export type HasilSesi = { perPilihan: Record<string, HitunganKelompok>; tidakMenjawab: HitunganKelompok };
+
 export const Fase = z.enum([
   "lobi", "pembuka", "pengantar", "voting", "terkunci",
   "hasil", "rekomendasi", "panduan", "debrief", "ditutup",

@@ -1,4 +1,4 @@
-import { LABEL_PERAN, Peran as PeranSchema } from "@rewindu/shared";
+import { LABEL_KELOMPOK, type KelompokHasil } from "@rewindu/shared";
 import type { SesiStore } from "./store.js";
 
 type Baris = { tahap: number; judul: string; pilihan: string; teks_pilihan: string; peran: string; jumlah: number };
@@ -8,17 +8,17 @@ function kumpulBaris(store: SesiStore, sessionId: string): Baris[] {
   const baris: Baris[] = [];
   skenario.tahap.forEach((t, i) => {
     if (!t.pertanyaan) return;
-    const h = store.hasil(sessionId, i);
+    const h = store.hasilAman(sessionId, i); // sudah menggabungkan peran kecil (Prinsip VII)
     const teks = new Map<string, string>();
     for (const o of t.pilihan ?? []) teks.set(o.id, o.teks);
     for (const d of Object.values(t.pilihanPerPeran ?? {})) for (const o of d) if (!teks.has(o.id)) teks.set(o.id, o.teks);
     for (const [id, perPeran] of Object.entries(h.perPilihan)) {
-      for (const peran of PeranSchema.options) {
-        baris.push({ tahap: i + 1, judul: t.judul, pilihan: id, teks_pilihan: teks.get(id) ?? "", peran: LABEL_PERAN[peran], jumlah: perPeran[peran] });
+      for (const [peran, jumlah] of Object.entries(perPeran) as [KelompokHasil, number][]) {
+        baris.push({ tahap: i + 1, judul: t.judul, pilihan: id, teks_pilihan: teks.get(id) ?? "", peran: LABEL_KELOMPOK[peran], jumlah });
       }
     }
-    for (const peran of PeranSchema.options) {
-      baris.push({ tahap: i + 1, judul: t.judul, pilihan: "-", teks_pilihan: "Tidak menjawab", peran: LABEL_PERAN[peran], jumlah: h.tidakMenjawab[peran] });
+    for (const [peran, jumlah] of Object.entries(h.tidakMenjawab) as [KelompokHasil, number][]) {
+      baris.push({ tahap: i + 1, judul: t.judul, pilihan: "-", teks_pilihan: "Tidak menjawab", peran: LABEL_KELOMPOK[peran], jumlah });
     }
   });
   return baris;

@@ -146,7 +146,7 @@ export function pasangSocket(io: Server, k: KonteksServer, log: LogRingkas = LOG
 
   const kirimHasilBilaPerlu = (sesi: Sesi, target: { emit(ev: string, d: unknown): unknown }) => {
     if (urutan(sesi.fase, ["hasil", "rekomendasi", "panduan"])) {
-      target.emit("sesi:hasil", store.hasil(sesi.id, sesi.tahapIndex));
+      target.emit("sesi:hasil", store.hasilAman(sesi.id, sesi.tahapIndex)); // peran kecil sudah digabung (Prinsip VII)
     }
   };
 

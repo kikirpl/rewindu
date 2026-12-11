@@ -165,6 +165,33 @@ describe("alur dan keamanan peran", () => {
     expect(p1.panduan[0].teks).toBe("PANDUAN-RESMI");
   });
 
+  test("sesi:hasil ke fasil menggabungkan peran < 3 peserta ke peran_lain dan tidak memuat nama peran kecil (T06b)", async () => {
+    const s = await mulai();
+    const { cookie } = await siapkanFasil(s);
+    const { sessionId, roomCode } = await buatSesi(s, cookie);
+    const f = fasilSock(s, cookie, sessionId);
+    const peran = ["warga", "warga", "warga", "guru", "pelajar", "pelajar"];
+    const ps = peran.map((_, i) => pesertaSock(s, roomCode, `device-privasi-${i}-xxxx`));
+    for (const [i, p] of ps.entries()) { await p.tunggu("sesi:status"); p.socket.emit("peserta:gabung", { peran: peran[i] }); }
+    await f.tunggu("sesi:jumlah", (d) => d.total === 6);
+    await keVoting(f);
+    ps[0]!.socket.emit("peserta:pilih", { tahapIndex: 0, optionId: "A" });
+    ps[3]!.socket.emit("peserta:pilih", { tahapIndex: 0, optionId: "B" });
+    ps[4]!.socket.emit("peserta:pilih", { tahapIndex: 0, optionId: "B" });
+    await f.tunggu("sesi:jumlah", (d) => d.menjawab === 3);
+    await kirimFasil(f, "kunci", "terkunci");
+    await kirimFasil(f, "bukaHasil", "hasil");
+    const h = await f.tunggu("sesi:hasil");
+    expect(h.perPilihan.A).toEqual({ warga: 1, peran_lain: 0 });
+    expect(h.perPilihan.B).toEqual({ warga: 0, peran_lain: 2 });
+    expect(h.tidakMenjawab).toEqual({ warga: 2, peran_lain: 1 });
+    for (const hasil of f.semua("sesi:hasil")) {
+      const t = JSON.stringify(hasil);
+      expect(t).not.toContain("guru");
+      expect(t).not.toContain("pelajar");
+    }
+  });
+
   test("peserta mengirim fasil:kunci → galat, status tidak berubah", async () => {
     const s = await mulai();
     const { cookie } = await siapkanFasil(s);
@@ -402,7 +429,8 @@ describe("REST dan konfigurasi", () => {
     expect(csv.headers.get("content-type")).toMatch(/text\/csv/);
     const teks = await csv.text();
     expect(teks.split("\n")[0]).toBe("tahap,judul,pilihan,teks_pilihan,peran,jumlah");
-    expect(teks).toContain("Warga,1");
+    expect(teks).toContain("Peran lain,1"); // satu warga < 3 peserta: digabung (T06b)
+    expect(teks).not.toContain("Warga");
     expect(teks).not.toContain("device-gggggggg");
     const js = (await fetch(`${s.base}/api/fasil/sessions/${sessionId}/export.json`, { headers: { cookie } }).then((r) => r.json())) as { kodeRuang: string };
     expect(js.kodeRuang).toBe(roomCode);
