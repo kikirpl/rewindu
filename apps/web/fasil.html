@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rewindu · Fasilitator</title>
+  </head>
+  <body>
+    <header id="banner" class="banner" role="status">REPLAY HISTORIS, bukan status terkini, bukan kanal peringatan resmi PVMBG · MAGMA Indonesia, PVMBG</header>
+    <main class="utama">
+      <p id="pesan" class="pesan" role="alert" hidden></p>
+      <section id="layar-awal" class="layar-awal">
+        <p class="muat">Memuat…</p>
+      </section>
+      <section id="layar-sesi" class="layar-sesi" hidden>
+        <div class="wadah-peta">
+          <div id="peta" class="peta"></div>
+          <div id="lobi" class="lobi" hidden></div>
+        </div>
+        <aside class="panel">
+          <div id="panel-isi" class="panel-isi"></div>
+          <div id="status-terkini" class="wadah-terkini"></div>
+        </aside>
+        <div id="bawah" class="bawah"></div>
+      </section>
+    </main>
+    <footer class="atribusi">
+      <span>Atribusi: MAGMA Indonesia, PVMBG · Rewindu bukan kanal peringatan resmi PVMBG</span>
+      <span id="info-peta" class="info-peta"></span>
+      <span id="ekspor" class="ekspor"></span>
+    </footer>
+    <script type="module" src="./src/fasil/main.ts"></script>
+  </body>
+</html>
