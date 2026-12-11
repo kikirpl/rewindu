@@ -4,7 +4,7 @@ Satu sesi: pembuka + 6 tahap + debrief, sekitar 40–45 menit, 5–60 peserta. A
 
 ## Persiapan (15 menit sebelum mulai)
 
-1. Laptop server menyala, `npm start`, buka `/fasil`, masuk dengan kode akses dari admin.
+1. Laptop server menyala, `npm start` (bila skenario baru saja diterbitkan ulang dengan `publish`, hentikan dan jalankan ulang server: isi skenario dimuat sekali per proses), buka `/fasil`, masuk dengan kode akses dari admin.
 2. Hotspot/Wi-Fi aktif; ponsel peserta harus di jaringan yang sama. Proyektor menampilkan layar fasilitator.
 3. Pilih skenario "Semeru 4 Des 2021", buat sesi, tayangkan QR. Tunggu peserta memilih peran.
 

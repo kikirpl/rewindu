@@ -7,7 +7,7 @@
     "lon": 112.92,
     "lat": -8.108
   },
-  "tanggalKejadian": "2021-12-04",
+  "tanggalKejadian": "4 Des 2021",
   "zonaWaktu": "Asia/Jakarta",
   "batasRekonstruksi": "2021-12-04T23:00:00Z",
   "tahap": [
@@ -17,7 +17,7 @@
       "waktu": "2021-12-03T23:00:00Z",
       "tokoh": "",
       "lokasi": {
-        "nama": "Puncak Semeru (koordinat MAGMA)",
+        "nama": "Puncak Semeru",
         "lon": 112.92,
         "lat": -8.108
       },
@@ -331,9 +331,9 @@
       "waktu": "2021-12-04T07:50:00Z",
       "tokoh": "Warga yang sedang di rumah",
       "lokasi": {
-        "nama": "Desa Supiturang, Kec. Pronojiwo",
-        "lon": 113.00734,
-        "lat": -8.18832
+        "nama": "Dusun Curah Kobokan, Desa Supiturang",
+        "lon": 113.005197,
+        "lat": -8.171296
       },
       "kamera": {
         "zoom": 13,
@@ -387,7 +387,7 @@
           }
         }
       ],
-      "pertanyaan": "Kamu di rumah di Desa Supiturang. Apa yang kamu lakukan sekarang?",
+      "pertanyaan": "Kamu di rumah di Dusun Curah Kobokan. Apa yang kamu lakukan sekarang?",
       "pilihan": [
         {
           "id": "A",
@@ -582,7 +582,7 @@
       "waktu": "2021-12-04T12:00:00Z",
       "tokoh": "Pengendara di jalan Lumajang–Malang",
       "lokasi": {
-        "nama": "Jalan Lumajang–Malang di jembatan Gladak Perak (Besuk Kobokan)",
+        "nama": "Jembatan Gladak Perak, jalan Lumajang–Malang",
         "lon": 113.019303,
         "lat": -8.181508
       },
@@ -694,11 +694,11 @@
     },
     {
       "id": "t6-pagi",
-      "judul": "Minggu, 5 Desember 2021 06.00 WIB: laporan semalam sudah terbit",
+      "judul": "Minggu 06.00 WIB: laporan semalam sudah terbit",
       "waktu": "2021-12-04T23:00:00Z",
       "tokoh": "Warga yang semalam menginap di titik pengungsian",
       "lokasi": {
-        "nama": "Dusun Kamarkajang, Desa Sumberwuluh (titik pengungsian sektoral BPBD)",
+        "nama": "Dusun Kamarkajang, Desa Sumberwuluh",
         "lon": 113.028891,
         "lat": -8.176212
       },
@@ -1007,7 +1007,7 @@
       "jalur-apg-11km-pr451",
       "kolom-abu-ven-0512-0503",
       "lokasi-bnpb-kamarkajang",
-      "lokasi-bnpb-kampung-renteng"
+      "lokasi-bnpb-curah-kobokan"
     ],
     "pertanyaanDiskusi": [
       "Informasi mana yang tersedia saat itu, dan mana yang baru terbit kemudian?",
@@ -1585,7 +1585,7 @@
           }
         ]
       },
-      "label": "Zona rekomendasi: radius 1 km dan 5 km arah bukaan kawah sektor tenggara - selatan (sudut 135°–180° dipilih tim)",
+      "label": "Zona rekomendasi 1 km + 5 km",
       "sumber": {
         "lembaga": "MAGMA Indonesia, PVMBG",
         "judul": "Rekomendasi dalam Laporan 24 Jam Aktivitas Gunung Api Semeru. Tanggal 2021-12-03 pukul 00:00-24:00 WIB.",
@@ -2506,7 +2506,7 @@
           ]
         }
       },
-      "label": "Alur Besuk Kobokan (garis OSM; ruas puncak–hulu alur digambar lurus)",
+      "label": "Alur Besuk Kobokan (OSM)",
       "sumber": {
         "lembaga": "OpenStreetMap",
         "judul": "Data OpenStreetMap (© kontributor OpenStreetMap, ODbL), diambil 11 Des 2026",
@@ -2549,7 +2549,7 @@
           ]
         }
       },
-      "label": "Jarak luncur awan panas 4 km dari puncak, angka sementara ESDM PR 428 (terbit kemudian)",
+      "label": "Awan panas 4 km (PR 428, sementara)",
       "sumber": {
         "lembaga": "Kementerian ESDM",
         "judul": "Siaran Pers Nomor 428.Pers/04/SJI/2021: Aktivitas Vulkanik Gunung Semeru, Jawa Timur 4 Desember 2021",
@@ -2912,7 +2912,7 @@
           ]
         }
       },
-      "label": "Landaan awan panas 11 km, hasil pemeriksaan lapangan ESDM PR 451, 11 Des 2021 (terbit kemudian)",
+      "label": "Awan panas 11 km (PR 451, 11 Des)",
       "sumber": {
         "lembaga": "Kementerian ESDM",
         "judul": "Siaran Pers Nomor 451.Pers/04/SJI/2021: Kepala PVMBG : Waspadai Awan Panas, Erupsi Sekunder dan Lahar",
@@ -3073,7 +3073,7 @@
           }
         ]
       },
-      "label": "Kolom abu ±500 m di atas puncak, VEN 5 Des 2021 05.03 WIB",
+      "label": "Kolom abu ±500 m (VEN 5 Des 05.03)",
       "sumber": {
         "lembaga": "MAGMA Indonesia, PVMBG",
         "judul": "VEN Gunung Api Semeru 2021-12-05 05:03 WIB",
@@ -3103,7 +3103,7 @@
           }
         ]
       },
-      "label": "Kamar Kajang, Desa Sumberwuluh: lokasi pembersihan dan asesmen BNPB 9 Des 2021 (titik dusun dari OSM)",
+      "label": "Kamar Kajang (BNPB 9 Des)",
       "sumber": {
         "lembaga": "BNPB",
         "judul": "[Update] - Hari Kelima Paska Erupsi Semeru, Tim Gabungan Temukan Total 43 Korban Meninggal Dunia",
@@ -3112,7 +3112,7 @@
       "ilustrasi": true
     },
     {
-      "id": "lokasi-bnpb-kampung-renteng",
+      "id": "lokasi-bnpb-curah-kobokan",
       "jenis": "titik",
       "geojson": {
         "type": "FeatureCollection",
@@ -3120,19 +3120,19 @@
           {
             "type": "Feature",
             "properties": {
-              "nama": "Kampung Renteng"
+              "nama": "Curah Kobokan"
             },
             "geometry": {
               "type": "Point",
               "coordinates": [
-                112.999012,
-                -8.198477
+                113.005197,
+                -8.171296
               ]
             }
           }
         ]
       },
-      "label": "Kampung Renteng: lokasi pencarian BNPB 9 Des 2021 (titik Jalan Kampung Renteng dari OSM)",
+      "label": "Curah Kobokan (BNPB 9 Des)",
       "sumber": {
         "lembaga": "BNPB",
         "judul": "[Update] - Hari Kelima Paska Erupsi Semeru, Tim Gabungan Temukan Total 43 Korban Meninggal Dunia",
@@ -3142,6 +3142,15 @@
     }
   ],
   "konflikSumber": [
+    {
+      "hal": "Geometri lapisan peta buatan aplikasi",
+      "versi": [
+        "Zona: lingkaran 1 km + sektor 5 km sudut 135°–180° (tenggara sampai selatan) dari koordinat puncak MAGMA",
+        "Alur Besuk Kobokan: way OSM 1009765181 + 1212099054 (\"Kali Rejati\"), ruas puncak–hulu alur 2,6 km digambar lurus",
+        "Titik Curah Kobokan dan Kamarkajang: node dusun OSM"
+      ],
+      "dipakai": "Semua berlabel ilustrasi/perkiraan bentuk di peta; jarak berlabel dihitung aplikasi."
+    },
     {
       "hal": "Penulisan sektor arah bukaan kawah pada rekomendasi Level II",
       "versi": [
@@ -3160,12 +3169,13 @@
       "dipakai": "Tidak dipakai di tahap (rekomendasi tahap memakai VAR MAGMA). Kutipan tetap apa adanya bila ditampilkan."
     },
     {
-      "hal": "Nama desa tempat APG mengarah",
+      "hal": "Nama dan desa dusun Curah Kobokan",
       "versi": [
         "BNPB 4 Des 2021: \"Desa Sapiturang\"",
-        "OpenStreetMap: \"Supiturang\""
+        "OpenStreetMap: dusun \"Curahkobokan\" di Desa Supiturang",
+        "Sebagian media: Curah Kobokan di Desa Sumberwuluh"
       ],
-      "dipakai": "Teks BNPB verbatim; nama lokasi tokoh memakai \"Supiturang\" (OSM)."
+      "dipakai": "Teks BNPB verbatim; nama lokasi tokoh dan titik debrief mengikuti OSM (Dusun Curah Kobokan, Desa Supiturang)."
     },
     {
       "hal": "Waktu dan amplitudo kejadian 4 Des siang",
