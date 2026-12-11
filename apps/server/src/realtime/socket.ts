@@ -30,11 +30,41 @@ function cookieDari(header: string | undefined, nama: string): string | undefine
   return undefined;
 }
 
-export function pasangSocket(io: Server, k: KonteksServer): { berhenti(): void } {
+/** Log ringkas (pino-kompatibel). Isi log hanya id sesi, nama event, dan pesan galat: tanpa cookie, token, atau kredensial. */
+export type LogRingkas = { error(obj: Record<string, unknown>, pesan: string): void };
+const LOG_KOSONG: LogRingkas = { error() {} };
+
+const pesanGalat = (e: unknown) => (e instanceof Error ? e.message : String(e));
+
+export function pasangSocket(io: Server, k: KonteksServer, log: LogRingkas = LOG_KOSONG): { berhenti(): void } {
   const { db, store } = k;
+  const dilaporkan = new Set<string>(); // sesi yang galatnya di timer sudah dicatat (hindari banjir log tiap detik)
   const soketPerSesi = new Map<string, Set<Socket>>();
   const throttle = new Map<string, { terakhir: number; timer?: NodeJS.Timeout }>();
   const galat = (s: Socket, kode: string, pesan: string) => s.emit("galat", { kode, pesan });
+
+  /** Bungkus handler: galat tak terduga dicatat, klien diberi tahu, proses tidak pernah jatuh (I-1). */
+  const aman = <A extends unknown[]>(socket: Socket, nama: string, fn: (...a: A) => void) => (...a: A): void => {
+    try {
+      fn(...a);
+    } catch (e) {
+      log.error({ sesiId: (socket.data as DataSoket).sesiId, event: nama, err: pesanGalat(e) }, "galat di handler socket");
+      try { galat(socket, "galat_server", "Terjadi galat di server, coba lagi"); } catch { /* soket sudah putus */ }
+    }
+  };
+
+  /** Soket fasil yang kode akses/sesinya sudah dicabut atau kedaluwarsa diputus (Minor 6). */
+  function fasilMasihSah(s: Socket): boolean {
+    const d = s.data as DataSoket;
+    if (d.peran !== "fasil") return true;
+    if (d.token && cekSesiAuth(db, d.token, k.jam)) return true;
+    galat(s, "sesi_auth_habis", "Sesi fasilitator berakhir, masuk lagi");
+    s.disconnect(true);
+    return false;
+  }
+  const bersihkanFasil = (sesiId: string) => {
+    for (const s of [...(soketPerSesi.get(sesiId) ?? [])]) fasilMasihSah(s);
+  };
 
   const baris = <T>(sql: string, ...p: (string | number)[]) => db.prepare(sql).get(...p) as T | undefined;
 
@@ -98,8 +128,13 @@ export function pasangSocket(io: Server, k: KonteksServer): { berhenti(): void }
     if (st.timer) { clearTimeout(st.timer); st.timer = undefined; }
     st.terakhir = Date.now();
     throttle.set(sesiId, st);
-    if (!store.ambil(sesiId)) return;
-    io.to(`sesi:${sesiId}:fasil`).emit("sesi:jumlah", store.jumlahMenjawab(sesiId));
+    try {
+      if (!store.ambil(sesiId)) return;
+      bersihkanFasil(sesiId);
+      io.to(`sesi:${sesiId}:fasil`).emit("sesi:jumlah", store.jumlahMenjawab(sesiId));
+    } catch (e) {
+      log.error({ sesiId, err: pesanGalat(e) }, "galat menyiarkan sesi:jumlah"); // dipanggil dari setTimeout: jangan sampai lolos
+    }
   };
   const jadwalkanJumlah = (sesiId: string) => {
     const st = throttle.get(sesiId) ?? { terakhir: 0 };
@@ -119,24 +154,67 @@ export function pasangSocket(io: Server, k: KonteksServer): { berhenti(): void }
   function siarkan(sesiId: string): void {
     const sesi = store.ambil(sesiId);
     if (!sesi) return;
-    for (const s of soketPerSesi.get(sesiId) ?? []) kirimStatus(s, sesi);
-    kirimHasilBilaPerlu(sesi, io.to(`sesi:${sesiId}:fasil`));
+    bersihkanFasil(sesiId);
+    for (const s of [...(soketPerSesi.get(sesiId) ?? [])]) {
+      try {
+        kirimStatus(s, sesi);
+      } catch (e) {
+        log.error({ sesiId, err: pesanGalat(e) }, "galat mengirim sesi:status");
+        galat(s, "galat_server", "Terjadi galat di server, coba lagi");
+      }
+    }
+    try {
+      kirimHasilBilaPerlu(sesi, io.to(`sesi:${sesiId}:fasil`));
+    } catch (e) {
+      log.error({ sesiId, err: pesanGalat(e) }, "galat mengirim sesi:hasil");
+    }
     kirimJumlahSekarang(sesiId);
   }
 
-  // Timer server: kunci voting yang batas waktunya lewat.
+  // Timer server: kunci voting yang batas waktunya lewat, dan tutup sesi yang tidak aktif 6 jam (FR-011).
+  // try/catch per sesi: satu sesi rusak tidak boleh menunda sesi lain atau mematikan timer.
+  const laporkanSekali = (sesiId: string, e: unknown, pesan: string) => {
+    if (dilaporkan.has(sesiId)) return;
+    dilaporkan.add(sesiId);
+    log.error({ sesiId, err: pesanGalat(e) }, pesan);
+  };
   const interval = setInterval(() => {
+    let ids: string[] = [];
     try {
-      const rows = db.prepare("select id from session where phase = 'voting'").all() as { id: string }[];
-      for (const r of rows) {
-        const sesi = store.kunciJikaWaktuHabis(r.id);
-        if (sesi && sesi.fase !== "voting") siarkan(r.id);
+      ids = (db.prepare("select id from session where phase = 'voting'").all() as { id: string }[]).map((r) => r.id);
+    } catch (e) {
+      log.error({ err: pesanGalat(e) }, "galat timer: membaca sesi");
+    }
+    for (const id of ids) {
+      try {
+        const sesi = store.kunciJikaWaktuHabis(id);
+        if (sesi && sesi.fase !== "voting") siarkan(id);
+      } catch (e) {
+        laporkanSekali(id, e, "galat timer: mengunci sesi");
       }
-    } catch {
-      /* satu sesi bermasalah tidak boleh mematikan timer */
+    }
+    try {
+      for (const id of store.tutupTidakAktif()) {
+        try { siarkan(id); } catch (e) { laporkanSekali(id, e, "galat timer: menyiarkan penutupan sesi"); }
+      }
+    } catch (e) {
+      log.error({ err: pesanGalat(e) }, "galat timer: menutup sesi tidak aktif");
     }
   }, 1000);
   interval.unref();
+
+  /** I-1: sesi lama yang skenarionya hilang/rusak ditolak dengan galat jelas, bukan menjatuhkan proses. */
+  function skenarioBisaDimuat(sesi: Sesi): Error | undefined {
+    try {
+      k.ambilSkenario(sesi.scenarioId);
+      return undefined;
+    } catch (e) {
+      log.error({ sesiId: sesi.id, scenarioId: sesi.scenarioId, err: pesanGalat(e) }, "skenario sesi tidak bisa dimuat");
+      const err = new Error("skenario_tidak_tersedia: skenario sesi ini tidak bisa dimuat, hubungi fasilitator") as Error & { data?: unknown };
+      err.data = { kode: "skenario_tidak_tersedia" };
+      return err;
+    }
+  }
 
   // Handshake
   io.use((socket, next) => {
@@ -148,6 +226,8 @@ export function pasangSocket(io: Server, k: KonteksServer): { berhenti(): void }
       if (!token || !cekSesiAuth(db, token, k.jam)) return next(new Error("Belum masuk sebagai fasilitator"));
       const sesi = p.data.sessionId ? store.ambil(p.data.sessionId) : store.ambilDariKode(p.data.roomCode!);
       if (!sesi) return next(new Error("Sesi tidak ditemukan"));
+      const tolak = skenarioBisaDimuat(sesi);
+      if (tolak) return next(tolak);
       socket.data = { peran: "fasil", sesiId: sesi.id, token } satisfies DataSoket;
       return next();
     }
@@ -156,6 +236,8 @@ export function pasangSocket(io: Server, k: KonteksServer): { berhenti(): void }
       if (!p.success) return next(new Error("Handshake peserta tidak valid"));
       const sesi = store.ambilDariKode(p.data.roomCode);
       if (!sesi || sesi.ditutup) return next(new Error("Ruang tidak ditemukan atau sudah ditutup"));
+      const tolak = skenarioBisaDimuat(sesi);
+      if (tolak) return next(tolak);
       socket.data = { peran: "peserta", sesiId: sesi.id, deviceId: p.data.deviceId } satisfies DataSoket;
       return next();
     }
@@ -190,15 +272,22 @@ export function pasangSocket(io: Server, k: KonteksServer): { berhenti(): void }
     const sesiKini = () => store.ambil(sesiId);
 
     // Status penuh setiap kali tersambung.
-    const awal = sesiKini()!;
-    kirimStatus(socket, awal);
-    if (d.peran === "fasil") {
-      socket.emit("sesi:jumlah", store.jumlahMenjawab(sesiId));
-      kirimHasilBilaPerlu(awal, socket);
+    try {
+      const awal = sesiKini()!;
+      kirimStatus(socket, awal);
+      if (d.peran === "fasil") {
+        socket.emit("sesi:jumlah", store.jumlahMenjawab(sesiId));
+        kirimHasilBilaPerlu(awal, socket);
+      }
+    } catch (e) {
+      log.error({ sesiId, event: "connection", err: pesanGalat(e) }, "galat di handler socket");
+      galat(socket, "galat_server", "Terjadi galat di server, coba lagi");
+      socket.disconnect(true);
+      return;
     }
 
     if (d.peran === "peserta") {
-      socket.on("peserta:gabung", (payload: unknown) => {
+      socket.on("peserta:gabung", aman(socket, "peserta:gabung", (payload: unknown) => {
         const p = GabungPayload.safeParse(payload);
         if (!p.success) return galat(socket, "payload_tidak_valid", "Peran tidak valid");
         const sesi = sesiKini();
@@ -211,9 +300,9 @@ export function pasangSocket(io: Server, k: KonteksServer): { berhenti(): void }
         }
         kirimStatus(socket, sesi);
         jadwalkanJumlah(sesiId);
-      });
+      }));
 
-      socket.on("peserta:pilih", (payload: unknown) => {
+      socket.on("peserta:pilih", aman(socket, "peserta:pilih", (payload: unknown) => {
         const p = PilihPayload.safeParse(payload);
         if (!p.success) return galat(socket, "payload_tidak_valid", "Pilihan tidak valid");
         const pes = infoPeserta(sesiId, d.deviceId);
@@ -230,17 +319,13 @@ export function pasangSocket(io: Server, k: KonteksServer): { berhenti(): void }
           // `pilih` bisa mengunci voting yang waktunya habis lebih dulu daripada timer.
           if (sesiKini()?.fase !== sebelum) siarkan(sesiId);
         }
-      });
+      }));
     }
 
     for (const aksi of AksiFasil.options) {
-      socket.on(`fasil:${aksi}`, () => {
+      socket.on(`fasil:${aksi}`, aman(socket, `fasil:${aksi}`, () => {
         if (d.peran !== "fasil") return galat(socket, "bukan_fasilitator", "Hanya fasilitator yang boleh mengubah fase");
-        if (!d.token || !cekSesiAuth(db, d.token, k.jam)) {
-          galat(socket, "sesi_auth_habis", "Sesi fasilitator berakhir, masuk lagi");
-          socket.disconnect(true);
-          return;
-        }
+        if (!fasilMasihSah(socket)) return;
         try {
           store.transisi(sesiId, aksi);
         } catch (e) {
@@ -248,7 +333,7 @@ export function pasangSocket(io: Server, k: KonteksServer): { berhenti(): void }
           throw e;
         }
         siarkan(sesiId);
-      });
+      }));
     }
   });
 

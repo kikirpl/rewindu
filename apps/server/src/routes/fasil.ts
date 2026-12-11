@@ -24,7 +24,7 @@ export function daftarkanRouteFasil(app: FastifyInstance, k: KonteksServer) {
   app.post("/api/fasil/login", { config: { rateLimit: { max: 5, timeWindow: "1 minute" } } }, async (req, reply) => {
     const b = LoginBody.safeParse(req.body);
     if (!b.success) return reply.code(400).send({ galat: "Kode akses wajib diisi" });
-    const codeId = verifikasiKodeAkses(k.db, b.data.kode.trim().toUpperCase(), k.jam);
+    const codeId = await verifikasiKodeAkses(k.db, b.data.kode.trim().toUpperCase(), k.jam);
     if (codeId === null) return reply.code(401).send({ galat: "Kode akses tidak valid, kedaluwarsa, atau dicabut" });
     const token = buatSesiAuth(k.db, codeId, k.jam);
     reply.setCookie(NAMA_COOKIE, token, opsiCookie(req.protocol === "https"));

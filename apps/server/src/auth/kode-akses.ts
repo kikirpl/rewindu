@@ -1,5 +1,6 @@
 import type { Db } from "../db/index.js";
-import { randomBytes, randomInt, scryptSync, timingSafeEqual } from "node:crypto";
+import { randomBytes, randomInt, scrypt, scryptSync, timingSafeEqual } from "node:crypto";
+import { promisify } from "node:util";
 import type { Jam } from "../jam.js";
 import { jamSistem } from "../jam.js";
 
@@ -8,8 +9,15 @@ export const ALFABET_KODE = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const PANJANG_KODE = 10;
 const HARI_MS = 24 * 3600_000;
 
+const scryptAsync = promisify(scrypt) as (kode: string, salt: Buffer, panjang: number) => Promise<Buffer>;
+
+/** Hanya untuk pembuatan kode lewat CLI admin (sekali jalan, bukan jalur request server). */
 function hashKode(kode: string, salt: Buffer): Buffer {
   return scryptSync(kode, salt, 32);
+}
+/** Jalur login: async supaya event loop (socket, timer voting) tidak terblokir setiap percobaan. */
+function hashKodeAsync(kode: string, salt: Buffer): Promise<Buffer> {
+  return scryptAsync(kode, salt, 32);
 }
 
 export function buatKodeAkses(
@@ -37,7 +45,7 @@ export function buatKodeAkses(
   return { id: Number(info.lastInsertRowid), kode };
 }
 
-export function verifikasiKodeAkses(db: Db, kode: string, jam: Jam): number | null {
+export async function verifikasiKodeAkses(db: Db, kode: string, jam: Jam): Promise<number | null> {
   const now = jam.now().toISOString();
   const rows = db
     .prepare(
@@ -47,7 +55,7 @@ export function verifikasiKodeAkses(db: Db, kode: string, jam: Jam): number | nu
   let cocok: number | null = null;
   // Periksa semua baris (tanpa berhenti dini) supaya waktu tidak membocorkan posisi.
   for (const r of rows) {
-    const calon = hashKode(kode, Buffer.from(r.salt, "hex"));
+    const calon = await hashKodeAsync(kode, Buffer.from(r.salt, "hex"));
     if (timingSafeEqual(calon, Buffer.from(r.code_hash, "hex")) && cocok === null) cocok = r.id;
   }
   return cocok;
