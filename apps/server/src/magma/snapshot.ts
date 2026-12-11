@@ -12,6 +12,9 @@ type Body = { data?: unknown[] } | null;
 /** Batas pengaman jumlah halaman per daftar, supaya respons aneh tidak membuat loop tak berujung. */
 export const MAKS_HALAMAN = 200;
 
+/** Hanya karakter aman untuk satu segmen path; menjaga URL tetap di endpoint terdokumentasi (docs/API_MAGMA.md). */
+const POLA_ROUTE_AMAN = /^[\w-]+$/;
+
 const terisi = (v: unknown) => typeof v === "string" ? v !== "" : v != null;
 const kurang = (a: unknown, b: unknown) => typeof a === "number" && typeof b === "number" && a < b;
 
@@ -100,7 +103,12 @@ export async function tarikSnapshot(
         for (const it of items) {
           const route = it.route ?? it.slug;
           if (typeof route !== "string") continue;
-          const path = `/v2/press-release/${route}`;
+          if (!POLA_ROUTE_AMAN.test(route)) {
+            // Nilai dari payload tidak dipercaya: tanpa permintaan HTTP, dilaporkan sebagai gagal.
+            gagal({ jenis: "press", path: `/v2/press-release/<route ditolak>`, status: 0 });
+            continue;
+          }
+          const path = `/v2/press-release/${encodeURIComponent(route)}`;
           const d = await client.get(path, {});
           simpanSnapshot(db, jam, { path, params: {}, kode: opts.kode, ...d });
           if (!ok(d.status)) gagal({ jenis: "press", path, status: d.status });

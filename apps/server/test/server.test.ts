@@ -474,6 +474,23 @@ describe("REST dan konfigurasi", () => {
     expect(log).toContain("uji redaksi");
     for (const v of ["COOKIE-RAHASIA", "BEARER-RAHASIA", "SECRET-RAHASIA", "TOKEN-RAHASIA", "APPID-RAHASIA"]) expect(log).not.toContain(v);
   });
+
+  test("m8: log permintaan tidak mencatat IP, port, atau x-forwarded-for", async () => {
+    let log = "";
+    const stream = new Writable({ write(c, _e, cb) { log += c.toString(); cb(); } });
+    const s = await mulai({ log: stream });
+    await fetch(`${s.base}/api/health`, { headers: { "x-forwarded-for": "203.0.113.77" } });
+    await fetch(`${s.base}/tidak-ada-rute`, { headers: { "x-forwarded-for": "203.0.113.77" } });
+    await new Promise((r) => setTimeout(r, 50));
+    expect(log).toContain('"method":"GET"');
+    expect(log).not.toContain("remoteAddress");
+    expect(log).not.toContain("remotePort");
+    expect(log).not.toContain("203.0.113.77");
+    // Baris "Server listening" memuat alamat server sendiri; baris permintaan tidak boleh memuat IP klien.
+    const baris = log.split("\n").filter((l) => l.includes('"reqId"'));
+    expect(baris.length).toBeGreaterThan(0);
+    for (const l of baris) expect(l).not.toContain("127.0.0.1");
+  });
 });
 
 describe("konten dan siklus hidup", () => {

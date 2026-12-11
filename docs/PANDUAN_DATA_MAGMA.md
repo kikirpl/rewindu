@@ -58,6 +58,6 @@ Dokumen ini satu-satunya bagian yang memakai kredensial API. Agent (lokal maupun
   ```
   npm run admin -- db:salin-tanpa-token data/untuk-tim.db
   ```
-  Perintah ini menyalin seluruh db, mengosongkan `token` dan `expired_at` di salinan saja, dan menolak bila tujuan sudah ada atau sama dengan db asli. Snapshot, sesi, dan data lain tetap ikut. Hapus salinan setelah dipakai.
+  Perintah ini menyalin seluruh db, mengosongkan `token` dan `expired_at` di salinan saja, dan menolak bila tujuan sudah ada atau sama dengan db asli. Data per peserta (`participant`, `vote`, `stage_lock`) ikut dikosongkan di salinan, karena penulis konten tidak membutuhkannya. Snapshot MAGMA, skenario, dan sesi (tanpa peserta) tetap ikut. Hapus salinan setelah dipakai.
 - Untuk go/no-go, jalankan `npm run admin -- snapshot:list --kode SMR` lalu tempel **keluarannya** (bukan `.env`) ke agent untuk dibantu menjawab enam pertanyaan di `specs/001-replay-erupsi/tasks/T04-klien-magma.md` langkah 7. Catat jawabannya di `docs/API_MAGMA.md`.
 - Sebelum konten berisi teks MAGMA di-commit (T09), jadikan repo GitHub **privat**.

@@ -69,6 +69,10 @@ export async function buildServer(deps: DepsServer): Promise<{ app: FastifyInsta
     logger: {
       level: deps.log?.level ?? "info",
       redact: { paths: JALUR_REDAKSI, censor: "[REDAKSI]" },
+      // Privasi peserta: tanpa remoteAddress/remotePort dan tanpa header (termasuk x-forwarded-for).
+      serializers: {
+        req: (req: { method?: string; url?: string }) => ({ method: req.method, url: req.url }),
+      },
       ...(deps.log?.stream ? { stream: deps.log.stream } : {}),
     },
   });
