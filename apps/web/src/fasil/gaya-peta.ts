@@ -1,7 +1,7 @@
 // Logika murni peta fasilitator: style MapLibre, atribusi, kamera, dan lapisan.
 // Tidak mengimpor MapLibre saat runtime (hanya tipe), jadi bisa diuji tanpa WebGL.
 //
-// Koordinat selalu [lon, lat] (GeoJSON). Warna replay sengaja ungu/magenta/sian, berbeda dari
+// Koordinat selalu [lon, lat] (GeoJSON). Warna replay sengaja biru tinta dan arang (T14), berbeda dari
 // warna level status MAGMA (hijau/kuning/oranye/merah) (Prinsip II).
 
 import { layers as layerProtomaps, namedFlavor } from "@protomaps/basemaps";
@@ -170,25 +170,25 @@ export function spesifikasiLapisan(l: LapisanPeta, puncak: [number, number]): { 
   switch (l.jenis) {
     case "poligon":
       return { id, data, layers: [
-        { id: `${id}-isi`, type: "fill", source: src, paint: { "fill-color": "#6d3fc0", "fill-opacity": 0.16 } },
-        { id: `${id}-tepi`, type: "line", source: src, paint: { "line-color": "#4b2a8c", "line-width": 3, "line-dasharray": [2, 1.5] } },
+        { id: `${id}-isi`, type: "fill", source: src, paint: { "fill-color": "#2c5aa0", "fill-opacity": 0.16 } },
+        { id: `${id}-tepi`, type: "line", source: src, paint: { "line-color": "#1b4485", "line-width": 3, "line-dasharray": [2, 1.5] } },
         sym(labelBergeser(0.6)),
       ] };
     case "garis":
       return { id, data, layers: [
-        { id: `${id}-garis`, type: "line", source: src, layout: { "line-cap": "round" }, paint: { "line-color": "#a0218f", "line-width": 5, "line-dasharray": [1.5, 1] } },
+        { id: `${id}-garis`, type: "line", source: src, layout: { "line-cap": "round" }, paint: { "line-color": "#2b2f3a", "line-width": 5, "line-dasharray": [1.5, 1] } },
         sym({ "symbol-placement": "line", "text-offset": [0, -1.2] }),
       ] };
     case "titik":
       return { id, data, layers: [
-        { id: `${id}-titik`, type: "circle", source: src, paint: { "circle-radius": 9, "circle-color": "#a0218f", "circle-stroke-color": "#ffffff", "circle-stroke-width": 3 } },
+        { id: `${id}-titik`, type: "circle", source: src, paint: { "circle-radius": 9, "circle-color": "#2b2f3a", "circle-stroke-color": "#ffffff", "circle-stroke-width": 3 } },
         sym(labelBergeser(1.1)),
       ] };
     case "kolom":
       // Tinggi kolom di atas permukaan dari properti `tinggiM` (angka resmi, ditulis T09). Tanpa nilai bawaan.
       return { id, data, layers: [
         { id: `${id}-kolom`, type: "fill-extrusion", source: src, paint: {
-          "fill-extrusion-color": "#7d6aa8", "fill-extrusion-opacity": 0.7,
+          "fill-extrusion-color": "#6b7a99", "fill-extrusion-opacity": 0.7,
           "fill-extrusion-height": ["get", "tinggiM"], "fill-extrusion-base": 0,
         } },
         sym(labelBergeser(1)),

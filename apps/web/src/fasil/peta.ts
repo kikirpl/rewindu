@@ -22,7 +22,7 @@ function styleMinimal(origin: string): StyleSpecification {
     version: 8,
     glyphs: `${origin}/tiles/fonts/{fontstack}/{range}.pbf`,
     sources: {},
-    layers: [{ id: "latar", type: "background", paint: { "background-color": "#e9e6ee" } }],
+    layers: [{ id: "latar", type: "background", paint: { "background-color": "#e9e7e1" } }],
   };
 }
 
@@ -78,8 +78,8 @@ export class PetaFasil {
       id: "dasar-titik", type: "circle", source: "dasar",
       paint: {
         "circle-radius": ["match", ["get", "jenis"], "tokoh", 11, 8],
-        "circle-color": ["match", ["get", "jenis"], "tokoh", "#ffffff", "#2e1a5c"],
-        "circle-stroke-color": ["match", ["get", "jenis"], "tokoh", "#5b2ea6", "#ffffff"],
+        "circle-color": ["match", ["get", "jenis"], "tokoh", "#ffffff", "#13294b"],
+        "circle-stroke-color": ["match", ["get", "jenis"], "tokoh", "#1f4f99", "#ffffff"],
         "circle-stroke-width": 4,
       },
     });

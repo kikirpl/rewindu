@@ -35,7 +35,7 @@ Replay historis dari catatan resmi MAGMA Indonesia, PVMBG dengan aturan "diketah
 - Teks resmi (status, rekomendasi, laporan, siaran pers) tampil verbatim dengan sumber, waktu dan jenis waktunya (terbit/kejadian/periode laporan), serta tautan. Tidak boleh disunting, disingkat, atau diwarnai seperti peringatan.
 - Label "ilustrasi", "perkiraan bentuk", "dihitung aplikasi", dan catatan waktu wajib terbaca.
 - Banner "REPLAY HISTORIS [tanggal] · bukan status terkini · bukan kanal peringatan resmi PVMBG" dan atribusi "MAGMA Indonesia, PVMBG" ada di setiap layar. Atribusi peta selalu terlihat.
-- Warna replay dibedakan dari warna level aktivitas MAGMA (hijau, kuning, oranye, merah): warna itu tidak dipakai untuk banner, aksen, tombol utama, atau grafik hasil. Ungu adalah identitas replay.
+- Warna replay dibedakan dari warna level aktivitas MAGMA (hijau, kuning, oranye, merah): warna itu tidak dipakai untuk banner, aksen, tombol utama, atau grafik hasil. Identitas replay: biru tinta di atas kertas hangat (keputusan ketua tim 12 Des 2026, menggantikan ungu; kuning dan merah ditolak karena warna level Waspada dan Awas).
 - Tanpa suara, getar, notifikasi, alarm, skor, peringkat, atau benar/salah. Peran dengan kurang dari 3 peserta digabung ke "Peran lain" oleh server.
 - Teks hanya lewat `textContent` (`aturTeks`), tautan hanya http/https (`tautanAman`). Tanpa `innerHTML`.
 - Font baru hanya berlisensi terbuka (OFL), di-host sendiri.
