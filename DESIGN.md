@@ -171,28 +171,33 @@ Ciri utama:
 
 ## Layout
 
-- **Proyektor:** grid peta | panel | bilah bawah. Panel 38%, melebar ke 50% pada fase yang berisi teks resmi panjang (pembuka, rekomendasi, panduan, debrief). Di dalam panel, yang baru dibuka di atas: lapis 1, lapis 2, hasil, lalu peristiwa dan info tahap ini, lalu status pembuka. Bilah bawah selalu memuat pertanyaan; sesudah voting dikunci, baris tokoh diganti ringkasan pilihan ruangan.
+- **Proyektor:** grid peta | panel | bilah bawah, setiap wilayah berupa kartu di atas kertas dengan jarak 0.9rem di antara dan di sekelilingnya (0.6rem di layar ≤ 800 px). Peta berupa kartu bersudut 14 px; atribusi peta tetap di dalamnya. Setiap bagian panel adalah satu kartu; judul tahap dan jamnya berdiri di atas kartu, tanpa wadah. Panel 38%, melebar ke 50% pada fase yang berisi teks resmi panjang (pembuka, rekomendasi, panduan, debrief). Di dalam panel, yang baru dibuka di atas: lapis 1, lapis 2, hasil, lalu peristiwa dan info tahap ini, lalu status pembuka. Bilah bawah adalah satu kartu yang selalu memuat pertanyaan; pilihan A–D tampil sebagai baris berbingkai dua kolom, dan sesudah voting dikunci baris tokoh diganti ringkasan pilihan ruangan dengan bentuk baris yang sama. Tombol aksi bertumpuk di kanan (utama di atas). Pada pembuka dan debrief, yang tidak punya pertanyaan, kartu bawah tidak digambar dan tombol berdiri sendiri.
 - **Ponsel:** satu kolom, maks. 34rem, tepi 16 px; jarak 12 px antarblok, 28 px sebelum bagian baru (lewat `gap`). Sesudah voting, kepala tahap diringkas, dan penunjuk "Baru dibuka" muncul di atas bila isi baru berada di bawah lipatan.
 - **Ukuran yang dicek:** proyektor 1024×768, 1280×720, 1600×900, 1920×1080; ponsel 360, 390, lanskap 844×390. Layar pendek (≤ 800 px) mengecilkan bilah bawah supaya peta tetap lega.
 
 ## Elevation & Depth
 
-Datar, dengan pelapisan tonal (kertas → permukaan → bingkai). Bayangan hanya untuk tiga hal yang mengambang: kartu masuk, bilah bawah (bayangan tipis ke atas), dan dialog konfirmasi. Tidak ada bayangan dekoratif pada kartu isi.
+Datar, dengan pelapisan tonal (kertas → permukaan → bingkai). Bayangan hanya untuk tiga hal yang mengambang: kartu masuk, kartu bilah bawah, dan dialog konfirmasi. Tidak ada bayangan dekoratif pada kartu isi.
 
 ## Shapes
 
-Sudut lembut dan konsisten: 10 px untuk kartu dan tombol proyektor, 12 px untuk kartu dan pilihan di ponsel, 14 px untuk kartu masuk dan dialog. Lencana berbentuk kapsul. Cap tanggal di banner bersudut 4 px dengan bingkai putih, seperti cap stempel.
+Sudut lembut dan konsisten: 14 px untuk wilayah proyektor (peta, kartu bagian panel, kartu bawah), 10 px untuk tombol dan baris pilihan proyektor, 12 px untuk kartu dan pilihan di ponsel, 14 px untuk kartu masuk dan dialog. Lencana berbentuk kapsul. Cap tanggal di banner bersudut 4 px dengan bingkai putih, seperti cap stempel.
 
-**The Full Frame Rule.** Kartu tidak pernah memakai garis tebal di satu sisi. Jenis butir dibedakan dengan bingkai penuh (rekomendasi: bingkai biru 2 px; terbit kemudian: bingkai putus-putus + lencana) dan label teks.
+**The Full Frame Rule.** Kartu tidak pernah memakai garis tebal di satu sisi. Jenis butir dibedakan dengan bingkai penuh kartu bagiannya (rekomendasi: bingkai biru 2 px; terbit kemudian: bingkai putus-putus + lencana) dan label teks.
+
+**The One Card Deep Rule.** Tidak ada kartu di dalam kartu. Butir resmi di dalam kartu bagian berdiri rata dan dipisah garis tipis; baris pilihan di kartu bawah hanya berbingkai tipis, tanpa latar dan bayangan sendiri.
 
 ## Components
 
 - **Pita replay:** biru tinta polos, teks putih tebal, cap "REPLAY HISTORIS [tanggal]". Tidak dibangun ulang bila teksnya sama, supaya live region tidak diumumkan berulang.
-- **Kartu butir:** teks resmi verbatim, lalu lembaga · judul sumber, waktu + jenis waktu + catatan waktu, "Diolah" bila ada, dan "Buka sumber resmi".
+- **Kartu bagian (proyektor):** permukaan putih, bingkai garis 1 px, sudut 14 px, judul biru tinta 1.05rem. Butir di dalamnya rata, dipisah garis tipis.
+- **Butir resmi:** teks resmi verbatim, lalu lembaga · judul sumber, waktu + jenis waktu + catatan waktu, "Diolah" bila ada, dan "Buka sumber resmi".
 - **Tombol:** satu tombol utama (biru penuh, putih tebal) per fase, plus "Tutup sesi" berbingkai. Fokus berupa cincin biru 3 px dengan jarak 3 px.
 - **Pilihan ponsel:** kartu tinggi ≥ 56 px, huruf A–D berwarna biru. Saat dipilih: latar biru pucat, bingkai biru, `aria-pressed`, dan tanda teks "Pilihanmu". Saat pilihan sedang dikirim, tombol tidak meredup.
 - **Hasil:** di panel, batang per pilihan dengan segmen per peran dan rincian ber-swatch. Di bilah bawah, ringkasan per pilihan (huruf + teks, jumlah, batang total). Urutan A–D, tidak pernah diurutkan seperti peringkat.
 - **Catatan koneksi:** kotak biru pucat yang menempel di atas layar ponsel, dengan kalimat yang menenangkan dan langkah berikutnya.
+
+- **Label peta:** Noto Sans 18–20 px, tinta gelap dengan halo putih 2 px + blur 0,5 (halo lebih tebal terpotong oleh buffer glyph SDF dan tampak bergaris). Label lapisan selalu di atas semua garis dan isi; zona berbentuk lebih dari satu poligon diberi label sekali.
 
 ## Motion
 

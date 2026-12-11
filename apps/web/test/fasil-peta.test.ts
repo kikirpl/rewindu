@@ -192,3 +192,29 @@ test("T14 F1: label lapisan tidak dipaksa saling menimpa; MapLibre memilih posis
     if (l.jenis !== "garis") expect(sym.layout["text-variable-anchor"], l.id).toBeDefined();
   }
 });
+
+test("T14b: zona dengan beberapa poligon (lingkaran + sektor) diberi label sekali, bukan berulang", () => {
+  const poli = (dx: number): Feature => ({ type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [[[112.9 + dx, -8.1], [112.95 + dx, -8.1], [112.95 + dx, -8.15], [112.9 + dx, -8.1]]] } });
+  const ganda: LapisanPeta = { ...zona, geojson: { type: "FeatureCollection", features: [poli(0), poli(0.01)] } };
+  const z = spesifikasiLapisan(ganda, PUNCAK)!;
+  expect(z.data.features).toHaveLength(2); // kedua bentuk tetap digambar
+  expect(z.data.features.map((f) => f.properties!.labelTampil ?? null)).toEqual(["Zona rekomendasi 1 km + 5 km SSE (perkiraan bentuk)", null]);
+});
+
+test("T14b: label lapisan disisipkan di atas semua garis/isi (tidak tercoret garis lapisan lain)", async () => {
+  const { sisipSebelum } = await import("../src/fasil/gaya-peta.js");
+  for (const l of [zona, jalur, terdampak, kolom]) {
+    for (const ly of spesifikasiLapisan(l, PUNCAK)!.layers) {
+      expect(sisipSebelum(ly), ly.id).toBe(ly.type === "symbol" ? "dasar-label" : "dasar-titik");
+    }
+  }
+});
+
+test("T14b: halo label peta muat dalam buffer glyph SDF (3 px pada 24 px), jadi tidak tampak bergaris", () => {
+  for (const l of [zona, jalur, terdampak, kolom]) {
+    const sym = spesifikasiLapisan(l, PUNCAK)!.layers.find((x) => x.type === "symbol") as { layout: Record<string, unknown>; paint: Record<string, unknown> };
+    const ukuran = sym.layout["text-size"] as number, halo = sym.paint["text-halo-width"] as number;
+    expect(halo, l.id).toBeLessThanOrEqual((ukuran * 3) / 24);
+    expect(ukuran, l.id).toBeGreaterThanOrEqual(18); // tetap terbaca dari belakang ruangan
+  }
+});

@@ -36,7 +36,7 @@ a { color: var(--aksen-tinta); text-underline-offset: 0.18em; }
 .pesan { margin: 0; padding: 0.55rem 1.25rem; background: var(--catatan); color: var(--tinta); font-weight: 700; border-bottom: 2px solid var(--aksen); }
 .atribusi {
   display: flex; gap: 1.5rem; flex-wrap: wrap; align-items: center;
-  padding: 0.35rem 1.25rem; font-size: 0.9rem; line-height: 1.3; color: var(--tinta-2); background: var(--permukaan-2); border-top: 1px solid var(--garis);
+  padding: 0 1.25rem 0.5rem; font-size: 0.9rem; line-height: 1.3; color: var(--tinta-2); background: var(--kertas);
 }
 .ekspor { display: flex; gap: 0.6rem; margin-left: auto; }
 
@@ -56,9 +56,10 @@ input.kode {
 }
 input.kode:focus-visible { outline: 3px solid var(--aksen); outline-offset: 2px; border-color: var(--aksen); }
 
-/* Layar sesi: peta kiri, panel kanan, bilah bawah */
+/* Layar sesi: peta kiri, panel kanan, bilah bawah. T14b: setiap wilayah berupa kartu di atas kertas,
+   dengan jarak yang sama di antara dan di sekelilingnya. */
 .layar-sesi {
-  flex: 1; min-height: 0; display: grid;
+  flex: 1; min-height: 0; display: grid; gap: 0.9rem; padding: 0.9rem 1rem 0.6rem;
   grid-template-columns: minmax(0, 1fr) minmax(22rem, 38%);
   grid-template-rows: minmax(0, 1fr) auto;
   grid-template-areas: "peta panel" "bawah bawah";
@@ -67,7 +68,10 @@ input.kode:focus-visible { outline: 3px solid var(--aksen); outline-offset: 2px;
 .layar-sesi:is([data-fase="pembuka"], [data-fase="rekomendasi"], [data-fase="panduan"], [data-fase="debrief"]) {
   grid-template-columns: minmax(0, 1fr) minmax(24rem, 50%);
 }
-.wadah-peta { grid-area: peta; position: relative; min-height: 0; background: var(--permukaan-2); }
+.wadah-peta {
+  grid-area: peta; position: relative; min-height: 0; background: var(--permukaan-2);
+  border: 1px solid var(--garis); border-radius: 14px; overflow: hidden;
+}
 .peta { position: absolute; inset: 0; }
 .peta .maplibregl-ctrl-attrib { font-size: 0.85rem; background: rgba(255, 255, 255, 0.92); color: var(--tinta); }
 .peta .maplibregl-ctrl-attrib a { color: var(--tinta); }
@@ -87,22 +91,30 @@ input.kode:focus-visible { outline: 3px solid var(--aksen); outline-offset: 2px;
 .kode-ruang { font-size: 3.6rem; font-weight: 800; letter-spacing: 0.2em; line-height: 1.1; margin: 0.2rem 0; font-variant-numeric: tabular-nums; color: var(--pita); }
 .jumlah-lobi { font-size: 1.5rem; font-variant-numeric: tabular-nums; margin: 0; }
 
-.panel { grid-area: panel; display: flex; flex-direction: column; min-height: 0; overflow-y: auto; background: var(--kertas); border-left: 1px solid var(--garis); padding: 1rem 1.25rem 1.5rem; gap: 1.5rem; }
-.panel-isi { display: flex; flex-direction: column; gap: 1.5rem; }
-.panel-isi > .judul-panel + .waktu-tahap { margin-top: -1.25rem; }
-.judul-panel { margin: 0; font-size: 1.5rem; line-height: 1.2; }
-.waktu-tahap { margin: 0.1rem 0 0; font-size: 1.25rem; font-weight: 700; color: var(--aksen-tinta); font-variant-numeric: tabular-nums; }
-.bagian h3 { margin: 0 0 0.5rem; font-size: 1.1rem; font-weight: 700; line-height: 1.25; color: var(--aksen-tinta); }
+.panel {
+  grid-area: panel; display: flex; flex-direction: column; min-height: 0; overflow-y: auto; gap: 0.9rem;
+  padding: 0 0.35rem 0.25rem 0; scrollbar-width: thin; scrollbar-color: var(--garis-kontrol) transparent;
+}
+.panel-isi { display: flex; flex-direction: column; gap: 0.9rem; }
+.panel-isi > .judul-panel + .waktu-tahap { margin-top: -0.85rem; }
+.judul-panel { margin: 0.15rem 0 0; padding: 0 0.15rem; font-size: 1.5rem; line-height: 1.2; }
+.waktu-tahap { margin: 0.1rem 0 0; padding: 0 0.15rem; font-size: 1.25rem; font-weight: 700; color: var(--aksen-tinta); font-variant-numeric: tabular-nums; }
 
-/* Kartu butir: bingkai penuh, bukan garis tebal di satu sisi. Jenis dibedakan bingkai/latar + label teks. */
-.butir { background: var(--permukaan); border: 1px solid var(--garis); border-radius: 10px; padding: 0.85rem 1.05rem; margin: 0 0 0.75rem; }
+/* Setiap bagian panel adalah satu kartu. Butir di dalamnya rata (bukan kartu di dalam kartu), dipisah garis tipis. */
+.bagian, .panel-isi > p:not(.waktu-tahap) { background: var(--permukaan); border: 1px solid var(--garis); border-radius: 14px; padding: 1rem 1.15rem; margin: 0; }
+.bagian h3 { margin: 0 0 0.6rem; font-size: 1.05rem; font-weight: 700; line-height: 1.25; color: var(--aksen-tinta); }
+.bagian ol { margin: 0; padding-left: 1.4rem; display: grid; gap: 0.35rem; font-size: 1.1rem; }
+
+/* Jenis dibedakan bingkai penuh kartu bagian + label teks, bukan garis tebal di satu sisi. */
+.butir { margin: 0; }
+.butir + .butir { border-top: 1px solid var(--garis); margin-top: 0.9rem; padding-top: 0.9rem; }
 .butir p { margin: 0; }
 .butir .teks { margin-bottom: 0.5rem; font-size: 1.15rem; line-height: 1.45; white-space: pre-wrap; }
 /* Label wajib (sumber, waktu + catatanWaktu, diolah) harus terbaca dari belakang ruangan: lantai 1rem. */
 .butir .sumber, .butir .waktu, .butir .diolah { font-size: 1rem; line-height: 1.35; color: var(--tinta-2); font-variant-numeric: tabular-nums; }
 .butir .tautan { display: inline-block; margin-top: 0.25rem; font-size: 1rem; font-weight: 700; }
-.jenis-rekomendasi { border: 2px solid var(--aksen); }
-.jenis-terbit_kemudian { background: #f7f9fd; border: 2px dashed var(--garis-kontrol); }
+.bagian:has(> .jenis-rekomendasi) { border: 2px solid var(--aksen); }
+.bagian:has(> .jenis-terbit_kemudian) { background: #f7f9fd; border: 2px dashed var(--garis-kontrol); }
 .lencana-kemudian, .lencana {
   display: inline-block; font-size: 0.9rem; font-weight: 700; padding: 0.1rem 0.55rem; border-radius: 999px;
   background: var(--pita); color: #fff; margin: 0 0.4rem 0.4rem 0;
@@ -138,22 +150,33 @@ input.kode:focus-visible { outline: 3px solid var(--aksen); outline-offset: 2px;
 
 .bawah {
   grid-area: bawah; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 1.5rem; align-items: center;
-  padding: 0.75rem 1.25rem; background: var(--permukaan); border-top: 1px solid var(--garis);
-  box-shadow: 0 -4px 16px rgba(26, 31, 43, 0.06);
+  padding: 0.9rem 1.15rem; background: var(--permukaan); border: 1px solid var(--garis); border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(26, 31, 43, 0.05), 0 6px 20px rgba(26, 31, 43, 0.06);
 }
 .bawah p { margin: 0.1rem 0; }
 .tokoh { font-size: 1.1rem; color: var(--tinta-2); }
 .pertanyaan { font-size: 1.6rem; font-weight: 700; line-height: 1.25; text-wrap: balance; }
-.daftar-pilihan { margin: 0.2rem 0 0; padding-left: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.25rem 1.5rem; font-size: 1.15rem; }
+.daftar-pilihan { margin: 0.45rem 0 0; padding-left: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem 0.75rem; font-size: 1.1rem; }
+.daftar-pilihan li { border: 1px solid var(--garis); border-radius: 10px; padding: 0.45rem 0.85rem; line-height: 1.35; }
 .timer { font-size: 3rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; color: var(--pita); }
 .jumlah { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-.bawah-aksi { display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: flex-end; }
+.bawah-aksi { display: flex; flex-direction: column; align-items: stretch; gap: 0.6rem; }
+/* Pembuka dan debrief (tanpa pertanyaan): tombol berdampingan di kanan. */
+.bawah:has(> .bawah-kiri:empty) .bawah-aksi { flex-direction: row; justify-content: flex-end; }
 .bawah-kiri { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
+/* Pembuka dan debrief tidak punya pertanyaan: tombol berdiri sendiri di kanan, tanpa kartu kosong. */
+.bawah:has(> .bawah-kiri:empty):has(> .bawah-tengah:empty) { background: none; border-color: transparent; box-shadow: none; padding-block: 0; }
 
 /* Ringkasan pilihan ruangan di bilah bawah (fase hasil–panduan): huruf + teks, jumlah, batang total. */
-.ringkas-hasil { list-style: none; margin: 0.35rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.35rem 1.5rem; }
-.ringkas-hasil li { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 0.5rem; column-gap: 0.75rem; align-items: baseline; }
-.ringkas-hasil .label { font-size: 1.05rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ringkas-hasil { list-style: none; margin: 0.45rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.5rem 0.75rem; }
+.ringkas-hasil li {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 0.5rem; column-gap: 0.75rem; row-gap: 0.2rem; align-items: baseline;
+  border: 1px solid var(--garis); border-radius: 10px; padding: 0.4rem 0.85rem 0.55rem;
+}
+.ringkas-hasil .label {
+  font-size: 1.05rem; line-height: 1.3; align-self: center;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+}
 .ringkas-hasil .angka { font-size: 1.4rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 .ringkas-hasil .batang-ringkas { grid-column: 1 / -1; height: 0.5rem; border-radius: 999px; background: var(--permukaan-2); overflow: hidden; }
 .ringkas-hasil .isi { display: block; height: 100%; background: var(--aksen); border-radius: inherit; }
@@ -196,7 +219,12 @@ button:active:not(:disabled) { transform: translateY(1px); }
 
 /* --- T14 adapt: proyektor 720–800 px tinggi (mis. 1280×720) --- */
 @media (max-height: 800px) {
-  .bawah { padding: 0.5rem 1rem; gap: 1rem; }
+  .layar-sesi { gap: 0.6rem; padding: 0.6rem 0.75rem 0.4rem; }
+  .panel, .panel-isi { gap: 0.6rem; }
+  .bagian { padding: 0.75rem 0.9rem; }
+  .daftar-pilihan li { padding: 0.3rem 0.7rem; }
+  .ringkas-hasil li { padding: 0.3rem 0.7rem 0.45rem; }
+  .bawah { padding: 0.55rem 0.9rem; gap: 1rem; }
   .tokoh { font-size: 1rem; }
   .pertanyaan { font-size: 1.35rem; }
   .daftar-pilihan { font-size: 1.05rem; gap: 0.1rem 1.25rem; }
