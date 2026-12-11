@@ -46,3 +46,4 @@ Wajib menurut Ketentuan Teknis §9. Tim bertanggung jawab penuh atas seluruh kod
 | T04f Endpoint dan privasi | Claude Code, subagent Sonnet 5.5 | Route siaran pers aman, login atomik antarproses, salinan db tanpa data peserta, log tanpa IP beserta tes |
 | T11e Waktu terbit dan zona | Claude Code, subagent Sonnet 5.5 | Tanggal terbit di kartu ponsel, satu fungsi teks waktu, zona panel status beserta tes dan uji mutasi |
 | T06d Alur tahap dan urutan waktu | Claude Code, subagent Sonnet 5.5 | Pembuka langsung ke tahap voting pertama, penomoran tahap, validasi urutan waktu tahap, tes siarkan beserta tes |
+| T09 Konten Semeru | Claude Code, Opus 5.5 (sesi utama) | Menyalin butir VAR/VEN dari snapshot dan kutipan BNPB/ESDM/Permen 15/2011 secara terprogram, menghitung geometri zona dan alur sungai (turf + OSM), draf tokoh/pertanyaan/pilihan untuk dikoreksi tim, verifikasi otomatis verbatim, hindsight, dan kata prediktif |
