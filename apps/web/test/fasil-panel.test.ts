@@ -2,6 +2,7 @@
 import { expect, test } from "vitest";
 import { Fase, type Butir, type LapisanPeta } from "@rewindu/shared";
 import { blokHasil, blokStatusTerkini, kartuButir, konfirmasi, renderBawah, renderPanel } from "../src/fasil/panel.js";
+import { labelJenisWaktu } from "../src/shared-ui/label-waktu.js";
 import { barisHasil, bolehTampil, ringkasStatusTerkini, type StatusFasil } from "../src/fasil/tampilan.js";
 
 const ZONA = "Asia/Jakarta";
@@ -51,6 +52,28 @@ test("panel tidak membocorkan rekomendasi, panduan, debrief, atau hasil sebelum 
     expect(t.includes("DISKUSI-AKHIR"), `${fase} diskusi akhir`).toBe(boleh.debrief);
     expect(root.querySelector(".hasil") !== null, `${fase} hasil`).toBe(boleh.hasil);
   }
+});
+
+test("panel pembuka memuat rekomendasi yang berlaku saat itu beserta sumber, waktu, jenis waktu, catatan, tautan; tanpa panduan/hasil/debrief", () => {
+  const rek = b("r0", {
+    jenis: "rekomendasi", teks: "REKOMENDASI-PEMBUKA", jenisWaktu: "kejadian", waktuKejadian: "2021-12-04T06:00:00Z",
+    diketahuiPada: "2021-12-04T06:30:00Z", catatanWaktu: "perkiraan: waktu kejadian + 30 menit",
+    sumber: { lembaga: "MAGMA Indonesia, PVMBG", judul: "Rekomendasi Semeru", url: "https://magma.esdm.go.id/rek" },
+  });
+  const s = status("pembuka", { tahapIndex: 0, konten: { peristiwa: [], info: [], rekomendasi: rek, panduan: [b("g1", { teks: "PANDUAN-RESMI" })] } });
+  const root = document.createElement("div");
+  renderPanel(root, s, null);
+  const t = root.textContent ?? "";
+  expect(t).toContain("REKOMENDASI-PEMBUKA");
+  expect(t).toContain("Rekomendasi resmi yang berlaku saat itu");
+  expect(t).toContain("MAGMA Indonesia, PVMBG");
+  expect(t).toContain("Rekomendasi Semeru");
+  expect(t).toContain("perkiraan: waktu kejadian + 30 menit");
+  expect(t).toContain("4 Des 2021");
+  expect(t).toContain(labelJenisWaktu("kejadian"));
+  expect(root.querySelector('a[href="https://magma.esdm.go.id/rek"]')).not.toBeNull();
+  expect(t).not.toContain("PANDUAN-RESMI");
+  expect(root.querySelector(".hasil")).toBeNull();
 });
 
 test("panel tahap: status saat itu dari pembuka, PERISTIWA dan INFO SAAT ITU bersumber, label lapisan", () => {

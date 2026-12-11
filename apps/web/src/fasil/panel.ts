@@ -109,7 +109,8 @@ export function renderPanel(root: HTMLElement, s: StatusFasil, hasil: HasilSesi 
 
   // Yang baru dibuka (lapis 1, lapis 2, hasil) di atas, supaya terlihat di proyektor tanpa menggulir.
   if (boleh.rekomendasi) {
-    isi.push(bagian("Lapis 1 · Rekomendasi resmi yang berlaku saat itu", "rekomendasi",
+    const judulRek = s.fase === "pembuka" ? "Rekomendasi resmi yang berlaku saat itu" : "Lapis 1 · Rekomendasi resmi yang berlaku saat itu";
+    isi.push(bagian(judulRek, "rekomendasi",
       s.konten.rekomendasi ? [s.konten.rekomendasi] : [], z, "Belum ada rekomendasi tercatat untuk jam ini."));
   }
   if (boleh.panduan) {

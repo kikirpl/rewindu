@@ -24,10 +24,10 @@ function status(p: Partial<StatusFasil> = {}, tahap: Partial<StatusFasil["tahap"
   };
 }
 
-test("bolehTampil: rekomendasi hanya di rekomendasi/panduan/debrief, panduan hanya di panduan/debrief, debrief hanya di debrief", () => {
+test("bolehTampil: rekomendasi hanya di pembuka/rekomendasi/panduan/debrief, panduan hanya di panduan/debrief, debrief hanya di debrief", () => {
   const harapan: Record<string, { rekomendasi: boolean; panduan: boolean; debrief: boolean; hasil: boolean }> = {
     lobi: { rekomendasi: false, panduan: false, debrief: false, hasil: false },
-    pembuka: { rekomendasi: false, panduan: false, debrief: false, hasil: false },
+    pembuka: { rekomendasi: true, panduan: false, debrief: false, hasil: false },
     pengantar: { rekomendasi: false, panduan: false, debrief: false, hasil: false },
     voting: { rekomendasi: false, panduan: false, debrief: false, hasil: false },
     terkunci: { rekomendasi: false, panduan: false, debrief: false, hasil: false },
