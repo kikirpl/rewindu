@@ -128,3 +128,84 @@ Ini keluaran `npm run admin -- snapshot:list --kode SMR` dan beberapa `snapshot:
 <tempel keluaran>
 Jawab enam pertanyaan go/no-go di specs/001-replay-erupsi/tasks/T04-klien-magma.md langkah 7, beri rekomendasi: lanjut Semeru 2021 atau pindah ke Semeru 19 Nov 2025. Tulis hasilnya ke docs/API_MAGMA.md, commit, dan push.
 ```
+
+## Prompt U: tampilan lebih hidup dan manusiawi (VS Code, Impeccable + UI UX Pro Max)
+
+Dipakai di Claude Code di VS Code yang sudah memasang plugin **Impeccable** dan **UI UX Pro Max**. Sesi ini mode satu-task: hanya mengubah tampilan, tidak menambah fitur. Selesaikan sebelum feature freeze 13 Des pukul 12.00 (T13 langkah 1–4 diulang sesudahnya), lalu serahkan merge ke koordinator (Prompt M). Jalankan hanya bila T11 langkah 5 (aset peta) sudah ada di laptop, supaya hasil tangkapan layar fasilitator sesuai kenyataan.
+
+```
+Kerjakan task T14 "tampilan lebih hidup dan manusiawi" proyek Rewindu di sesi ini, sendirian.
+Tujuannya: dua layar yang sudah jadi (fasilitator di laptop/proyektor dan peserta di ponsel) terasa hangat, jelas, dan enak dilihat. Ini perbaikan tampilan (refinement), bukan desain ulang dan bukan fitur baru: struktur, alur, data, dan logika tetap.
+
+== 0. Baca dulu, jangan dilewati ==
+CLAUDE.md, AGENTS.md (terutama §5), .specify/memory/constitution.md, specs/001-replay-erupsi/spec.md (termasuk "Di Luar Cakupan"), PROGRESS.md, docs/REVIEW_AKHIR.md, docs/referensi/peraturan-hackathon.md (bagian status/level aktivitas dan atribusi).
+Lalu baca kodenya: apps/web/fasil.html, apps/web/j.html, apps/web/src/fasil/{style.css,tampilan.ts,panel.ts,main.ts}, apps/web/src/peserta/{style.css,kartu.ts,main.ts}, apps/web/src/shared-ui/*.
+Buat branch task/T14-tampilan-hidup dari main. Jalankan npm install, npm run build, npm test, dan catat jumlah tes lulus sebagai garis awal.
+
+== 1. Pakai Impeccable sebagai pemandu utama ==
+a. Jalankan konteks Impeccable dulu (di Windows: scripts\impeccable.cmd context, di folder skill). Baca reference/craft-floor.md sebelum mengubah UI.
+b. /impeccable init untuk menulis PRODUCT.md di akar repo. Isi dari spec, bukan karangan: produk = replay historis erupsi Semeru 4 Des 2021 untuk latihan pengambilan keputusan; pengguna = fasilitator (laptop + proyektor, ruangan, dibaca dari jauh) dan peserta anonim (ponsel, satu tangan, sering di jaringan hotspot lemah); nada = tenang, serius, menghormati korban, tidak menakut-nakuti, tidak bergaya game.
+   Mode: layar peserta = Operate; layar fasilitator = Experience yang tetap terbaca (Operate untuk panel kontrol).
+c. /impeccable critique lalu /impeccable audit untuk fasil.html dan j.html. Tulis hasilnya ringkas ke docs/tasks/T14-tampilan-hidup.md sebelum mengubah apa pun. Prioritaskan temuan yang benar-benar terasa oleh pengguna.
+d. Kerjakan perbaikan berurutan, satu perintah satu commit, cek tampilan setelah tiap langkah:
+   /impeccable typeset  -> hierarki huruf, ukuran terbaca di proyektor, angka tabular untuk waktu dan hitungan suara
+   /impeccable layout   -> jarak, ritme, kartu pilihan di ponsel, panel fasilitator
+   /impeccable colorize -> warna aksen dalam batas di bagian 4 (ungu tetap identitas replay)
+   /impeccable clarify  -> teks antarmuka buatan kita (tombol, petunjuk, pesan galat, menunggu), bukan teks MAGMA
+   /impeccable onboard  -> layar menunggu, sesi belum mulai, sesi ditutup, koneksi putus: beri teks yang menenangkan dan langkah jelas
+   /impeccable animate  -> gerak kecil dan bermakna (pergantian tahap, suara masuk, hasil muncul); semua dimatikan saat prefers-reduced-motion
+   /impeccable delight  -> sentuhan manusiawi yang sopan (ucapan terima kasih setelah memilih, transisi halus), tanpa emoji berlebihan, tanpa konfeti, tanpa nuansa lomba/skor
+   /impeccable adapt    -> ponsel 360 px sampai proyektor 1920 px, mode lanskap ponsel
+   /impeccable harden   -> teks panjang, nama peran panjang, nol peserta, banyak pilihan, koneksi lambat
+   /impeccable polish   -> lintasan akhir
+   Lewati /impeccable bolder dan /impeccable overdrive: tema bencana dengan korban jiwa tidak cocok dibuat ramai.
+e. Verifikasi visual sebelum dan sesudah, memakai skenario asli scenarios/semeru-2021-12-04.json di database salinan (jangan data/app.db): ikuti bagian "Menguji sesi penuh tanpa menyentuh data asli" di tools/konten-semeru/README.md (db:salin-tanpa-token ke data/uji/app.db, PORT 3999, publish, code:create, npm start).
+   Lalu: impeccable shot untuk /fasil dan /j/<kode sesi> (ponsel 390 px), node tools/konten-semeru/uji-layar.mjs untuk semua tombol fasilitator, dan node tools/konten-semeru/uji-sesi.mjs yang harus tetap berakhir "SELESAI: 0 masalah". Tangkapan disimpan di data/ (tidak masuk git).
+f. Terakhir: /impeccable document untuk menulis DESIGN.md dari hasil yang sudah jadi.
+
+== 2. Pakai UI UX Pro Max sebagai sumber data ==
+a. Satu kali untuk arah sistem:
+   python scripts/search.py "civic emergency education realtime voting" --design-system -p "Rewindu"
+   (Windows: py -3 bila python tidak ada). Ambil hanya yang lolos batas di bagian 4; tolak saran yang memakai CDN, Google Fonts daring, atau warna yang mirip level aktivitas.
+b. Pencarian terarah, satu kebutuhan satu query, verifikasi hasil teratas cocok sebelum dipakai:
+   --domain typography "readable projector sans tabular numbers"
+   --domain ux "touch target mobile voting buttons"
+   --domain ux "loading waiting state reassurance"
+   --domain ux "reduced motion"
+   --domain ux "live region screen reader count update"
+   --domain color "calm purple accent accessible contrast"
+   --domain chart "horizontal bar results small counts" (grafik hasil per peran)
+   --stack untuk stack yang terdeteksi (Vite + TypeScript tanpa framework, CSS biasa; bukan Tailwind, bukan React).
+c. Bila mau menyimpan: --persist --tokens css --output-dir <akar repo>, lalu pakai variabel CSS hasilnya di kedua style.css. Jangan pakai --force tanpa izin saya.
+d. Pegang aturan prioritasnya: kontras teks >= 4.5:1, target sentuh >= 44x44 px, fokus keyboard terlihat, token warna semantik, animasi menghormati reduced-motion.
+
+== 3. Arti "lebih hidup dan manusiawi" di proyek ini ==
+- Teks antarmuka bicara seperti fasilitator yang ramah, kalimat pendek bahasa Indonesia sehari-hari, tanpa jargon teknis ("Pilihanmu sudah tercatat. Tunggu tahap berikutnya ya." bukan "Vote submitted").
+- Peserta selalu tahu sedang di mana: tahap ke berapa, apa yang diminta, sisa waktu, dan apa yang terjadi setelah memilih.
+- Status menunggu dan koneksi putus terasa ditangani, bukan dibiarkan kosong.
+- Tipografi dan jarak yang lega; layar proyektor terbaca dari belakang ruangan.
+- Gerak halus 150-300 ms untuk memberi umpan balik, bukan hiasan.
+- Rasa hormat: ini peristiwa nyata dengan korban. Tidak ada ilustrasi lucu, maskot, atau gaya kuis.
+
+== 4. Batas keras (melanggar = ditolak saat merge) ==
+- Teks resmi MAGMA (status, rekomendasi, laporan, press release) tetap verbatim: jangan disunting, disingkat, diberi ulang kata, atau diwarnai seperti peringatan. Sumber dan tanggalnya tetap tampil. Copywriting hanya untuk teks buatan kita.
+- Tidak ada prediksi atau tafsir ulang status. Label "ilustrasi", "perkiraan bentuk", "dihitung aplikasi", dan catatan waktu tetap ada dan tetap terbaca.
+- Banner "REPLAY HISTORIS ... bukan status terkini, bukan kanal peringatan resmi PVMBG" dan atribusi "MAGMA Indonesia, PVMBG" ada di setiap layar dan tetap menonjol. Atribusi peta selalu terlihat.
+- Warna replay dibedakan dari warna level aktivitas MAGMA (constitution): jangan pakai hijau, kuning, oranye, atau merah untuk banner, aksen, tombol utama, atau grafik hasil. Ungu tetap identitas. Warna level hanya boleh muncul di tempat yang memang sudah menampilkan level resmi.
+- Tanpa suara, getar, notifikasi, alarm, skor, peringkat, atau benar/salah. Peserta tetap anonim. Aturan penggabungan "Peran lain" dan gating bolehTampil tidak disentuh.
+- Teks hanya lewat aturTeks (textContent), tautan hanya lewat tautanAman. Tidak ada innerHTML.
+- Offline di LAN dengan CSP 'self': tanpa CDN, tanpa font daring, tanpa gambar dari luar. Font baru harus berlisensi terbuka (OFL), di-host sendiri (woff2 di repo), dicatat beserta versi dan lisensinya di docs/tasks/T14-tampilan-hidup.md bagian "Komponen baru". Utamakan tanpa paket npm baru; bila terpaksa, harus open source dan dicatat juga.
+- Bundle halaman peserta (j) <= 150 KB gzip; cek ukuran setelah npm run build. Font untuk ponsel sebaiknya satu berkas subset latin.
+- Jangan membaca .env, jangan memanggil API MAGMA, jangan menyalin data snapshot ke dokumen.
+- Jangan ubah PROGRESS.md, docs/KOMPONEN.md, atau main.
+
+== 5. Cara kerja ==
+- Perubahan CSS/HTML murni: cek visual dengan impeccable shot. Perubahan di berkas .ts (teks, kelas, status): TDD, tulis atau ubah tes dulu, lihat gagal, baru ubah kode. Tes lama yang mencocokkan teks antarmuka boleh diperbarui bersama teksnya, tapi tes yang menjaga banner, atribusi, verbatim, bolehTampil, dan "Peran lain" tidak boleh dilemahkan.
+- Setelah tiap langkah: npm run build && npm test hijau, lalu commit dengan pesan "T14: <langkah>". Push setiap commit.
+- Bila ragu apakah sesuatu melanggar bagian 4, jangan lakukan; tulis sebagai pertanyaan di laporan.
+
+== 6. Laporan akhir ==
+Tulis di awal: alat dan model yang dipakai. Lalu: jumlah tes sebelum/sesudah, ukuran bundle j dan fasil (gzip) sebelum/sesudah, daftar perintah Impeccable dan query UI UX Pro Max yang dipakai beserta apa yang diambil dan ditolak, font/paket baru dan lisensinya, tangkapan sebelum/sesudah, dan hal yang sengaja tidak diubah karena batas di bagian 4.
+```
+
+Setelah selesai, koordinator merge dengan Prompt M, mencatat `Keputusan:` tentang perubahan tampilan di `PROGRESS.md`, memindahkan font/paket baru ke `docs/KOMPONEN.md`, dan menambah baris di `docs/AI_USAGE.md`.
