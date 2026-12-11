@@ -34,7 +34,7 @@ export function daftarkanRouteFasil(app: FastifyInstance, k: KonteksServer) {
   app.get("/api/fasil/scenarios", { preHandler: wajibFasil }, async () =>
     skenarioTerbit(k.db, k.config.scenarioDir).map((id) => {
       const s = k.ambilSkenario(id);
-      return { id: s.id, versi: s.versi, gunung: s.gunung.nama, tanggalKejadian: s.tanggalKejadian, jumlahTahap: s.tahap.length };
+      return { id: s.id, versi: s.versi, gunung: s.gunung.nama, kodeGunung: s.gunung.kode, tanggalKejadian: s.tanggalKejadian, jumlahTahap: s.tahap.length };
     }),
   );
 

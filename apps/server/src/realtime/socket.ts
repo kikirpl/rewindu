@@ -56,6 +56,11 @@ export function pasangSocket(io: Server, k: KonteksServer): { berhenti(): void }
       },
       konten: kontenTahap(sk, sesi.tahapIndex),
       ...(sesi.fase === "debrief" ? { debrief: kontenDebrief(sk) } : {}),
+      // T11b: status saat itu dari tahap pembuka (tahap 0), tidak lebih baru dari jam tahap berjalan.
+      infoPembuka: kontenTahap(sk, 0).info.filter((b) => Date.parse(b.diketahuiPada) <= Date.parse(t.waktu)),
+      // T11b: hanya definisi lapisan yang aktif sekarang (lapisan debrief tidak terkirim sebelum debrief).
+      lapisanPeta: sk.lapisanPeta.filter((l) => (sesi.fase === "debrief" ? sk.debrief.lapisan : t.lapisan).includes(l.id)),
+      atribusiPeta: sk.atribusiPeta,
     };
   }
 

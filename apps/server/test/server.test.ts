@@ -532,13 +532,14 @@ describe("data peta untuk layar fasilitator (T11b)", () => {
     await kirimFasil(f, "bukaHasil", "hasil");
     await kirimFasil(f, "bukaRekomendasi", "rekomendasi");
     await kirimFasil(f, "bukaPanduan", "panduan");
-    await kirimFasil(f, "tahapBerikutnya", "pengantar");
-    const t2 = f.semua("sesi:status").at(-1);
+    await new Promise((r) => setTimeout(r, 210));
+    f.socket.emit("fasil:tahapBerikutnya", {});
+    const t2 = await f.tunggu("sesi:status", (d) => d.fase === "pengantar" && d.tahapIndex === 1);
     expect(t2.tahapIndex).toBe(1);
     expect(t2.lapisanPeta).toEqual([]);
     expect(t2.infoPembuka.map((b: Butir) => b.id)).toEqual(["i1"]);
     await kirimFasil(f, "debrief", "debrief");
-    const d = f.semua("sesi:status").at(-1);
+    const d = await f.tunggu("sesi:status", (x) => x.fase === "debrief");
     expect(d.lapisanPeta.map((l: { id: string }) => l.id)).toEqual(["terdampak"]);
   });
 

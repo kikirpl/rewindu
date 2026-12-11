@@ -41,6 +41,9 @@ export type DepsServer = {
   log?: { stream?: Writable; level?: string };
 };
 
+/** Satu-satunya host luar yang boleh dihubungi layar fasilitator (cadangan basemap OpenFreeMap, MIT/ODbL). */
+export const ORIGIN_OPENFREEMAP = "https://tiles.openfreemap.org";
+
 const DIR_WEB = resolve(dirname(fileURLToPath(import.meta.url)), "../../web/dist");
 
 export async function buildServer(deps: DepsServer): Promise<{ app: FastifyInstance; io: Server; tutup(): Promise<void> }> {
@@ -71,7 +74,13 @@ export async function buildServer(deps: DepsServer): Promise<{ app: FastifyInsta
   await app.register(fastifyHelmet, {
     contentSecurityPolicy: {
       useDefaults: false,
-      directives: { defaultSrc: ["'self'"], workerSrc: ["'self'", "blob:"], imgSrc: ["'self'", "data:", "blob:"] },
+      directives: {
+        defaultSrc: ["'self'"],
+        workerSrc: ["'self'", "blob:"],
+        // Cadangan basemap daring bila data/basemap.pmtiles tidak ada (plan.md "Peta 3D"): style, ubin, glyph, sprite.
+        connectSrc: ["'self'", ORIGIN_OPENFREEMAP],
+        imgSrc: ["'self'", "data:", "blob:", ORIGIN_OPENFREEMAP],
+      },
     },
   });
   await app.register(fastifyCookie);
