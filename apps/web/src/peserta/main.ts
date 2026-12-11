@@ -6,6 +6,8 @@ import {
 } from "@rewindu/shared";
 import { aturTeks } from "../shared-ui/dom.js";
 import { pasangBanner } from "../shared-ui/banner.js";
+import { labelJenisWaktu } from "../shared-ui/label-waktu.js";
+import { bisaPilih } from "./logika.js";
 import { buatDeviceId } from "../shared-ui/device-id.js";
 import "./style.css";
 
@@ -99,7 +101,7 @@ function kartuButir(b: Butir, zona: string): HTMLElement {
   kartu.append(el("p", "teks", b.teks));
   kartu.append(el("p", "meta", `${b.sumber.lembaga} · ${b.sumber.judul}`));
   const waktu = b.periode ? b.periode.selesai : b.jenisWaktu === "kejadian" ? (b.waktuKejadian ?? b.diketahuiPada) : b.diketahuiPada;
-  kartu.append(el("p", "meta", `${formatWaktu(waktu, zona)} (${b.jenisWaktu})`));
+  kartu.append(el("p", "meta", `${formatWaktu(waktu, zona)} (${labelJenisWaktu(b.jenisWaktu)})`));
   if (b.catatanWaktu) kartu.append(el("p", "catatan", b.catatanWaktu));
   if (b.diolah) kartu.append(el("p", "meta", `Diolah: ${b.diolah}`));
   if (b.sumber.url && tautanAman(b.sumber.url)) {
@@ -129,11 +131,11 @@ function teksPilihanSaya(st: StatusPeserta): string {
 
 function blokPilihan(st: StatusPeserta): HTMLElement {
   const daftar = el("div", "pilihan");
-  const bisaPilih = st.fase === "voting" && !menunggu;
+  const aktif = bisaPilih(st.fase, st.batasWaktu, Date.now(), menunggu);
   for (const p of st.pilihan) {
     const tombol = el("button", "opsi");
     tombol.type = "button";
-    tombol.disabled = !bisaPilih;
+    tombol.disabled = !aktif;
     if (st.pilihanSaya === p.id) tombol.classList.add("terpilih");
     tombol.append(el("span", "kode", p.id), el("span", "", p.teks));
     tombol.addEventListener("click", () => pilih(st.tahapIndex, p.id));
@@ -348,12 +350,13 @@ async function mulai(): Promise<void> {
       render();
       return;
     }
-    const data = (await res.json()) as { ada?: unknown };
+    const data = (await res.json()) as { ada?: unknown; ditutup?: unknown; tanggalKejadian?: unknown };
     if (data.ada !== true) {
-      pesanAwal = "Kode ruang salah atau sesi sudah ditutup.";
+      pesanAwal = data.ditutup === true ? "Sesi sudah selesai." : "Kode ruang tidak ditemukan.";
       render();
       return;
     }
+    if (typeof data.tanggalKejadian === "string") pasangBanner(banner, data.tanggalKejadian);
   } catch {
     pesanAwal = "Tidak bisa menghubungi server. Pastikan ponselmu tersambung ke Wi-Fi atau hotspot yang sama dengan laptop fasilitator.";
     render();
@@ -367,8 +370,12 @@ setInterval(() => {
   if (!elTimer || !status) return;
   const sisa = sisaDetik(status.batasWaktu);
   if (sisa === null) return;
+  if (sisa === 0 && !bisaPilih(status.fase, status.batasWaktu, Date.now(), false)) {
+    for (const t of app.querySelectorAll<HTMLButtonElement>(".pilihan .opsi")) t.disabled = true;
+  }
   aturTeks(elTimer, sisa > 0 ? `Sisa waktu ${formatSisa(sisa)}` : "Waktu habis, menunggu fasilitator");
 }, 1000);
 
+pasangBanner(banner);
 render();
 void mulai();
