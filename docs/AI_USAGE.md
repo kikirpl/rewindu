@@ -44,3 +44,4 @@ Wajib menurut Ketentuan Teknis §9. Tim bertanggung jawab penuh atas seluruh kod
 | Review akhir kedua | Claude Code, subagent Opus 5.5 | Verifikasi review pertama dan review penuh kedua, uji mutasi dan probe di salinan |
 | T06c Perbaikan review kedua | Claude Code, subagent Sonnet 5.5 | Ambang peran per tahap, larangan tahap 0 bervoting, URL buruk tidak menjatuhkan skenario lain beserta tes |
 | T04f Endpoint dan privasi | Claude Code, subagent Sonnet 5.5 | Route siaran pers aman, login atomik antarproses, salinan db tanpa data peserta, log tanpa IP beserta tes |
+| T11e Waktu terbit dan zona | Claude Code, subagent Sonnet 5.5 | Tanggal terbit di kartu ponsel, satu fungsi teks waktu, zona panel status beserta tes dan uji mutasi |

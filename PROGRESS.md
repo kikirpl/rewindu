@@ -29,11 +29,12 @@ Hanya koordinator yang mengubah berkas ini, di `main`, setelah setiap merge. For
 | T11a Peta: fungsi + skrip | langkah 1–4 selesai (`8070ee2..f44f85a`, 10 tes web/tools; main 85 tes); langkah 5 (unduh aset) menunggu pengguna di laptop server | Claude Code, subagent Opus. Belum direview; masuk review akhir |
 | T11b Peta: layar 3D | langkah 6 dan 8 selesai (`22417c3..7e1420b`, +4 tes server, +29 tes web; main 192 tes; bundle `fasil` ±381 KB gzip + worker MapLibre, `j` 43,7 KB); langkah 7 (uji manual sesi penuh) menunggu ketua tim | Claude Code, subagent Opus. TDD nyata (setiap tes terlihat gagal dulu). Lem socket/DOM/MapLibre (`main.ts`, `peta.ts`) hanya diuji smoke test Playwright tanpa ubin/basemap. Belum direview; masuk review akhir |
 | T11d PanjangKm jalur APG | selesai (`962353a..5c009a4`, +2 tes web; main 349 tes) | Claude Code, subagent Haiku. TDD nyata (tes terlihat gagal dulu) |
+| T11e Waktu terbit dan zona | selesai (`d8bfac0..44d038e`, +8 tes web; main 392 tes) | Claude Code, subagent Sonnet. Review kedua m6, m9. Tes web ditulis setelah implementasi; koordinator meminta uji mutasi: 4 mutasi semua tertangkap. Perubahan server (`zonaWaktu` di daftar skenario) dengan TDD nyata |
 | T12 Uji hotspot | belum | Manusia |
 | T13 Kepatuhan | belum | |
 | Review akhir | dua kali selesai (`3c4d237`, `66c450c`); semua Critical/Important ditutup (T04e, T05d, T08b, T11c, T06c); rincian `docs/REVIEW_AKHIR.md` | `peninjau-opus` (Opus 5.5) |
 
-Total tes saat ini: 384 lulus (shared 14, server 308, web 56, tools 6) (`npm test`).
+Total tes saat ini: 392 lulus (shared 14, server 308, web 64, tools 6) (`npm test`).
 
 ## Keputusan
 
@@ -138,3 +139,4 @@ Total tes saat ini: 384 lulus (shared 14, server 308, web 56, tools 6) (`npm tes
 - Perbaikan dokumen (koordinator, review kedua m10–m11): lisensi transitif BlueOak-1.0.0 dicatat di `docs/KOMPONEN.md`; baris T04 dan baris "Review akhir" di tabel ini dirapikan; `spec.md` dan `plan.md` kini merujuk konstitusi v1.2.0.
 - Keputusan (koordinator, atas arahan ketua tim "sesuai aturan lomba, tanpa prediksi, sesuai data"): Minor ditunda m1–m9 tetap dikerjakan sebelum pengumpulan karena menyangkut keakuratan dan sumber data (m3, m6, m9), endpoint terdokumentasi (m5), kredensial (m4), privasi (m7, m8), dan alur demo (m1, m2): T06d (m1, m2, m3), T11e (m6, m9), T04f (m4, m5, m7, m8) — risiko: tidak ada; ambang "Peran lain" per tahap tetap dipakai (lebih ketat dari keputusan awal).
 - Keputusan (T04f): `route` siaran pers hanya diterima bila cocok `/^[\w-]+$/` dan masuk path lewat `encodeURIComponent`; yang ditolak dilaporkan `padaGagal` (status 0) tanpa permintaan HTTP (aturan lomba: hanya endpoint terdokumentasi); reservasi login atomik antarproses lewat `UPDATE … WHERE last_login_at IS NULL OR last_login_at <= now−60m` + cek `changes`; `db:salin-tanpa-token` juga mengosongkan `participant`, `vote`, `stage_lock`; log permintaan hanya mencatat `method` dan `url` (tanpa IP, port, host) — risiko: bila slug siaran pers asli memuat karakter di luar `[\w-]`, `snapshot` melaporkannya gagal (cek di laptop saat tarik ulang).
+- Keputusan (T11e): satu fungsi `teksWaktuButir` (`shared-ui/waktu-butir.ts`) dipakai layar fasil dan ponsel; butir `terbit`/`terbit_kemudian` selalu menampilkan tanggal terbit (US1 #5), butir `kejadian`/`periode` menampilkan waktu terbit bila berbeda; `GET /api/fasil/scenarios` memuat `zonaWaktu` dan panel status di layar pilih memakai zona skenario gunung itu (`zonaUntukGunung`, cadangan `Asia/Jakarta`) — risiko: butir yang waktu terbitnya sama persis dengan waktu kejadian tidak menampilkan kata "terbit".
