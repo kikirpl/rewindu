@@ -16,6 +16,7 @@ Hanya koordinator yang mengubah berkas ini, di `main`, setelah setiap merge. For
 | T04e Token dan salinan db | selesai (`691a689..fc56e85`, +8 tes server) | Claude Code, subagent Sonnet. Review I-2, I-3, Minor 1, Minor 10. TDD nyata (5 tes terlihat gagal dulu) |
 | T05d Validator tambahan | selesai (`8d3a1f4..b20a95b`, +1 tes shared, +12 tes server; main 213 tes) | Claude Code, subagent Sonnet. Review Minor 2, 3. TDD nyata (10 tes terlihat gagal dulu) |
 | T06 Mesin sesi | selesai (`8070ee2..2099f7c`, 15 tes sesi; main 58 tes) | Claude Code, subagent Sonnet. Tes ditulis setelah implementasi; koordinator menguji 6 mutasi (fase voting, tahap salah, ruang penuh, opsi tak dikenal, ganti suara, waktu habis) dan semuanya tertangkap tes. Belum direview; masuk review akhir |
+| T06b Pembuka dan privasi peran | selesai (`15bc7f0..f9b1245`, +8 tes server, +5 tes web; main 360 tes) | Claude Code, subagent Sonnet. TDD nyata (tes terlihat gagal dulu; tes filter server sudah lulus karena kode benar, dibuktikan mutasi). Tampilan nyata dicek di uji manual T11 |
 | T07 Akses fasilitator | selesai (`8070ee2..fed8d72`, 6 tes auth; main 24 tes) | Claude Code, subagent Sonnet. Belum direview; masuk review akhir |
 | T08 Server realtime | selesai (`2166408..47892c5`, merge `63a5113`, 22 tes server; main 149 tes) | Claude Code, subagent Sonnet. TDD nyata (tes integrasi terlihat gagal dulu, commit `wip:`). Belum direview; masuk review akhir |
 | T09 Konten Semeru | belum | Manusia; repo harus privat sebelum commit konten MAGMA |
@@ -30,7 +31,7 @@ Hanya koordinator yang mengubah berkas ini, di `main`, setelah setiap merge. For
 | T13 Kepatuhan | belum | |
 | Review akhir | belum | `peninjau-opus` |
 
-Total tes saat ini: 349 lulus (shared 14, server 278, web 51, tools 6) (`npm test`).
+Total tes saat ini: 360 lulus (shared 14, server 286, web 54, tools 6) (`npm test`).
 
 ## Keputusan
 
@@ -126,3 +127,4 @@ Total tes saat ini: 349 lulus (shared 14, server 278, web 51, tools 6) (`npm tes
 - Catatan proses: subagent Haiku (penulis dokumen T11 dan pelaksana T11d) masing-masing sekali mencoba memanggil alat kirim pesan ke sesi lain dengan id placeholder; keduanya ditolak sistem dan tidak terkirim. Instruksi subagent berikutnya melarang alat itu secara eksplisit.
 - Keputusan (ketua tim, 11 Des 2026): layar pembuka fasilitator menampilkan status **dan rekomendasi** yang berlaku saat itu (verbatim, bersumber, bertanggal), sesuai spec F5 — menutup pertanyaan terbuka T11b — risiko: hanya rekomendasi yang diketahui pada waktu tahap pembuka yang boleh tampil; rekomendasi tahap berikutnya tetap tertahan sampai fasenya. Dikerjakan T06b.
 - Keputusan (ketua tim, 11 Des 2026): hasil per peran — peran dengan kurang dari 3 peserta di sesi itu digabung ke "Peran lain" di grafik hasil dan ekspor (Prinsip VII) — menutup pertanyaan privasi T06 — risiko: bila gabungan "Peran lain" sendiri masih < 3 peserta, pilihan orang masih bisa ditebak. Dikerjakan T06b dengan tes.
+- Keputusan (T06b): rekomendasi di fase pembuka diambil dari `kontenTahap(sk, 0)` yang sudah menyaring `diketahuiPada` ≤ jam tahap 0 (server tidak berubah; `bolehTampil("pembuka").rekomendasi = true`, judul kartu "Rekomendasi resmi yang berlaku saat itu"); penggabungan peran kecil di server lewat `SesiStore.hasilAman` (sumber tunggal untuk `sesi:hasil` dan ekspor), ambang `AMBANG_PERAN_MINIMAL = 3` dihitung per seluruh sesi, kelompok `peran_lain` berlabel "Peran lain", peran yang digabung tidak disebut sama sekali di muatan, peran `lainnya` diperlakukan sama — risiko: gabungan "Peran lain" < 3 tetap tampil (diterima ketua tim); **T09** wajib membuat tahap 0 sebagai pembuka tanpa `pertanyaan` (plan.md), karena rekomendasi tahap 0 tampil di pembuka.
