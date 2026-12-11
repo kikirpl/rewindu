@@ -1,4 +1,5 @@
 // Halaman ponsel peserta (j.html). Tanpa MapLibre/WebGL. Semua teks dari server lewat aturTeks.
+import { labelTahap } from "../shared-ui/label-tahap.js";
 import { io, type Socket } from "socket.io-client";
 import {
   formatWaktu, LABEL_PERAN,
@@ -84,7 +85,7 @@ function sisaDetik(batas: string | null): number | null {
 
 function blokTahap(st: StatusPeserta): HTMLElement {
   const blok = el("section", "tahap");
-  blok.append(el("h2", "judul", `Tahap ${st.tahapIndex + 1} · ${st.judul ?? ""}`));
+  blok.append(el("h2", "judul", `${labelTahap(st.tahapIndex)} · ${st.judul ?? ""}`));
   if (st.waktuTahap) blok.append(el("p", "waktu", formatWaktu(st.waktuTahap, st.zonaWaktu)));
   blok.append(el("p", "kamu", `Kamu: ${st.tokoh ?? ""} di ${st.lokasiNama ?? ""}`));
   if (st.pertanyaan) blok.append(el("p", "pertanyaan", st.pertanyaan));
@@ -154,7 +155,7 @@ function blokRingkasan(): HTMLElement {
   }
   const daftar = el("ol");
   for (const r of baris) {
-    const item = el("li", "", `Tahap ${r.tahap + 1} · ${r.judul}`);
+    const item = el("li", "", `${labelTahap(r.tahap)} · ${r.judul}`);
     item.append(el("p", "", r.pilihan ?? "Kamu tidak menjawab tahap ini."));
     if (r.rekomendasi) {
       item.append(el("p", "meta", `Rekomendasi resmi: ${r.rekomendasi.teks} (${r.rekomendasi.lembaga})`));

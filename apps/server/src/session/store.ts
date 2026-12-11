@@ -120,7 +120,10 @@ export class SesiStore {
 
     if (aksi === "tutup" && s.fase !== "ditutup") fase = "ditutup";
     else if (aksi === "mulai" && s.fase === "lobi") fase = "pembuka";
-    else if (aksi === "tahapBerikutnya" && s.fase === "pembuka") { fase = "pengantar"; idx = 0; }
+    else if (aksi === "tahapBerikutnya" && s.fase === "pembuka") {
+      // T06d (m2): tahap 0 = pembuka tanpa voting, tidak punya pengantar sendiri; lanjut ke tahap voting pertama (index 1).
+      if (skenario.tahap.length < 2) { fase = "debrief"; } else { fase = "pengantar"; idx = 1; }
+    }
     else if (aksi === "bukaVoting" && s.fase === "pengantar" && tahap?.pertanyaan) {
       fase = "voting";
       batas = new Date(this.jam.now().getTime() + (tahap.timerDetik ?? 60) * 1000).toISOString();

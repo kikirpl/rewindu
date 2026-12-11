@@ -73,6 +73,10 @@ export function validasiSkenario(input: unknown): HasilValidasi {
   };
 
   s.tahap.forEach((t, i) => {
+    // T06d (m3): waktu tahap tidak menurun; replay maju terus dan "diketahui pada" bergantung pada urutan ini.
+    if (i > 0 && Date.parse(t.waktu) < Date.parse(s.tahap[i - 1]!.waktu)) {
+      galat.push(`tahap[${i}].waktu (${t.waktu}) lebih awal dari tahap[${i - 1}].waktu (${s.tahap[i - 1]!.waktu}); urutan waktu tahap tidak boleh menurun`);
+    }
     for (const bagian of ["butir", "panduan"] as const) {
       t[bagian].forEach((b, j) => {
         const lokasi = `tahap[${i}].${bagian}[${j}].id "${b.id}"`;

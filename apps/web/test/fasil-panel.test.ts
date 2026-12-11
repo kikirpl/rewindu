@@ -89,7 +89,8 @@ test("panel tahap: status saat itu dari pembuka, PERISTIWA dan INFO SAAT ITU ber
   const root = document.createElement("div");
   renderPanel(root, status("pengantar"), null);
   const t = root.textContent ?? "";
-  expect(t).toContain("Tahap 2/3");
+  expect(t).toContain("Tahap 1/2"); // T06d: tahap index 1 = Tahap 1 dari 2 tahap setelah pembuka
+  expect(t).not.toContain("Tahap 2/3");
   expect(t).toContain("4 Des 2021, 14.50 WIB");
   expect(t).toContain("Status saat itu");
   expect(t).toContain("Level II (Waspada)");

@@ -4,6 +4,7 @@
 // fasilitator sejak awal tahap (keputusan T08), jadi layar ini sendiri yang menahan tampilannya
 // sampai fasenya tiba (`bolehTampil`).
 
+import { labelTahap } from "../shared-ui/label-tahap.js";
 import {
   formatWaktu, LABEL_KELOMPOK, LABEL_PERAN, PERAN_LAIN,
   type AksiFasil, type Butir, type Fase, type HasilSesi, type HitunganKelompok, type KelompokHasil, type LapisanPeta, type Peran, type Pilihan,
@@ -66,10 +67,10 @@ export function aksiUntuk(s: StatusFasil): Aksi[] {
   const terakhir = s.tahapIndex >= s.jumlahTahap - 1;
   const lanjut: Aksi = terakhir
     ? { aksi: "debrief", label: "Buka debrief ▸" }
-    : { aksi: "tahapBerikutnya", label: `Tahap ${s.tahapIndex + 2} ▸` };
+    : { aksi: "tahapBerikutnya", label: `${labelTahap(s.tahapIndex + 1)} ▸` };
   switch (s.fase) {
     case "lobi": return [{ aksi: "mulai", label: "Mulai sesi" }];
-    case "pembuka": return [{ aksi: "tahapBerikutnya", label: "Mulai tahap 1 ▸" }];
+    case "pembuka": return [{ aksi: "tahapBerikutnya", label: `Mulai ${labelTahap(1).toLowerCase()} ▸` }];
     case "pengantar": return s.tahap.pertanyaan ? [{ aksi: "bukaVoting", label: "Buka voting" }] : [lanjut];
     case "voting": return [{ aksi: "kunci", label: "Kunci voting" }];
     case "terkunci": return [{ aksi: "bukaHasil", label: "Buka hasil" }];
