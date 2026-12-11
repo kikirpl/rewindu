@@ -54,6 +54,10 @@ Dokumen ini satu-satunya bagian yang memakai kredensial API. Agent (lokal maupun
 
 ## Setelah menarik data
 
-- Data tersimpan di `data/app.db` (diabaikan git). Kirim ke anggota tim penulis konten (T09) lewat jalur internal tim, bukan lewat repo.
+- Data tersimpan di `data/app.db` (diabaikan git). **Jangan pernah membagikan `data/app.db` itu sendiri**: tabel `magma_token` memuat token MAGMA, dan token adalah kredensial tim (Prinsip V). Buat salinan tanpa token, lalu bagikan hanya salinan itu lewat jalur internal tim, bukan lewat repo:
+  ```
+  npm run admin -- db:salin-tanpa-token data/untuk-tim.db
+  ```
+  Perintah ini menyalin seluruh db, mengosongkan `token` dan `expired_at` di salinan saja, dan menolak bila tujuan sudah ada atau sama dengan db asli. Snapshot, sesi, dan data lain tetap ikut. Hapus salinan setelah dipakai.
 - Untuk go/no-go, jalankan `npm run admin -- snapshot:list --kode SMR` lalu tempel **keluarannya** (bukan `.env`) ke agent untuk dibantu menjawab enam pertanyaan di `specs/001-replay-erupsi/tasks/T04-klien-magma.md` langkah 7. Catat jawabannya di `docs/API_MAGMA.md`.
 - Sebelum konten berisi teks MAGMA di-commit (T09), jadikan repo GitHub **privat**.
