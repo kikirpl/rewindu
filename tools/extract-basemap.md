@@ -42,7 +42,7 @@ CLI resmi Protomaps berupa satu berkas `pmtiles.exe`, tanpa instalasi. Ambil ril
 $rilis = Invoke-RestMethod https://api.github.com/repos/protomaps/go-pmtiles/releases/latest
 $aset  = $rilis.assets | Where-Object name -like "*Windows_x86_64.zip"
 Invoke-WebRequest $aset.browser_download_url -OutFile "$env:TEMP\pmtiles.zip"
-Expand-Archive "$env:TEMP\basemaps-assets.zip" -DestinationPath "$env:TEMP\basemaps-assets" -Force
+Expand-Archive "$env:TEMP\pmtiles.zip" -DestinationPath "$env:USERPROFILE\alat\pmtiles" -Force
 $pmtiles = "$env:USERPROFILE\alat\pmtiles\pmtiles.exe"
 & $pmtiles version
 ```
