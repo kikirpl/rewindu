@@ -22,7 +22,7 @@ Satu laptop menjadi server untuk semuanya. Ponsel peserta tersambung lewat hotsp
 
 Lakukan sehari sebelumnya, lalu ulangi singkat 15 menit sebelum tampil.
 
-1. Di folder Rewindu, jalankan `npm install` lalu `npm run build`, kemudian `npm test`. Semua tes harus lulus (saat ini 421).
+1. Di folder Rewindu, jalankan `npm install` lalu `npm run build`, kemudian `npm test`. Semua tes harus lulus (saat ini 424).
 2. Pastikan skenario sudah terbit: `npm run admin -- validate --id semeru-2021-12-04` harus LOLOS. Kalau skenario belum pernah diterbitkan, jalankan `npm run admin -- publish --id semeru-2021-12-04`.
 3. Buat kode akses untuk hari demo: `npm run admin -- code:create --label "Demo juri" --hari 2`. Kodenya hanya tampil sekali, jadi tulis di kertas.
 4. Nyalakan hotspot dari ponsel salah satu anggota, atau pakai Wi-Fi ruangan. Sambungkan laptop ke jaringan itu.
@@ -108,7 +108,7 @@ Kalimat penutup untuk juri: "Informasi resmi terkini selalu ada di MAGMA Indones
 | Relevansi dan dampak terhadap ketangguhan masyarakat (25%) | Peserta berlatih membaca informasi resmi dan memutuskan, dengan peran nyata: warga, pelajar, guru, perangkat desa, relawan. Diskusi kewenangan PVMBG dan pemerintah daerah ada di setiap tahap. Cukup satu laptop dan hotspot, jadi bisa dipakai di balai desa atau sekolah. |
 | Inovasi dan kreativitas (20%) | Replay kejadian nyata dengan aturan waktu terbit yang ditegakkan kode. Peta 3D luring. Hasil dipecah per peran tanpa skor. |
 | Pemanfaatan dan integrasi API MAGMA (20%) | VAR untuk status dan rekomendasi per hari, VEN untuk kejadian letusan, daftar gunung api untuk panel status. Semua diambil lewat CLI admin di backend dan disimpan sebagai snapshot. Rinciannya di [`API_MAGMA.md`](API_MAGMA.md). |
-| Fungsionalitas dan kualitas teknis (20%, keamanan 7% di dalamnya) | 421 tes otomatis. Audit dependensi 0 kerentanan. Kredensial hanya di `.env` laptop server. Teks hanya dirender sebagai teks. CSP membatasi sumber ke server sendiri, dengan satu pengecualian untuk peta dasar cadangan OpenFreeMap. Tidak ada fitur unggah berkas. |
+| Fungsionalitas dan kualitas teknis (20%, keamanan 7% di dalamnya) | 424 tes otomatis. Audit dependensi 0 kerentanan. Kredensial hanya di `.env` laptop server. Teks hanya dirender sebagai teks. CSP membatasi sumber ke server sendiri, dengan satu pengecualian untuk peta dasar cadangan OpenFreeMap. Tidak ada fitur unggah berkas. |
 | Keberlanjutan dan potensi pengembangan (15%) | Skenario baru cukup berupa berkas JSON yang dicek validator (`validate`) lalu diterbitkan (`publish`). Gunung dan kejadian lain bisa ditambah tanpa mengubah kode. Semua komponen open source dan tercatat lisensinya. |
 
 ## Pertanyaan yang mungkin diajukan juri
