@@ -49,10 +49,10 @@ test("I-B: bolehTampil pembuka menahan rekomendasi bila tahap yang tampil bervot
 
 test("T06d (m2): label tombol memakai nomor tahap voting; pembuka -> Tahap 1, tahap index 1 -> lanjut ke Tahap 2", () => {
   const label = (s: StatusFasil) => aksiUntuk(s)[0]!.label;
-  expect(label(status({ fase: "pembuka", tahapIndex: 0 }))).toBe("Mulai tahap 1 ▸");
-  expect(label(status({ fase: "panduan", tahapIndex: 1, jumlahTahap: 4 }))).toBe("Tahap 2 ▸"); // index 2 = Tahap 2
-  expect(label(status({ fase: "pengantar", tahapIndex: 1, jumlahTahap: 4 }, { pertanyaan: null }))).toBe("Tahap 2 ▸");
-  expect(label(status({ fase: "panduan", tahapIndex: 3, jumlahTahap: 4 }))).toBe("Buka debrief ▸");
+  expect(label(status({ fase: "pembuka", tahapIndex: 0 }))).toBe("Mulai tahap 1");
+  expect(label(status({ fase: "panduan", tahapIndex: 1, jumlahTahap: 4 }))).toBe("Lanjut ke tahap 2"); // index 2 = Tahap 2
+  expect(label(status({ fase: "pengantar", tahapIndex: 1, jumlahTahap: 4 }, { pertanyaan: null }))).toBe("Lanjut ke tahap 2");
+  expect(label(status({ fase: "panduan", tahapIndex: 3, jumlahTahap: 4 }))).toBe("Lanjut ke debrief");
 });
 
 test("aksiUntuk: tombol sesuai fase dan tahap", () => {

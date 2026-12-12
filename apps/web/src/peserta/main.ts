@@ -366,7 +366,7 @@ function sambung(kode: string): void {
     render();
   });
   socket.on("disconnect", () => {
-    pesanKoneksi = "Koneksi terputus, mencoba menyambung lagi…";
+    pesanKoneksi = "Koneksi terputus. Sedang menyambung lagi…";
     render();
   });
   socket.on("connect_error", (err: Error) => {

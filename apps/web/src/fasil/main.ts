@@ -8,7 +8,8 @@ import QRCode from "qrcode";
 import type { AksiFasil } from "@rewindu/shared";
 import { aturTeks } from "../shared-ui/dom.js";
 import { pasangBanner } from "../shared-ui/banner.js";
-import { blokStatusTerkini, el, konfirmasi, renderBawah, renderPanel } from "./panel.js";
+import { jumlahTahapVoting } from "../shared-ui/label-tahap.js";
+import { blokStatusTerkini, el, konfirmasi, renderBawah, renderPanel, teksJumlahGabung } from "./panel.js";
 import { PetaFasil } from "./peta.js";
 import {
   formatSisa, langkahGabung, peringatanAlamat, pesanGalat, ringkasStatusTerkini, sisaDetik, urlGabung,
@@ -20,6 +21,8 @@ type Skenario = { id: string; versi: string; gunung: string; kodeGunung?: string
 type SesiTersimpan = { sessionId: string; roomCode: string };
 
 const KUNCI_SESI = "rewindu.fasil.sesi";
+const SUBJUDUL = "Latihan membaca informasi resmi dan memutuskan, tahap demi tahap.";
+const kapital = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 const $ = (id: string) => document.getElementById(id)!;
 const banner = $("banner");
 const layarAwal = $("layar-awal");
@@ -72,13 +75,13 @@ async function muatStatusTerkini(wadah: HTMLElement, kode: string, nama: string,
     if (!r.ok) throw new Error(String(r.status));
     const data = (await r.json()) as RespStatusTerkini;
     const blok = blokStatusTerkini(nama, ringkasStatusTerkini(data, zona));
-    const muatUlang = el("button", "kecil", "Muat ulang dari cache");
+    const muatUlang = el("button", "kecil", "Muat ulang");
     muatUlang.type = "button";
     muatUlang.addEventListener("click", () => void muatStatusTerkini(wadah, kode, nama, zona));
     blok.append(muatUlang);
     wadah.replaceChildren(blok);
   } catch {
-    wadah.replaceChildren(el("p", "kosong", "Status gunung saat ini tidak bisa dimuat."));
+    wadah.replaceChildren(el("p", "kosong", "Data status gunung dari cache MAGMA tidak bisa dimuat."));
   }
 }
 
@@ -89,10 +92,10 @@ function layarLogin(pesan = ""): void {
   layarSesi.hidden = true;
   layarAwal.hidden = false;
   const form = el("form", "kartu-awal");
-  form.append(el("h1", "", "Rewindu · Layar fasilitator"));
-  form.append(el("p", "subjudul", "Putar ulang erupsi, latih keputusan."));
+  form.append(el("h1", "", "Masuk sebagai fasilitator"));
+  form.append(el("p", "subjudul", SUBJUDUL));
   // Label terlihat (bukan hanya aria-label), terhubung ke isian lewat for/id.
-  const label = el("label", "label-kode", "Kode akses fasilitator (dari admin)");
+  const label = el("label", "label-kode", "Kode akses dari admin");
   label.htmlFor = "kode-akses";
   const input = el("input", "kode");
   input.id = "kode-akses";
@@ -114,9 +117,9 @@ function layarLogin(pesan = ""): void {
         });
         if (r.ok) return void layarPilih();
         if (r.status === 429) return layarLogin("Terlalu banyak percobaan. Tunggu satu menit, lalu coba lagi.");
-        return layarLogin("Kode akses tidak valid, kedaluwarsa, atau dicabut.");
+        return layarLogin("Kode akses ini tidak bisa dipakai. Mungkin salah ketik, sudah kedaluwarsa, atau sudah dicabut. Minta kode baru ke admin bila perlu.");
       } catch {
-        return layarLogin("Server tidak terjangkau. Pastikan laptop server menyala dan alamatnya benar.");
+        return layarLogin("Server tidak bisa dihubungi. Pastikan laptop server menyala dan alamat di browser benar.");
       }
     })();
   });
@@ -135,7 +138,7 @@ async function layarPilih(): Promise<void> {
     if (!r.ok) throw new Error(String(r.status));
     daftar = (await r.json()) as Skenario[];
   } catch {
-    layarAwal.replaceChildren(el("p", "galat", "Daftar skenario tidak bisa dimuat. Muat ulang halaman."));
+    layarAwal.replaceChildren(el("p", "galat", "Daftar skenario tidak bisa dimuat. Coba muat ulang halaman."));
     return;
   }
   const kartu = el("section", "kartu-awal");
@@ -147,9 +150,9 @@ async function layarPilih(): Promise<void> {
     lanjut.addEventListener("click", () => sambung(lama.sessionId));
     kartu.append(lanjut);
   }
-  if (daftar.length === 0) kartu.append(el("p", "kosong", "Belum ada skenario yang diterbitkan. Minta admin menjalankan `npm run admin -- publish`, lalu muat ulang halaman ini."));
+  if (daftar.length === 0) kartu.append(el("p", "kosong", "Belum ada skenario yang diterbitkan. Minta admin menerbitkannya dengan perintah npm run admin -- publish, lalu muat ulang halaman ini."));
   for (const s of daftar) {
-    const t = el("button", "aksi utama", `Buat sesi baru: ${s.gunung}, ${s.tanggalKejadian} (${s.jumlahTahap} tahap)`);
+    const t = el("button", "aksi utama", `Buat sesi baru: ${s.gunung}, ${s.tanggalKejadian} (${jumlahTahapVoting(s.jumlahTahap)} tahap)`);
     t.type = "button";
     t.addEventListener("click", () => void buatSesi(s.id, t));
     kartu.append(t);
@@ -174,7 +177,7 @@ async function buatSesi(scenarioId: string, tombol: HTMLButtonElement): Promise<
     sambung(b.sessionId);
   } catch {
     tombol.disabled = false;
-    tampilkanPesan("Sesi tidak bisa dibuat. Coba lagi.");
+    tampilkanPesan("Sesi belum bisa dibuat. Coba klik sekali lagi.");
   }
 }
 
@@ -197,7 +200,7 @@ function kirimAksi(aksi: AksiFasil): void {
 
 async function tutupSesi(): Promise<void> {
   if (menunggu) return;
-  const ya = await konfirmasi(document.body, "Tutup sesi sekarang? Peserta tidak bisa menjawab lagi. Hasil tetap bisa diekspor.");
+  const ya = await konfirmasi(document.body, "Tutup sesi sekarang? Peserta tidak bisa memilih lagi, tetapi hasilnya tetap bisa diunduh.");
   if (ya) kirimAksi("tutup");
 }
 
@@ -206,7 +209,7 @@ function renderLobi(s: StatusFasil): void {
   if (s.fase !== "lobi") return;
   const url = urlGabung(location.origin, s.kodeRuang);
   if (qrUntuk === url) {
-    aturTeks(elLobi.querySelector(".jumlah-lobi")!, `${jumlah?.total ?? 0} peserta bergabung`);
+    aturTeks(elLobi.querySelector(".jumlah-lobi")!, kapital(teksJumlahGabung(jumlah?.total ?? 0)));
     return;
   }
   qrUntuk = url;
@@ -218,8 +221,8 @@ function renderLobi(s: StatusFasil): void {
   const kiri = el("div", "lobi-qr");
   kiri.append(kanvas, el("p", "kode-ruang", s.kodeRuang));
   const kanan = el("div", "lobi-teks");
-  kanan.append(el("p", "merek", "Rewindu"), el("p", "subjudul", "Putar ulang erupsi, latih keputusan."), el("h2", "", "Gabung dari ponsel"), langkah,
-    el("p", "jumlah-lobi", `${jumlah?.total ?? 0} peserta bergabung`));
+  kanan.append(el("p", "merek", "Rewindu"), el("p", "subjudul", SUBJUDUL), el("h2", "", "Ikut dari ponsel"), langkah,
+    el("p", "jumlah-lobi", kapital(teksJumlahGabung(jumlah?.total ?? 0))));
   const isi: HTMLElement[] = [kiri, kanan];
   const peringatan = peringatanAlamat(location.origin);
   if (peringatan) isi.push(el("p", "galat", peringatan));
@@ -229,10 +232,10 @@ function renderLobi(s: StatusFasil): void {
 function renderEkspor(s: StatusFasil): void {
   if (s.fase !== "debrief" && s.fase !== "ditutup") return elEkspor.replaceChildren();
   const base = `/api/fasil/sessions/${encodeURIComponent(s.sesiId)}`;
-  const csv = el("a", "aksi", "Ekspor CSV");
+  const csv = el("a", "aksi", "Unduh hasil (CSV)");
   csv.href = `${base}/export.csv`;
   csv.download = "hasil-sesi.csv";
-  const json = el("a", "aksi", "Ekspor JSON");
+  const json = el("a", "aksi", "Unduh hasil (JSON)");
   json.href = `${base}/export.json`;
   json.download = "hasil-sesi.json";
   elEkspor.replaceChildren(csv, json);
@@ -269,9 +272,9 @@ function terimaStatus(s: StatusFasil): void {
     petaDibuat = true;
     void PetaFasil.buat(elPeta, s).then((p) => {
       peta = p;
-      aturTeks(elInfoPeta, `Basemap: ${p.basemap === "luring" ? "luring (PMTiles lokal)" : p.basemap === "daring" ? "daring (OpenFreeMap)" : "tidak tersedia"}`);
+      aturTeks(elInfoPeta, p.basemap === "luring" ? "Peta dasar: tersimpan di laptop ini" : p.basemap === "daring" ? "Peta dasar: diambil dari internet (OpenFreeMap)" : "Peta dasar tidak tersedia");
       if (status) p.perbarui(status);
-    }).catch(() => aturTeks(elInfoPeta, "Peta 3D tidak bisa dimuat (WebGL tidak tersedia?)"));
+    }).catch(() => aturTeks(elInfoPeta, "Peta 3D tidak bisa dimuat. Browser ini mungkin tidak mendukung WebGL."));
   }
   if (terkiniUntuk !== s.gunung.kode) {
     terkiniUntuk = s.gunung.kode;
@@ -303,19 +306,19 @@ function sambung(sessionId: string): void {
     if (g.kode === "sesi_auth_habis") layarLogin(pesanGalat(g));
     else render();
   });
-  socket.on("disconnect", () => tampilkanPesan("Koneksi ke server terputus, mencoba menyambung lagi…"));
+  socket.on("disconnect", () => tampilkanPesan("Koneksi ke server terputus. Sedang menyambung lagi…"));
   socket.on("connect", () => tampilkanPesan(""));
   socket.on("connect_error", (e: Error) => {
     // Galat transport (server restart, Wi-Fi putus): biarkan Socket.IO mencoba lagi; sesi pulih dari server.
     if (!/belum masuk|tidak ditemukan|tidak valid/i.test(e.message)) {
-      tampilkanPesan("Server tidak terjangkau, mencoba menyambung lagi…");
+      tampilkanPesan("Server belum bisa dihubungi. Sedang mencoba lagi…");
       return;
     }
     socket?.close();
     socket = null;
-    if (/belum masuk/i.test(e.message)) return layarLogin("Sesi fasilitator berakhir. Silakan masuk lagi.");
+    if (/belum masuk/i.test(e.message)) return layarLogin("Waktu masuk fasilitator sudah habis. Silakan masuk lagi dengan kode akses.");
     if (/tidak ditemukan/i.test(e.message)) simpanSesi(null);
-    void layarPilih().then(() => tampilkanPesan(`Tidak bisa menyambung ke sesi: ${e.message}`));
+    void layarPilih().then(() => tampilkanPesan(`Sesi tidak bisa disambung lagi: ${e.message}`));
   });
 }
 
