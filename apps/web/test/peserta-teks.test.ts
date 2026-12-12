@@ -69,14 +69,14 @@ test("T14 onboard: pengumuman untuk pembaca layar per fase (live region), singka
   expect(teksPengumuman("voting", "Tahap 2")).toBe("Tahap 2 dibuka. Pilih satu jawaban.");
   expect(teksPengumuman("terkunci", "Tahap 2")).toBe("Waktu memilih Tahap 2 sudah selesai.");
   expect(teksPengumuman("rekomendasi", "Tahap 2")).toBe("Rekomendasi resmi untuk Tahap 2 sudah dibuka.");
-  expect(teksPengumuman("panduan", "Tahap 2")).toBe("Kewenangan dan panduan untuk Tahap 2 sudah dibuka.");
-  expect(teksPengumuman("debrief", "Tahap 6")).toBe("Debrief dibuka: yang terbit kemudian dan pertanyaan diskusi.");
+  expect(teksPengumuman("panduan", "Tahap 2")).toBe("Kewenangan dan cara bersiap untuk Tahap 2 sudah dibuka.");
+  expect(teksPengumuman("debrief", "Tahap 6")).toBe("Debrief dimulai: ada informasi yang baru terbit sesudahnya, dan bahan diskusi.");
   expect(teksPengumuman("ditutup", "Tahap 6")).toBe(TEKS.sesiSelesai);
 });
 
 test("T14 onboard F15: bagian yang baru dibuka di bawah lipatan diberi penunjuk di atas", () => {
-  expect(teksBaruDibuka("panduan")).toEqual({ teks: "Baru dibuka: kewenangan dan panduan. Ketuk untuk melihat.", target: "panduan" });
-  expect(teksBaruDibuka("debrief")).toEqual({ teks: "Baru dibuka: yang terbit kemudian. Ketuk untuk melihat.", target: "debrief" });
+  expect(teksBaruDibuka("panduan")).toEqual({ teks: "Baru dibuka: kewenangan dan cara bersiap. Ketuk untuk melihat.", target: "panduan" });
+  expect(teksBaruDibuka("debrief")).toEqual({ teks: "Baru dibuka: yang terbit sesudahnya. Ketuk untuk melihat.", target: "debrief" });
   expect(teksBaruDibuka("rekomendasi")).toBeNull();
   expect(teksBaruDibuka("voting")).toBeNull();
 });

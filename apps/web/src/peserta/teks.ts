@@ -6,10 +6,10 @@ import type { Fase, Pilihan } from "@rewindu/shared";
 export const TEKS = {
   menyambung: "Menyambungkan ke sesi…",
   pilihPeranJudul: "Pilih peranmu",
-  pilihPeranPenjelas: "Tanpa nama atau data pribadi. Peranmu hanya dipakai untuk memecah hasil di layar depan.",
+  pilihPeranPenjelas: "Tanpa nama dan tanpa data pribadi. Peranmu hanya dipakai untuk mengelompokkan hasil di layar depan.",
   judulRekomendasi: "Rekomendasi resmi yang berlaku saat itu",
-  judulPanduan: "Kewenangan dan panduan kesiapsiagaan",
-  judulDebrief: "Yang terbit kemudian dan pertanyaan diskusi",
+  judulPanduan: "Kewenangan dan cara bersiap",
+  judulDebrief: "Yang baru terbit sesudahnya, dan bahan diskusi",
   judulRingkasan: "Ringkasan pilihanmu",
   rekomendasiKosong: "Belum ada rekomendasi resmi yang tercatat untuk jam ini.",
   panduanKosong: "Belum ada panduan untuk tahap ini.",
@@ -20,13 +20,13 @@ export const TEKS = {
   caraIkut: [
     "Fasilitator memutar ulang kejadian nyata tahap demi tahap, dari catatan resmi.",
     "Di setiap tahap, pilih apa yang akan kamu lakukan. Tidak ada jawaban benar atau salah.",
-    "Sesudah itu, pilihan ruangan dibandingkan dengan rekomendasi resmi yang berlaku saat itu.",
+    "Setelah semua memilih, pilihan seisi ruangan disandingkan dengan rekomendasi resmi pada jam itu.",
   ],
   pratinjauPilihan: "Pilihan yang nanti bisa kamu pilih:",
   dipilih: "Pilihanmu",
-  masihMenyambung: "Masih menyambungkan ke sesi. Jaringan mungkin sedang lambat. Tetap di halaman ini; bila lebih dari satu menit, muat ulang halaman.",
+  masihMenyambung: "Masih menyambung ke sesi, mungkin jaringannya sedang lambat. Tetap di halaman ini. Kalau sudah lebih dari satu menit, muat ulang halaman.",
   rekomendasiBerlaku: "Rekomendasi resmi yang berlaku saat itu:",
-  penutup: "Terima kasih sudah ikut berlatih. Satu kebiasaan yang bisa dibawa pulang: baca informasi resmi terbaru sebelum memutuskan.",
+  penutup: "Terima kasih sudah ikut. Sebelum memutuskan sesuatu tentang gunung api, biasakan membaca informasi resmi terbaru dulu.",
 } as const;
 
 /** Kalimat untuk live region (pembaca layar) saat fase berganti. Null: fase tanpa pengumuman. */
@@ -38,8 +38,8 @@ export function teksPengumuman(fase: Fase, labelTahap: string): string | null {
     case "terkunci": return `Waktu memilih ${labelTahap} sudah selesai.`;
     case "hasil": return "Hasil pilihan ditampilkan di layar depan.";
     case "rekomendasi": return `Rekomendasi resmi untuk ${labelTahap} sudah dibuka.`;
-    case "panduan": return `Kewenangan dan panduan untuk ${labelTahap} sudah dibuka.`;
-    case "debrief": return "Debrief dibuka: yang terbit kemudian dan pertanyaan diskusi.";
+    case "panduan": return `Kewenangan dan cara bersiap untuk ${labelTahap} sudah dibuka.`;
+    case "debrief": return "Debrief dimulai: ada informasi yang baru terbit sesudahnya, dan bahan diskusi.";
     case "ditutup": return TEKS.sesiSelesai;
     case "lobi": return null;
   }
@@ -47,8 +47,8 @@ export function teksPengumuman(fase: Fase, labelTahap: string): string | null {
 
 /** Penunjuk di atas layar ke bagian yang baru dibuka tetapi letaknya di bawah lipatan (F15). */
 export function teksBaruDibuka(fase: Fase): { teks: string; target: string } | null {
-  if (fase === "panduan") return { teks: "Baru dibuka: kewenangan dan panduan. Ketuk untuk melihat.", target: "panduan" };
-  if (fase === "debrief") return { teks: "Baru dibuka: yang terbit kemudian. Ketuk untuk melihat.", target: "debrief" };
+  if (fase === "panduan") return { teks: "Baru dibuka: kewenangan dan cara bersiap. Ketuk untuk melihat.", target: "panduan" };
+  if (fase === "debrief") return { teks: "Baru dibuka: yang terbit sesudahnya. Ketuk untuk melihat.", target: "debrief" };
   return null;
 }
 
@@ -80,7 +80,7 @@ export function teksFase(fase: Fase, sudahMemilih: boolean): string | null {
         ? "Pilihanmu sudah terkirim. Masih bisa diganti sampai waktu habis."
         : "Pilih satu jawaban. Tidak ada jawaban benar atau salah.";
     case "terkunci": return "Waktu memilih sudah selesai. Tunggu fasilitator membuka hasilnya.";
-    case "hasil": return "Hasil pilihan semua peserta sedang ditampilkan di layar depan.";
+    case "hasil": return "Lihat layar depan: hasil pilihan semua peserta sedang ditampilkan.";
     case "rekomendasi":
     case "panduan":
     case "debrief":

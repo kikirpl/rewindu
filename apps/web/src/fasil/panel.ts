@@ -50,10 +50,10 @@ function bagian(judul: string, kelas: string, butir: Butir[], zona: string, koso
 
 export function blokHasil(h: ReturnType<typeof barisHasil>): HTMLElement {
   const s = el("section", "bagian hasil");
-  s.append(el("h3", "", `Hasil pilihan (${h.totalPeserta} peserta, dipecah per peran)`));
+  s.append(el("h3", "", `Hasil pilihan: ${h.totalPeserta} peserta, warna menunjukkan peran`));
   for (const r of [...h.baris, h.tidakMenjawab]) {
     const baris = el("div", "baris-hasil");
-    baris.append(el("p", "judul-hasil", r.id === "-" ? `${r.teks}: ${r.total}` : `${r.id}. ${r.teks} — ${r.total}`));
+    baris.append(el("p", "judul-hasil", r.id === "-" ? `${r.teks}: ${r.total} orang` : `${r.id}. ${r.teks}: ${r.total} orang`));
     const batang = el("div", "batang");
     for (const sg of r.segmen) {
       const seg = el("span", `segmen peran-${sg.peran}`);
@@ -81,7 +81,7 @@ export function blokHasil(h: ReturnType<typeof barisHasil>): HTMLElement {
 
 function blokDiskusi(daftar: string[]): HTMLElement {
   const sec = el("section", "bagian diskusi");
-  sec.append(el("h3", "", "Pertanyaan diskusi"));
+  sec.append(el("h3", "", "Untuk didiskusikan"));
   const ol = el("ol");
   for (const q of daftar) ol.append(el("li", "", q));
   sec.append(ol);
@@ -92,7 +92,7 @@ function blokDiPeta(s: StatusFasil): HTMLElement | null {
   const aktif = lapisanAktif(s);
   if (aktif.length === 0) return null;
   const sec = el("section", "bagian di-peta");
-  sec.append(el("h3", "", "Di peta"));
+  sec.append(el("h3", "", "Yang tampil di peta"));
   const ul = el("ul");
   for (const l of aktif) ul.append(el("li", `legenda legenda-${l.jenis}`, `${labelLapisan(l)} · ${l.sumber.lembaga}`));
   sec.append(ul);
@@ -109,13 +109,13 @@ export function renderPanel(root: HTMLElement, s: StatusFasil, hasil: HasilSesi 
   if (s.fase === "ditutup") {
     isi.push(
       el("h2", "judul-panel", "Sesi ditutup"),
-      el("p", "", "Terima kasih sudah memandu sesi ini. Hasil masih bisa diekspor lewat tombol di bawah (CSV atau JSON)."),
+      el("p", "", "Terima kasih sudah memandu sesi ini. Hasilnya masih bisa diunduh sebagai CSV atau JSON lewat tombol di bawah."),
     );
     root.replaceChildren(...isi);
     return;
   }
-  if (s.fase === "lobi") isi.push(el("h2", "judul-panel", `Lobi · replay ${s.tanggalKejadian}`));
-  else if (s.fase === "pembuka") isi.push(el("h2", "judul-panel", `Pembuka · ${s.gunung.nama}, ${s.tanggalKejadian}`));
+  if (s.fase === "lobi") isi.push(el("h2", "judul-panel", "Menunggu peserta bergabung"));
+  else if (s.fase === "pembuka") isi.push(el("h2", "judul-panel", `Pembuka: ${s.gunung.nama}, ${s.tanggalKejadian}`));
   else if (s.fase === "debrief") isi.push(el("h2", "judul-panel", "Debrief"));
   else {
     isi.push(el("h2", "judul-panel", `${labelTahap(s.tahapIndex, s.jumlahTahap)} · ${s.tahap.judul}`));
@@ -123,15 +123,14 @@ export function renderPanel(root: HTMLElement, s: StatusFasil, hasil: HasilSesi 
   }
 
   const blokRekomendasi = () => {
-    const judulRek = s.fase === "pembuka" ? "Rekomendasi resmi yang berlaku saat itu" : "Lapis 1 · Rekomendasi resmi yang berlaku saat itu";
-    return bagian(judulRek, "rekomendasi", s.konten.rekomendasi ? [s.konten.rekomendasi] : [], z, "Belum ada rekomendasi tercatat untuk jam ini.");
+    return bagian("Rekomendasi resmi yang berlaku saat itu", "rekomendasi", s.konten.rekomendasi ? [s.konten.rekomendasi] : [], z, "Belum ada rekomendasi resmi yang tercatat untuk jam ini.");
   };
-  const blokPanduan = () => bagian("Lapis 2 · Kewenangan dan panduan kesiapsiagaan", "panduan", s.konten.panduan, z, "Belum ada panduan untuk tahap ini.");
+  const blokPanduan = () => bagian("Kewenangan dan cara bersiap", "panduan", s.konten.panduan, z, "Belum ada panduan untuk tahap ini.");
 
   if (s.fase === "debrief") {
     // T14 F5: yang khas debrief (terbit kemudian, pertanyaan diskusi) di atas; rekomendasi dan panduan terakhir sesudahnya.
     if (boleh.debrief && s.debrief) {
-      isi.push(bagian("Yang terbit kemudian", "debrief", s.debrief.butir, z));
+      isi.push(bagian("Yang baru terbit sesudahnya", "debrief", s.debrief.butir, z));
       if (s.debrief.pertanyaanDiskusi.length) isi.push(blokDiskusi(s.debrief.pertanyaanDiskusi));
     }
     if (boleh.rekomendasi) isi.push(blokRekomendasi());
@@ -146,15 +145,20 @@ export function renderPanel(root: HTMLElement, s: StatusFasil, hasil: HasilSesi 
     if (boleh.hasil && hasil) isi.push(blokHasil(barisHasil(hasil, s.tahap.pilihan)));
     // T14 F3: yang baru di tahap ini (peristiwa, info) sebelum status pembuka yang sama di setiap tahap.
     if (diTahap) {
-      isi.push(bagian("Peristiwa sampai jam ini", "peristiwa", s.konten.peristiwa, z, "Tidak ada peristiwa tercatat sampai jam ini."));
-      isi.push(bagian("Info saat itu", "info", s.konten.info, z, "Tidak ada info tambahan pada jam ini."));
+      isi.push(bagian("Yang sudah terjadi sampai jam ini", "peristiwa", s.konten.peristiwa, z, "Belum ada peristiwa yang tercatat sampai jam ini."));
+      isi.push(bagian("Informasi yang sudah ada saat itu", "info", s.konten.info, z, "Belum ada informasi tambahan pada jam ini."));
     }
-    isi.push(bagian("Status saat itu (dari pembuka)", "status-saat-itu", s.infoPembuka, z, "Belum ada butir status di tahap pembuka."));
+    isi.push(bagian("Status gunung saat itu", "status-saat-itu", s.infoPembuka, z, "Pembuka tidak memuat status gunung."));
   }
   // Legenda tampil di setiap fase yang menggambar lapisan (termasuk lobi/pembuka), jadi label wajib selalu terbaca (T14 F1).
   const peta = blokDiPeta(s);
   if (peta) isi.push(peta);
   root.replaceChildren(...isi);
+}
+
+/** Jumlah peserta di lobi, dengan kalimat sendiri saat belum ada yang bergabung. */
+export function teksJumlahGabung(n: number): string {
+  return n === 0 ? "belum ada yang bergabung" : `${n} peserta sudah bergabung`;
 }
 
 export type OpsiBawah = {
@@ -172,9 +176,9 @@ export function renderBawah(root: HTMLElement, s: StatusFasil, o: OpsiBawah): vo
   const diTahap = !["lobi", "pembuka", "debrief", "ditutup"].includes(s.fase);
   if (diTahap) {
     const jarak = jarakKePuncak([s.gunung.lon, s.gunung.lat], [s.tahap.lokasi.lon, s.tahap.lokasi.lat]);
-    const siapa = s.tahap.tokoh.includes(s.tahap.lokasi.nama) ? s.tahap.tokoh : `${s.tahap.tokoh} di ${s.tahap.lokasi.nama}`;
+    const siapa = s.tahap.tokoh.includes(s.tahap.lokasi.nama) ? s.tahap.tokoh : `${s.tahap.tokoh}. Lokasi: ${s.tahap.lokasi.nama}`;
     // Sesudah voting dikunci, tempat baris tokoh dipakai ringkasan hasil (jarak tetap ada di label peta).
-    if (["pengantar", "voting", "terkunci"].includes(s.fase)) kiri.append(el("p", "tokoh", `Kamu: ${siapa}, ${jarak} dari puncak`));
+    if (["pengantar", "voting", "terkunci"].includes(s.fase)) kiri.append(el("p", "tokoh", `Dalam cerita ini kamu: ${siapa}, ${jarak} dari puncak`));
     if (s.tahap.pertanyaan) kiri.append(el("p", "pertanyaan", s.tahap.pertanyaan));
     if (["pengantar", "voting", "terkunci"].includes(s.fase) && s.tahap.pilihan.length) {
       const ol = el("ol", "daftar-pilihan");
@@ -184,7 +188,7 @@ export function renderBawah(root: HTMLElement, s: StatusFasil, o: OpsiBawah): vo
     // T14 F2: pilihan ruangan tetap terlihat di bawah saat rekomendasi resmi dibuka di panel.
     if (o.hasil && bolehTampil(s.fase).hasil) kiri.append(ringkasHasil(barisHasil(o.hasil, s.tahap.pilihan)));
   } else if (s.fase === "lobi") {
-    kiri.append(el("p", "tokoh", `Ruang ${s.kodeRuang}: ${o.jumlah?.total ?? 0} peserta bergabung`));
+    kiri.append(el("p", "tokoh", `Ruang ${s.kodeRuang}: ${teksJumlahGabung(o.jumlah?.total ?? 0)}`));
   }
   const tengah = el("div", "bawah-tengah");
   if (s.fase === "voting") {
@@ -192,7 +196,7 @@ export function renderBawah(root: HTMLElement, s: StatusFasil, o: OpsiBawah): vo
     tengah.append(el("p", "timer", sisa === null ? "" : formatSisa(sisa)));
   }
   if ((s.fase === "voting" || s.fase === "terkunci") && o.jumlah) {
-    tengah.append(el("p", "jumlah", `${o.jumlah.menjawab}/${o.jumlah.total} menjawab`));
+    tengah.append(el("p", "jumlah", `${o.jumlah.menjawab} dari ${o.jumlah.total} sudah memilih`));
   }
   const kanan = el("div", "bawah-aksi");
   for (const a of aksiUntuk(s)) {
@@ -254,8 +258,8 @@ export function konfirmasi(root: HTMLElement, teks: string, labelYa = "Ya, tutup
 export function blokStatusTerkini(namaGunung: string, r: ReturnType<typeof ringkasStatusTerkini>): HTMLElement {
   const s = el("section", "status-terkini");
   // Netral: data cache tidak disebut "terkini" (US6 #2). Kesegaran hanya lewat waktu "diambil" dan lencana.
-  s.append(el("h3", "", `Status gunung · data cache MAGMA · ${namaGunung}`));
-  s.append(el("p", "catatan", "Data dari cache MAGMA Indonesia, PVMBG, bukan bagian replay."));
+  s.append(el("h3", "", `Status ${namaGunung} menurut cache MAGMA`));
+  s.append(el("p", "catatan", "Data dari cache MAGMA Indonesia, PVMBG, dan bukan bagian replay."));
   for (const l of r.lencana) s.append(el("span", "lencana", l));
   if (r.baris.length === 0) s.append(el("p", "kosong", "Belum ada data status tersimpan dari cache MAGMA."));
   else {

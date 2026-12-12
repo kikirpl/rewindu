@@ -92,10 +92,10 @@ test("panel tahap: status saat itu dari pembuka, Peristiwa dan Info saat itu ber
   expect(t).toContain("Tahap 1/2"); // T06d: tahap index 1 = Tahap 1 dari 2 tahap setelah pembuka
   expect(t).not.toContain("Tahap 2/3");
   expect(t).toContain("4 Des 2021, 14.50 WIB");
-  expect(t).toContain("Status saat itu");
+  expect(t).toContain("Status gunung saat itu");
   expect(t).toContain("Level II (Waspada)");
-  expect(t).toContain("Peristiwa sampai jam ini");
-  expect(t).toContain("Info saat itu");
+  expect(t).toContain("Yang sudah terjadi sampai jam ini");
+  expect(t).toContain("Informasi yang sudah ada saat itu");
   expect(t).toContain("MAGMA Indonesia, PVMBG");
   expect(t).toContain("Zona 5 km (perkiraan bentuk)");
 });
@@ -104,9 +104,9 @@ test("T14 F3: di tahap, peristiwa dan info tahap ini tampil sebelum status pembu
   const root = document.createElement("div");
   renderPanel(root, status("pengantar"), null);
   const judul = [...root.querySelectorAll("h3")].map((h) => h.textContent ?? "");
-  const iPeristiwa = judul.findIndex((t) => /peristiwa/i.test(t));
-  const iInfo = judul.findIndex((t) => /info saat itu/i.test(t));
-  const iStatus = judul.findIndex((t) => t.startsWith("Status saat itu"));
+  const iPeristiwa = judul.findIndex((t) => /sudah terjadi/i.test(t));
+  const iInfo = judul.findIndex((t) => /informasi yang sudah ada/i.test(t));
+  const iStatus = judul.findIndex((t) => t.startsWith("Status gunung saat itu"));
   expect(iPeristiwa).toBeGreaterThanOrEqual(0);
   expect(iPeristiwa).toBeLessThan(iInfo);
   expect(iInfo).toBeLessThan(iStatus);
@@ -116,9 +116,9 @@ test("T14 F5: debrief dimulai dari yang terbit kemudian dan pertanyaan diskusi, 
   const root = document.createElement("div");
   renderPanel(root, status("debrief"), null);
   const judul = [...root.querySelectorAll("h3")].map((h) => h.textContent ?? "");
-  const iKemudian = judul.findIndex((t) => t.startsWith("Yang terbit kemudian"));
-  const iDiskusi = judul.findIndex((t) => t.startsWith("Pertanyaan diskusi"));
-  const iRek = judul.findIndex((t) => t.startsWith("Lapis 1"));
+  const iKemudian = judul.findIndex((t) => t.startsWith("Yang baru terbit sesudahnya"));
+  const iDiskusi = judul.findIndex((t) => t.startsWith("Untuk didiskusikan"));
+  const iRek = judul.findIndex((t) => t.startsWith("Rekomendasi resmi"));
   expect(iKemudian).toBe(0);
   expect(iDiskusi).toBeLessThan(iRek);
 });
@@ -200,10 +200,10 @@ test("renderBawah: tokoh, jarak dihitung aplikasi, timer, jumlah menjawab, tombo
   const klik: string[] = [];
   renderBawah(root, s, { jumlah: { menjawab: 21, total: 26 }, menunggu: false, onAksi: (a) => klik.push(a), onTutup: () => klik.push("tutup") });
   const t = root.textContent ?? "";
-  expect(t).toContain("Kamu: Penambang pasir di Besuk Kobokan");
+  expect(t).toContain("Dalam cerita ini kamu: Penambang pasir. Lokasi: Besuk Kobokan, ±");
   expect(t).toContain("(dihitung aplikasi)");
   expect(t).toContain("Apa yang kamu lakukan?");
-  expect(t).toContain("21/26 menjawab");
+  expect(t).toContain("21 dari 26 sudah memilih");
   expect(root.querySelector(".timer")!.textContent).toMatch(/0:4[12]/);
   const tombol = [...root.querySelectorAll("button")] as HTMLButtonElement[];
   expect(tombol.map((x) => x.textContent)).toEqual(["Kunci voting", "Tutup sesi"]);
@@ -235,7 +235,7 @@ test("konfirmasi: Batal → false, Ya → true, dialog hilang setelahnya", async
 test("blokStatusTerkini: terpisah dari replay, dengan waktu pengambilan dan lencana", () => {
   const el = blokStatusTerkini("Semeru", ringkasStatusTerkini({ data: { status: "Level III" }, retrieved_at: "2026-12-11T03:05:00Z", kedaluwarsa: true, pembaruanTersedia: false }, ZONA));
   const t = el.textContent ?? "";
-  expect(t).toContain("Status gunung · data cache MAGMA");
+  expect(t).toContain("Status Semeru menurut cache MAGMA");
   expect(t).toContain("bukan bagian replay");
   expect(t).toContain("Level III");
   expect(t).toContain("diambil 11 Des 2026, 10.05 WIB");
@@ -259,9 +259,9 @@ test("reveal terbaru di atas konteks tahap; nama lokasi tidak diulang bila sudah
   const root = document.createElement("div");
   renderPanel(root, status("rekomendasi"), hasil);
   const judul = [...root.querySelectorAll("h3")].map((h) => h.textContent ?? "");
-  const iRek = judul.findIndex((t) => t.startsWith("Lapis 1"));
+  const iRek = judul.findIndex((t) => t.startsWith("Rekomendasi resmi"));
   const iHasil = judul.findIndex((t) => t.startsWith("Hasil"));
-  const iPeristiwa = judul.indexOf("Peristiwa sampai jam ini");
+  const iPeristiwa = judul.indexOf("Yang sudah terjadi sampai jam ini");
   expect(iRek).toBeGreaterThanOrEqual(0);
   expect(iRek).toBeLessThan(iHasil);
   expect(iHasil).toBeLessThan(iPeristiwa);
@@ -269,7 +269,7 @@ test("reveal terbaru di atas konteks tahap; nama lokasi tidak diulang bila sudah
   const r2 = document.createElement("div");
   const s = status("pengantar");
   renderBawah(r2, { ...s, tahap: { ...s.tahap, tokoh: "Penambang pasir di Besuk Kobokan" } }, { jumlah: null, menunggu: false, onAksi: () => {}, onTutup: () => {} });
-  expect(r2.querySelector(".tokoh")!.textContent).toMatch(/^Kamu: Penambang pasir di Besuk Kobokan, ±4,4 km \(dihitung aplikasi\) dari puncak$/);
+  expect(r2.querySelector(".tokoh")!.textContent).toMatch(/^Dalam cerita ini kamu: Penambang pasir di Besuk Kobokan, ±4,4 km \(dihitung aplikasi\) dari puncak$/);
 });
 
 test("T14 delight: panel sesi ditutup berterima kasih kepada fasilitator dan menyebut ekspor", () => {
@@ -278,7 +278,7 @@ test("T14 delight: panel sesi ditutup berterima kasih kepada fasilitator dan men
   const t = root.textContent ?? "";
   expect(t).toContain("Sesi ditutup");
   expect(t).toMatch(/terima kasih/i);
-  expect(t).toMatch(/ekspor/i);
+  expect(t).toMatch(/unduh/i);
   expect(t).not.toMatch(/\p{Extended_Pictographic}/u);
 });
 

@@ -66,16 +66,16 @@ export type Aksi = { aksi: AksiFasil; label: string };
 export function aksiUntuk(s: StatusFasil): Aksi[] {
   const terakhir = s.tahapIndex >= s.jumlahTahap - 1;
   const lanjut: Aksi = terakhir
-    ? { aksi: "debrief", label: "Buka debrief ▸" }
-    : { aksi: "tahapBerikutnya", label: `${labelTahap(s.tahapIndex + 1)} ▸` };
+    ? { aksi: "debrief", label: "Lanjut ke debrief" }
+    : { aksi: "tahapBerikutnya", label: `Lanjut ke ${labelTahap(s.tahapIndex + 1).toLowerCase()}` };
   switch (s.fase) {
     case "lobi": return [{ aksi: "mulai", label: "Mulai sesi" }];
-    case "pembuka": return [{ aksi: "tahapBerikutnya", label: `Mulai ${labelTahap(1).toLowerCase()} ▸` }];
+    case "pembuka": return [{ aksi: "tahapBerikutnya", label: `Mulai ${labelTahap(1).toLowerCase()}` }];
     case "pengantar": return s.tahap.pertanyaan ? [{ aksi: "bukaVoting", label: "Buka voting" }] : [lanjut];
     case "voting": return [{ aksi: "kunci", label: "Kunci voting" }];
     case "terkunci": return [{ aksi: "bukaHasil", label: "Buka hasil" }];
     case "hasil": return [{ aksi: "bukaRekomendasi", label: "Buka rekomendasi resmi" }];
-    case "rekomendasi": return [{ aksi: "bukaPanduan", label: "Buka kewenangan dan panduan" }];
+    case "rekomendasi": return [{ aksi: "bukaPanduan", label: "Buka kewenangan dan cara bersiap" }];
     case "panduan": return [lanjut];
     case "debrief":
     case "ditutup":
@@ -129,9 +129,9 @@ export function formatSisa(detik: number): string {
 /** Pesan galat socket yang sopan untuk layar proyektor. */
 export function pesanGalat(g: { kode: string; pesan: string }): string {
   switch (g.kode) {
-    case "terlalu_cepat": return "Tunggu sebentar, permintaan terlalu cepat. Silakan klik lagi.";
-    case "transisi_ilegal": return "Aksi itu tidak bisa dilakukan pada fase ini. Layar sudah diperbarui ke fase terakhir.";
-    case "sesi_auth_habis": return "Sesi fasilitator berakhir. Silakan masuk lagi dengan kode akses.";
+    case "terlalu_cepat": return "Tombol ditekan terlalu cepat. Tunggu sebentar, lalu klik lagi.";
+    case "transisi_ilegal": return "Langkah itu tidak bisa dilakukan sekarang. Layar sudah menampilkan langkah yang sedang berjalan.";
+    case "sesi_auth_habis": return "Waktu masuk fasilitator sudah habis. Silakan masuk lagi dengan kode akses.";
     default: return g.pesan;
   }
 }
@@ -169,7 +169,7 @@ export function langkahGabung(url: string): string[] {
   return [
     `Pindai QR ini dengan kamera ponsel, atau ketik ${url}.`,
     "Pilih peranmu: warga, pelajar, guru, perangkat desa, BPBD/relawan, atau lainnya.",
-    "Jawab dari ponsel di setiap tahap. Tanpa nama, tanpa skor.",
+    "Jawab dari ponsel di setiap tahap, tanpa nama dan tanpa skor.",
   ];
 }
 
@@ -177,7 +177,7 @@ export function langkahGabung(url: string): string[] {
 export function peringatanAlamat(origin: string): string | null {
   const host = new URL(origin).hostname;
   if (host === "localhost" || host === "127.0.0.1" || host === "::1" || host === "[::1]") {
-    return "Layar ini dibuka lewat localhost, jadi QR tidak bisa dipakai ponsel. Buka layar fasilitator lewat alamat LAN yang dicetak server (mis. http://192.168.x.x:3000/fasil.html).";
+    return "Layar ini dibuka lewat localhost, jadi ponsel tidak bisa membuka QR-nya. Buka layar ini lewat alamat LAN laptop, misalnya http://192.168.x.x:3000/fasil (lihat dengan ipconfig).";
   }
   return null;
 }

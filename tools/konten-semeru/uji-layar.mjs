@@ -59,7 +59,7 @@ for (let t = 1; t <= 6; t++) {
     await klik(pola);
     if (fotoTahap[t]?.includes(fase)) await foto(`t${t}-${fase}`, 2500);
   }
-  await klik(t === 6 ? "/Buka debrief/" : "/Tahap \\d/");
+  await klik(t === 6 ? "/ke debrief/" : "/ke tahap \\d/");
 }
 await foto("09-debrief", 9000);
 console.log("galat konsol:", konsol.length ? konsol.slice(0, 15) : "tidak ada");
