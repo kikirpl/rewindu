@@ -44,6 +44,16 @@ export async function cekBasemap(origin: string, f: typeof fetch = fetch): Promi
  * glyph dan sprite yang di-host sendiri di bawah `TILES_DIR` (lihat tools/extract-basemap.md).
  */
 export function styleLuring(origin: string): StyleSpecification {
+  // T14d: air biru keabuan alami (bukan sian terang flavor "light").
+  const flavor = { ...namedFlavor("light"), water: WARNA_AIR };
+  const layers = (layerProtomaps("protomaps", flavor, { lang: "id" }) as LayerSpecification[]).map((l): LayerSpecification => {
+    // Taman nasional (TN Bromo Tengger Semeru menutup seluruh gunung) dan tutupan lahan dibuat tembus pandang,
+    // supaya warna medan menurut ketinggian dan bayangan bukit di bawahnya terlihat.
+    if (LAPISAN_TEMBUS.has(l.id) && l.type === "fill") return { ...l, paint: { ...l.paint, "fill-opacity": 0.3 } };
+    // Jaringan jalan kecil putih penuh tampak seperti coretan di atas medan pada kamera dekat.
+    if (JALAN_KECIL.test(l.id) && l.type === "line") return { ...l, paint: { ...l.paint, "line-opacity": 0.5 } };
+    return l;
+  });
   return {
     version: 8,
     glyphs: `${origin}/tiles/fonts/{fontstack}/{range}.pbf`,
@@ -51,9 +61,43 @@ export function styleLuring(origin: string): StyleSpecification {
     sources: {
       protomaps: { type: "vector", url: `pmtiles://${origin}/basemap.pmtiles`, attribution: ATRIBUSI_OSM },
     },
-    layers: layerProtomaps("protomaps", namedFlavor("light"), { lang: "id" }) as LayerSpecification[],
+    layers,
   };
 }
+
+const WARNA_AIR = "#a3c3d4";
+const LAPISAN_TEMBUS = new Set(["landcover", "landuse_park", "landuse_urban_green"]);
+const JALAN_KECIL = /^roads_(minor|other|pier|link)/;
+
+/**
+ * T14d: warna medan menurut ketinggian (m dpl), dari sawah dataran rendah, hutan lereng, semak pegunungan,
+ * sampai pasir dan abu vulkanik di puncak (3.676 m). Sengaja redup (saturasi rendah) supaya tidak menyerupai
+ * warna level aktivitas MAGMA dan tidak bersaing dengan garis dan zona replay yang biru tinta.
+ */
+export const WARNA_MEDAN: [number, string][] = [
+  [0, "#d6dcb8"],
+  [200, "#c4d3a2"],
+  [600, "#a9c08c"],
+  [1200, "#8eaa7f"],
+  [1800, "#7f9a78"],
+  [2300, "#8f9479"],
+  [2700, "#a29a86"],
+  [3100, "#aca495"],
+  [3450, "#bfbab2"],
+  [3700, "#d6d2cb"],
+];
+
+/** Langit pagi berkabut tipis: cakrawala pucat, kabut menipiskan lereng jauh (kesan kedalaman). */
+export const LANGIT = {
+  "sky-color": "#a8c4dc",
+  "horizon-color": "#e6ebee",
+  "fog-color": "#e6ebee",
+  "sky-horizon-blend": 0.7,
+  "horizon-fog-blend": 0.5,
+  // 0 = tengah peta, 1 = cakrawala. Kabut mulai di tengah jalan supaya tepi medan yang jauh memudar, tidak terpotong.
+  "fog-ground-blend": 0.35,
+  "atmosphere-blend": 0.6,
+} as const;
 
 /**
  * Tambah medan 3D ke style mana pun (luring atau OpenFreeMap): `raster-dem` Terrarium lokal,
@@ -64,17 +108,38 @@ export function tambahMedan(style: StyleSpecification, origin: string): StyleSpe
     type: "raster-dem", encoding: "terrarium", tileSize: 256, minzoom: 8, maxzoom: 13, bounds: BATAS_DEM,
     tiles: [`${origin}/tiles/terrarium/{z}/{x}/{y}.png`], attribution: ATRIBUSI_DEM,
   });
+  // T14d: bayangan bukit gaya "igor" (lembut, tidak berkilau di lereng terang), bayangan hijau-arang dan
+  // sorot hangat, menggantikan abu-abu netral yang membuat medan tampak kusam.
   const hillshade: LayerSpecification = {
     id: "hillshade", type: "hillshade", source: "dem-hillshade",
-    paint: { "hillshade-exaggeration": 0.6, "hillshade-shadow-color": "#3b3b3b" },
+    paint: {
+      "hillshade-method": "igor",
+      "hillshade-exaggeration": 0.55,
+      "hillshade-shadow-color": "#2e3a33",
+      "hillshade-highlight-color": "#fffaf0",
+      "hillshade-illumination-direction": 315,
+    },
   };
-  const layers = [...style.layers];
+  const warnaMedan: LayerSpecification = {
+    id: "warna-medan", type: "color-relief", source: "dem-hillshade",
+    paint: { "color-relief-color": ["interpolate", ["linear"], ["elevation"], ...WARNA_MEDAN.flat()], "color-relief-opacity": 1 },
+  };
+  // MapLibre menggambar langit sebelum lapisan peta; latar yang opaque menutupinya (bidang abu-abu di belakang gunung).
+  // Daratan tetap tertutup "earth" dan warna medan.
+  const layers = style.layers.map((l): LayerSpecification =>
+    l.type === "background" ? { ...l, paint: { ...l.paint, "background-opacity": 0 } } : l,
+  );
+  // Warna medan tepat di atas tanah dasar ("earth" Protomaps), atau di atas latar bila tidak ada.
+  const iEarth = layers.findIndex((l) => l.id === "earth");
+  const iLatar = layers.findIndex((l) => l.type === "background");
+  layers.splice(iEarth >= 0 ? iEarth + 1 : iLatar + 1, 0, warnaMedan);
   const i = layers.findIndex((l) => l.type === "line" || l.type === "symbol");
   layers.splice(i < 0 ? layers.length : i, 0, hillshade);
   return {
     ...style,
     sources: { ...style.sources, dem: dem(), "dem-hillshade": dem() },
     terrain: { source: "dem", exaggeration: EXAGGERATION },
+    sky: LANGIT,
     layers,
   };
 }
