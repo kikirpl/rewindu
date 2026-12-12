@@ -69,7 +69,11 @@ input.kode:focus-visible { outline: 3px solid var(--aksen); outline-offset: 2px;
   grid-template-columns: minmax(0, 1fr) minmax(24rem, 50%);
 }
 .wadah-peta {
-  grid-area: peta; position: relative; min-height: 0; background: var(--permukaan-2);
+  grid-area: peta; position: relative; min-height: 0;
+  /* T14d: langit pagi di balik medan. Pada kamera miring, bidang di atas batas jarak pandang peta kosong
+     (cakrawala belum masuk pandangan, jadi langit MapLibre tidak tergambar); gradasi ini mengisinya dan
+     menyambung ke warna kabut (`LANGIT["fog-color"]` di gaya-peta.ts) di tepi medan yang jauh. */
+  background: linear-gradient(to bottom, #a8c4dc 0%, #cbdbe6 22%, #e6ebee 42%) var(--permukaan-2);
   border: 1px solid var(--garis); border-radius: 14px; overflow: hidden;
 }
 .peta { position: absolute; inset: 0; }

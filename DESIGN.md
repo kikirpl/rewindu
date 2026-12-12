@@ -198,6 +198,8 @@ Sudut lembut dan konsisten: 14 px untuk wilayah proyektor (peta, kartu bagian pa
 - **Catatan koneksi:** kotak biru pucat yang menempel di atas layar ponsel, dengan kalimat yang menenangkan dan langkah berikutnya.
 
 - **Label peta:** Noto Sans 18–20 px, tinta gelap dengan halo putih 2 px + blur 0,5 (halo lebih tebal terpotong oleh buffer glyph SDF dan tampak bergaris). Label lapisan selalu di atas semua garis dan isi; zona berbentuk lebih dari satu poligon diberi label sekali.
+- **Medan peta:** warna menurut ketinggian (MapLibre `color-relief` dari DEM lokal), dari hijau sawah pucat di dataran rendah, hijau hutan di lereng, zaitun dan cokelat abu di atas 2.300 m, sampai abu pasir di puncak. Saturasi setiap warna paling tinggi 0,4 (diuji), supaya tidak menyerupai warna level MAGMA dan tidak bersaing dengan garis replay biru tinta. Bayangan bukit gaya `igor`, bayangan hijau arang `#2e3a33`, sorot hangat `#fffaf0`. Air `#a3c3d4`. Taman nasional dan tutupan lahan 30%, jalan kecil 50%.
+- **Langit:** gradasi CSS di wadah peta `#a8c4dc` ke `#cbdbe6` ke `#e6ebee`, menyambung ke kabut MapLibre `#e6ebee` yang mulai di tengah jalan menuju cakrawala. Lapisan latar basemap dibuat transparan supaya langit terlihat.
 
 ## Motion
 
