@@ -85,6 +85,8 @@ export function pasangSocket(io: Server, k: KonteksServer, log: LogRingkas = LOG
         timerDetik: t.timerDetik, lapisan: t.lapisan, pertanyaanDiskusi: t.pertanyaanDiskusi,
       },
       konten: kontenTahap(sk, sesi.tahapIndex),
+      // T14f: waktu tahap voting yang sudah dicapai saja (tahap 1..tahapIndex), untuk linimasa layar fasil. Tahap mendatang tidak dikirim.
+      linimasa: sk.tahap.slice(1, sesi.tahapIndex + 1).map((x) => x.waktu),
       ...(sesi.fase === "debrief" ? { debrief: kontenDebrief(sk) } : {}),
       // T11b: status saat itu dari tahap pembuka (tahap 0), tidak lebih baru dari jam tahap berjalan.
       infoPembuka: kontenTahap(sk, 0).info.filter((b) => Date.parse(b.diketahuiPada) <= Date.parse(t.waktu)),

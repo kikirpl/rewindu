@@ -271,6 +271,18 @@ describe("alur dan keamanan peran", () => {
     expect(semuaJson).not.toContain("perPilihan");
   });
 
+  test("T14f: linimasa fasil hanya memuat waktu tahap voting yang sudah dicapai (tanpa tahap mendatang)", async () => {
+    const s = await mulai();
+    const { cookie } = await siapkanFasil(s);
+    const { sessionId } = await buatSesi(s, cookie);
+    const f = fasilSock(s, cookie, sessionId);
+    await kirimFasil(f, "mulai", "pembuka");
+    expect(f.semua("sesi:status").at(-1).linimasa).toEqual([]);
+    await kirimFasil(f, "tahapBerikutnya", "pengantar", 1);
+    const st = f.semua("sesi:status").at(-1);
+    expect(st.linimasa).toEqual([st.tahap.waktu]);
+  });
+
   test("60 peserta dari IP yang sama bisa gabung", async () => {
     const s = await mulai();
     const { cookie } = await siapkanFasil(s);
