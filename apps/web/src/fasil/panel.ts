@@ -317,7 +317,7 @@ export type OpsiKepala = { jumlah: { menjawab: number; total: number } | null; m
 export function renderKepala(root: HTMLElement, s: StatusFasil, o: OpsiKepala): void {
   const merek = el("div", "merek-blok");
   const teks = el("div");
-  teks.append(el("p", "merek", "MUARA / VOLCANIC LEARNING"), el("p", "merek-sub", `${s.gunung.nama} · ${s.tanggalKejadian}`.toUpperCase()));
+  teks.append(el("p", "merek", "REWINDU / VOLCANIC LEARNING"), el("p", "merek-sub", `${s.gunung.nama} · ${s.tanggalKejadian}`.toUpperCase()));
   merek.append(logo(), teks);
 
   const kanan = el("div", "status-sesi");

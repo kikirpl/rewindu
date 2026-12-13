@@ -246,7 +246,7 @@ function renderLobi(s: StatusFasil): void {
   const kiri = el("div", "lobi-qr");
   kiri.append(kanvas, el("p", "kode-ruang", s.kodeRuang));
   const kanan = el("div", "lobi-teks");
-  kanan.append(el("p", "merek", "MUARA / Volcanic Learning"), el("p", "subjudul", SUBJUDUL), el("h2", "", "Ikut dari ponsel"), langkah,
+  kanan.append(el("p", "merek", "Rewindu / Volcanic Learning"), el("p", "subjudul", SUBJUDUL), el("h2", "", "Ikut dari ponsel"), langkah,
     el("p", "jumlah-lobi", kapital(teksJumlahGabung(jumlah?.total ?? 0))));
   const isi: HTMLElement[] = [kiri, kanan];
   const peringatan = peringatanAlamat(location.origin);

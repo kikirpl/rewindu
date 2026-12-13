@@ -80,7 +80,7 @@ test("renderKepala: merek, gunung dan tanggal, sesi aktif dengan kode ruang, tig
   let tutup = 0;
   renderKepala(root, status("voting"), { jumlah, menunggu: false, onTutup: () => tutup++ });
   const t = root.textContent ?? "";
-  expect(t).toContain("MUARA / VOLCANIC LEARNING");
+  expect(t).toContain("REWINDU / VOLCANIC LEARNING");
   expect(t).toContain("SEMERU · 4 DES 2021");
   expect(t).toContain("SESSION ACTIVE");
   expect(t).toContain("ABCDEF");
