@@ -132,6 +132,9 @@ export function pasangSocket(io: Server, k: KonteksServer, log: LogRingkas = LOG
       if (!store.ambil(sesiId)) return;
       bersihkanFasil(sesiId);
       io.to(`sesi:${sesiId}:fasil`).emit("sesi:jumlah", store.jumlahMenjawab(sesiId));
+      // T14e: hitungan per pilihan ikut diperbarui selama voting (keputusan ketua tim 13 Des, menggantikan FR-006).
+      const sesi = store.ambil(sesiId);
+      if (sesi && urutan(sesi.fase, ["voting", "terkunci"])) kirimHasilBilaPerlu(sesi, io.to(`sesi:${sesiId}:fasil`));
     } catch (e) {
       log.error({ sesiId, err: pesanGalat(e) }, "galat menyiarkan sesi:jumlah"); // dipanggil dari setTimeout: jangan sampai lolos
     }
@@ -145,7 +148,8 @@ export function pasangSocket(io: Server, k: KonteksServer, log: LogRingkas = LOG
   };
 
   const kirimHasilBilaPerlu = (sesi: Sesi, target: { emit(ev: string, d: unknown): unknown }) => {
-    if (urutan(sesi.fase, ["hasil", "rekomendasi", "panduan"])) {
+    // T14e: juga saat voting/terkunci, hanya ke ruang fasil (peserta tetap tidak menerima distribusi).
+    if (urutan(sesi.fase, ["voting", "terkunci", "hasil", "rekomendasi", "panduan"])) {
       target.emit("sesi:hasil", store.hasilAman(sesi.id, sesi.tahapIndex)); // peran kecil sudah digabung (Prinsip VII)
     }
   };

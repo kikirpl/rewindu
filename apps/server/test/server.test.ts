@@ -154,7 +154,8 @@ describe("alur dan keamanan peran", () => {
     await f.tunggu("sesi:status", (d) => d.fase === "terkunci");
     await ps[0]!.tunggu("sesi:status", (d) => d.fase === "terkunci");
     await kirimFasil(f, "bukaHasil", "hasil");
-    const h = await f.tunggu("sesi:hasil");
+    // T14e: sesi:hasil juga datang selama voting; tunggu hitungan akhir.
+    const h = await f.tunggu("sesi:hasil", (d) => d.perPilihan.A?.warga === 2 && d.perPilihan.B?.warga === 1);
     expect(h.perPilihan.A.warga).toBe(2);
     expect(h.perPilihan.B.warga).toBe(1);
     await kirimFasil(f, "bukaRekomendasi", "rekomendasi");
@@ -183,7 +184,8 @@ describe("alur dan keamanan peran", () => {
     await f.tunggu("sesi:jumlah", (d) => d.menjawab === 3);
     await kirimFasil(f, "kunci", "terkunci");
     await kirimFasil(f, "bukaHasil", "hasil");
-    const h = await f.tunggu("sesi:hasil");
+    // T14e: sesi:hasil juga datang selama voting; tunggu hitungan akhir.
+    const h = await f.tunggu("sesi:hasil", (d) => d.perPilihan.A?.warga === 1 && d.perPilihan.B?.peran_lain === 2);
     expect(h.perPilihan.A).toEqual({ warga: 1, peran_lain: 0 });
     expect(h.perPilihan.B).toEqual({ warga: 0, peran_lain: 2 });
     expect(h.tidakMenjawab).toEqual({ warga: 2, peran_lain: 1 });
@@ -250,7 +252,7 @@ describe("alur dan keamanan peran", () => {
     expect(s.db.prepare("select count(*) as n, min(option_id) as o from vote").get()).toEqual({ n: 1, o: "B" });
   });
 
-  test("selama voting, fasil hanya menerima sesi:jumlah, bukan distribusi", async () => {
+  test("T14e (keputusan ketua tim 13 Des, menggantikan FR-006): selama voting, fasil menerima hitungan per pilihan secara langsung; peserta tidak", async () => {
     const s = await mulai();
     const { cookie } = await siapkanFasil(s);
     const { sessionId, roomCode } = await buatSesi(s, cookie);
@@ -261,10 +263,12 @@ describe("alur dan keamanan peran", () => {
     await keVoting(f);
     p.socket.emit("peserta:pilih", { tahapIndex: 1, optionId: "A" });
     await f.tunggu("sesi:jumlah", (d) => d.menjawab === 1);
-    expect(f.semua("sesi:hasil")).toHaveLength(0);
-    const semuaJson = JSON.stringify(f.events.filter((e) => e.ev === "sesi:status" && e.data.fase === "voting"));
-    expect(semuaJson).not.toContain("perPilihan");
+    const h = await f.tunggu("sesi:hasil", (d) => Object.values(d.perPilihan?.A ?? {}).some((n) => n === 1));
+    expect(h.perPilihan.A).toBeDefined();
     expect(f.semua("sesi:jumlah").at(-1)).toEqual({ menjawab: 1, total: 1 });
+    expect(p.semua("sesi:hasil")).toHaveLength(0); // ponsel peserta tetap tidak menerima distribusi
+    const semuaJson = JSON.stringify(p.events.filter((e) => e.ev === "sesi:status"));
+    expect(semuaJson).not.toContain("perPilihan");
   });
 
   test("60 peserta dari IP yang sama bisa gabung", async () => {
