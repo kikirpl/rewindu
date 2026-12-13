@@ -40,7 +40,7 @@ export type StatusFasil = {
 /** `sesi:hasil`: server sudah menggabungkan peran < 3 peserta ke `peran_lain` (Prinsip VII); klien tidak pernah menerima angka peran kecil. */
 export type { HasilSesi };
 
-export type Tampil = { rekomendasi: boolean; panduan: boolean; debrief: boolean; hasil: boolean };
+export type Tampil = { rekomendasi: boolean; panduan: boolean; debrief: boolean; hasil: boolean; hitungan: boolean };
 
 /**
  * Apa yang boleh tampil di layar proyektor pada fase ini.
@@ -57,7 +57,60 @@ export function bolehTampil(fase: Fase, tahapBervoting = false): Tampil {
     panduan: fase === "panduan" || fase === "debrief",
     debrief: fase === "debrief",
     hasil: fase === "hasil" || fase === "rekomendasi" || fase === "panduan",
+    // T14e (keputusan ketua tim 13 Des, menggantikan FR-006): hitungan per pilihan tampil langsung sejak voting dibuka.
+    hitungan: fase === "voting" || fase === "terkunci" || fase === "hasil" || fase === "rekomendasi" || fase === "panduan",
   };
+}
+
+// ---------- T14e: dasbor fasilitator ----------
+
+const dua = (n: number) => String(Math.max(0, n)).padStart(2, "0");
+
+/** Tiga angka di bawah kepala dasbor: peserta tersambung, yang sudah memilih, posisi tahap voting. */
+export function statistikSesi(s: StatusFasil, jumlah: { menjawab: number; total: number } | null): { peserta: string; respons: string; linimasa: string } {
+  const j = jumlah ?? { menjawab: 0, total: 0 };
+  return { peserta: String(j.total), respons: `${j.menjawab}/${j.total}`, linimasa: `${dua(s.tahapIndex)}/${dua(s.jumlahTahap - 1)}` };
+}
+
+export function persenMenjawab(j: { menjawab: number; total: number } | null): number {
+  return j && j.total > 0 ? Math.round((j.menjawab / j.total) * 100) : 0;
+}
+
+/** Pilihan dengan jumlah tertinggi (seri ikut semua). Hanya penanda "paling banyak dipilih", bukan jawaban benar. */
+export function terbanyak(baris: BarisHasil[]): Set<string> {
+  const maks = Math.max(0, ...baris.map((r) => r.total));
+  return new Set(maks > 0 ? baris.filter((r) => r.total === maks).map((r) => r.id) : []);
+}
+
+/**
+ * Dua tombol dasbor. REVEAL RESULTS = urutan aksi server (kunci voting bila masih terbuka, lalu buka hasil).
+ * CONTINUE = aksi utama fase lain (`aksiUntuk`); labelnya jadi keterangan kecil di bawah tombol.
+ */
+export function kontrolFasil(s: StatusFasil): { reveal: AksiFasil[] | null; lanjut: Aksi | null } {
+  if (s.fase === "voting") return { reveal: ["kunci", "bukaHasil"], lanjut: null };
+  if (s.fase === "terkunci") return { reveal: ["bukaHasil"], lanjut: null };
+  return { reveal: null, lanjut: aksiUntuk(s)[0] ?? null };
+}
+
+export type Nada = "biru" | "amber" | "teal" | "netral";
+export type Lencana = { teks: string; nada: Nada };
+
+/** Lencana di kepala bagian simulasi dan titik keputusan. */
+export function lencanaFase(fase: Fase): { simulasi: Lencana; keputusan: Lencana } {
+  const jeda: Lencana = { teks: "PAUSED", nada: "biru" };
+  switch (fase) {
+    case "lobi": return { simulasi: { teks: "STANDBY", nada: "netral" }, keputusan: { teks: "WAITING FOR PARTICIPANTS", nada: "netral" } };
+    case "pembuka": return { simulasi: { teks: "INTRO", nada: "biru" }, keputusan: { teks: "OPENING", nada: "netral" } };
+    case "pengantar": return { simulasi: jeda, keputusan: { teks: "READY", nada: "biru" } };
+    case "voting": return { simulasi: jeda, keputusan: { teks: "AWAITING ANSWERS", nada: "amber" } };
+    case "terkunci": return { simulasi: jeda, keputusan: { teks: "VOTING LOCKED", nada: "biru" } };
+    case "hasil":
+    case "rekomendasi":
+    case "panduan":
+      return { simulasi: jeda, keputusan: { teks: "RESULTS REVEALED", nada: "teal" } };
+    case "debrief": return { simulasi: { teks: "DEBRIEF", nada: "biru" }, keputusan: { teks: "DEBRIEF", nada: "netral" } };
+    case "ditutup": return { simulasi: { teks: "ENDED", nada: "netral" }, keputusan: { teks: "SESSION CLOSED", nada: "netral" } };
+  }
 }
 
 export type Aksi = { aksi: AksiFasil; label: string };

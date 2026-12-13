@@ -9,7 +9,9 @@ import type { AksiFasil } from "@rewindu/shared";
 import { aturTeks } from "../shared-ui/dom.js";
 import { pasangBanner } from "../shared-ui/banner.js";
 import { jumlahTahapVoting } from "../shared-ui/label-tahap.js";
-import { blokStatusTerkini, el, konfirmasi, renderBawah, renderPanel, teksJumlahGabung } from "./panel.js";
+import {
+  blokStatusTerkini, el, konfirmasi, renderKepala, renderKepalaSimulasi, renderKeputusan, renderKontrol, renderLapisanBar, renderPanel, teksJumlahGabung,
+} from "./panel.js";
 import { PetaFasil } from "./peta.js";
 import {
   formatSisa, langkahGabung, peringatanAlamat, pesanGalat, ringkasStatusTerkini, sisaDetik, urlGabung,
@@ -31,7 +33,11 @@ const elPeta = $("peta");
 const elLobi = $("lobi");
 const elPanel = $("panel-isi");
 const elTerkini = $("status-terkini");
-const elBawah = $("bawah");
+const elKepala = $("kepala");
+const elKepalaSimulasi = $("kepala-simulasi");
+const elLapisanBar = $("lapisan-bar");
+const elKeputusan = $("keputusan");
+const elKontrol = $("kontrol");
 const elPesan = $("pesan");
 const elInfoPeta = $("info-peta");
 const elEkspor = $("ekspor");
@@ -41,6 +47,8 @@ let status: StatusFasil | null = null;
 let hasil: HasilSesi | null = null;
 let jumlah: { menjawab: number; total: number } | null = null;
 let menunggu = false;
+/** Sisa urutan REVEAL RESULTS (mis. bukaHasil setelah kunci): dikirim satu per satu setiap sesi:status datang. */
+let antrian: AksiFasil[] = [];
 let jedaMenunggu: ReturnType<typeof setTimeout> | undefined;
 let peta: PetaFasil | null = null;
 let petaDibuat = false;
@@ -189,6 +197,13 @@ function lepasMenunggu(): void {
   jedaMenunggu = undefined;
 }
 
+/** REVEAL RESULTS/CONTINUE: aksi pertama dikirim sekarang, sisanya setelah server menjawab dengan status baru. */
+function jalankan(urutan: AksiFasil[]): void {
+  if (!socket || menunggu || urutan.length === 0) return;
+  antrian = urutan.slice(1);
+  kirimAksi(urutan[0]!);
+}
+
 function kirimAksi(aksi: AksiFasil): void {
   if (!socket || menunggu) return;
   menunggu = true; // batas 5 event/detik: tombol nonaktif sampai sesi:status atau galat berikutnya
@@ -221,7 +236,7 @@ function renderLobi(s: StatusFasil): void {
   const kiri = el("div", "lobi-qr");
   kiri.append(kanvas, el("p", "kode-ruang", s.kodeRuang));
   const kanan = el("div", "lobi-teks");
-  kanan.append(el("p", "merek", "Rewindu"), el("p", "subjudul", SUBJUDUL), el("h2", "", "Ikut dari ponsel"), langkah,
+  kanan.append(el("p", "merek", "MUARA / Volcanic Learning"), el("p", "subjudul", SUBJUDUL), el("h2", "", "Ikut dari ponsel"), langkah,
     el("p", "jumlah-lobi", kapital(teksJumlahGabung(jumlah?.total ?? 0))));
   const isi: HTMLElement[] = [kiri, kanan];
   const peringatan = peringatanAlamat(location.origin);
@@ -246,7 +261,11 @@ function render(): void {
   const s = status;
   layarSesi.dataset.fase = s.fase; // CSS memberi panel lebih lebar pada fase yang berisi teks resmi panjang
   renderPanel(elPanel, s, hasil);
-  renderBawah(elBawah, s, { jumlah, hasil, menunggu, onAksi: kirimAksi, onTutup: () => void tutupSesi() });
+  renderKepala(elKepala, s, { jumlah, menunggu, onTutup: () => void tutupSesi() });
+  renderKepalaSimulasi(elKepalaSimulasi, s);
+  renderLapisanBar(elLapisanBar, s);
+  renderKeputusan(elKeputusan, s, { jumlah, hasil });
+  renderKontrol(elKontrol, s, { menunggu, onAksi: jalankan });
   renderLobi(s);
   renderEkspor(s);
 }
@@ -281,6 +300,12 @@ function terimaStatus(s: StatusFasil): void {
     void muatStatusTerkini(elTerkini, s.gunung.kode, s.gunung.nama, s.zonaWaktu);
   }
   render();
+  // T14e: lanjutkan urutan REVEAL RESULTS (kunci → bukaHasil) bila status baru sudah sampai di fase yang tepat.
+  const berikut = antrian.shift();
+  if (berikut) {
+    if (berikut === "bukaHasil" && s.fase !== "terkunci") antrian = [];
+    else kirimAksi(berikut);
+  }
   // T14b: peta sesudah render, supaya kamera terbang dengan ukuran peta yang baru (bilah bawah bisa berubah tinggi).
   peta?.perbarui(s);
   if (faseBaru) {
@@ -289,7 +314,7 @@ function terimaStatus(s: StatusFasil): void {
     const lapis2 = s.fase === "panduan" ? elPanel.querySelector<HTMLElement>(".bagian.panduan") : null;
     panel.scrollTop = lapis2 ? Math.max(0, lapis2.offsetTop - panel.offsetTop - 16) : 0;
     tandaiTransisi(elPanel);
-    tandaiTransisi(elBawah);
+    tandaiTransisi(elKeputusan);
   }
 }
 
@@ -302,6 +327,7 @@ function sambung(sessionId: string): void {
   socket.on("sesi:hasil", (h: HasilSesi) => { hasil = h; render(); });
   socket.on("galat", (g: { kode: string; pesan: string }) => {
     lepasMenunggu();
+    antrian = [];
     tampilkanPesan(pesanGalat(g));
     if (g.kode === "sesi_auth_habis") layarLogin(pesanGalat(g));
     else render();
@@ -325,7 +351,7 @@ function sambung(sessionId: string): void {
 // Timer lokal: hanya memperbarui teks sisa waktu (penguncian tetap oleh server). Tanpa bunyi.
 setInterval(() => {
   if (!status || status.fase !== "voting") return;
-  const t = elBawah.querySelector(".timer");
+  const t = elKeputusan.querySelector(".timer");
   const sisa = sisaDetik(status.batasWaktu, Date.now());
   if (t && sisa !== null) aturTeks(t as HTMLElement, sisa > 0 ? formatSisa(sisa) : "Waktu habis");
 }, 1000);

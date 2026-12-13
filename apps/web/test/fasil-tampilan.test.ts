@@ -25,17 +25,17 @@ function status(p: Partial<StatusFasil> = {}, tahap: Partial<StatusFasil["tahap"
 }
 
 test("bolehTampil: rekomendasi hanya di pembuka/rekomendasi/panduan/debrief, panduan hanya di panduan/debrief, debrief hanya di debrief", () => {
-  const harapan: Record<string, { rekomendasi: boolean; panduan: boolean; debrief: boolean; hasil: boolean }> = {
-    lobi: { rekomendasi: false, panduan: false, debrief: false, hasil: false },
-    pembuka: { rekomendasi: true, panduan: false, debrief: false, hasil: false },
-    pengantar: { rekomendasi: false, panduan: false, debrief: false, hasil: false },
-    voting: { rekomendasi: false, panduan: false, debrief: false, hasil: false },
-    terkunci: { rekomendasi: false, panduan: false, debrief: false, hasil: false },
-    hasil: { rekomendasi: false, panduan: false, debrief: false, hasil: true },
-    rekomendasi: { rekomendasi: true, panduan: false, debrief: false, hasil: true },
-    panduan: { rekomendasi: true, panduan: true, debrief: false, hasil: true },
-    debrief: { rekomendasi: true, panduan: true, debrief: true, hasil: false },
-    ditutup: { rekomendasi: false, panduan: false, debrief: false, hasil: false },
+  const harapan: Record<string, { rekomendasi: boolean; panduan: boolean; debrief: boolean; hasil: boolean; hitungan: boolean }> = {
+    lobi: { rekomendasi: false, panduan: false, debrief: false, hasil: false, hitungan: false },
+    pembuka: { rekomendasi: true, panduan: false, debrief: false, hasil: false, hitungan: false },
+    pengantar: { rekomendasi: false, panduan: false, debrief: false, hasil: false, hitungan: false },
+    voting: { rekomendasi: false, panduan: false, debrief: false, hasil: false, hitungan: true },
+    terkunci: { rekomendasi: false, panduan: false, debrief: false, hasil: false, hitungan: true },
+    hasil: { rekomendasi: false, panduan: false, debrief: false, hasil: true, hitungan: true },
+    rekomendasi: { rekomendasi: true, panduan: false, debrief: false, hasil: true, hitungan: true },
+    panduan: { rekomendasi: true, panduan: true, debrief: false, hasil: true, hitungan: true },
+    debrief: { rekomendasi: true, panduan: true, debrief: true, hasil: false, hitungan: false },
+    ditutup: { rekomendasi: false, panduan: false, debrief: false, hasil: false, hitungan: false },
   };
   for (const f of Fase.options) expect(bolehTampil(f), f).toEqual(harapan[f]);
 });

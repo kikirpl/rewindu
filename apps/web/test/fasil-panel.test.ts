@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { expect, test } from "vitest";
 import { Fase, type Butir, type LapisanPeta } from "@rewindu/shared";
-import { blokHasil, blokStatusTerkini, kartuButir, konfirmasi, renderBawah, renderPanel } from "../src/fasil/panel.js";
+import { blokHasil, blokStatusTerkini, kartuButir, konfirmasi, renderKeputusan, renderPanel } from "../src/fasil/panel.js";
 import { labelJenisWaktu } from "../src/shared-ui/label-waktu.js";
 import { barisHasil, bolehTampil, ringkasStatusTerkini, type StatusFasil } from "../src/fasil/tampilan.js";
 
@@ -123,26 +123,6 @@ test("T14 F5: debrief dimulai dari yang terbit kemudian dan pertanyaan diskusi, 
   expect(iDiskusi).toBeLessThan(iRek);
 });
 
-test("T14 F2: bilah bawah meringkas hasil per pilihan hanya pada fase yang membolehkan hasil", () => {
-  for (const fase of Fase.options) {
-    const root = document.createElement("div");
-    renderBawah(root, status(fase), { jumlah: null, menunggu: false, onAksi: () => {}, onTutup: () => {}, hasil });
-    const ringkas = root.querySelector(".ringkas-hasil");
-    expect(ringkas !== null, `${fase}`).toBe(bolehTampil(fase, true).hasil);
-    if (!ringkas) continue;
-    const t = ringkas.textContent ?? "";
-    expect(t).toContain("A. Tetap bekerja");
-    expect(t).toContain("B. Naik");
-    expect(t).toContain("Tidak menjawab");
-    expect(t).not.toMatch(/skor|poin|benar|salah|peringkat/i);
-    const angka = [...ringkas.querySelectorAll(".angka")].map((e) => e.textContent);
-    expect(angka).toEqual(["2", "1", "0"]);
-    // Ruang untuk ringkasan: baris tokoh hanya sampai voting dikunci; pertanyaan tetap ada.
-    expect(root.querySelector(".tokoh"), `${fase} tokoh`).toBeNull();
-    expect(root.querySelector(".pertanyaan")).not.toBeNull();
-  }
-});
-
 test("debrief: butir terbit kemudian berlabel dan bertanggal", () => {
   const root = document.createElement("div");
   renderPanel(root, status("debrief"), null);
@@ -194,32 +174,6 @@ test("blokHasil: Peran lain tampil di batang dan rincian, dengan kelas warna sen
   expect(el.querySelector(".segmen.peran-peran_lain")).not.toBeNull();
 });
 
-test("renderBawah: tokoh, jarak dihitung aplikasi, timer, jumlah menjawab, tombol nonaktif saat menunggu, tutup ada", () => {
-  const root = document.createElement("div");
-  const s = status("voting", { batasWaktu: new Date(Date.now() + 42_000).toISOString() });
-  const klik: string[] = [];
-  renderBawah(root, s, { jumlah: { menjawab: 21, total: 26 }, menunggu: false, onAksi: (a) => klik.push(a), onTutup: () => klik.push("tutup") });
-  const t = root.textContent ?? "";
-  expect(t).toContain("Dalam cerita ini kamu: Penambang pasir. Lokasi: Besuk Kobokan, ±");
-  expect(t).toContain("(dihitung aplikasi)");
-  expect(t).toContain("Apa yang kamu lakukan?");
-  expect(t).toContain("21 dari 26 sudah memilih");
-  expect(root.querySelector(".timer")!.textContent).toMatch(/0:4[12]/);
-  const tombol = [...root.querySelectorAll("button")] as HTMLButtonElement[];
-  expect(tombol.map((x) => x.textContent)).toEqual(["Kunci voting", "Tutup sesi"]);
-  tombol[0]!.click();
-  tombol[1]!.click();
-  expect(klik).toEqual(["kunci", "tutup"]);
-
-  const r2 = document.createElement("div");
-  renderBawah(r2, s, { jumlah: null, menunggu: true, onAksi: () => {}, onTutup: () => {} });
-  for (const x of r2.querySelectorAll("button")) expect((x as HTMLButtonElement).disabled).toBe(true);
-
-  const r3 = document.createElement("div");
-  renderBawah(r3, status("ditutup"), { jumlah: null, menunggu: false, onAksi: () => {}, onTutup: () => {} });
-  expect(r3.querySelectorAll("button")).toHaveLength(0);
-});
-
 test("konfirmasi: Batal → false, Ya → true, dialog hilang setelahnya", async () => {
   const root = document.createElement("div");
   const p1 = konfirmasi(root, "Tutup sesi sekarang?");
@@ -268,8 +222,8 @@ test("reveal terbaru di atas konteks tahap; nama lokasi tidak diulang bila sudah
 
   const r2 = document.createElement("div");
   const s = status("pengantar");
-  renderBawah(r2, { ...s, tahap: { ...s.tahap, tokoh: "Penambang pasir di Besuk Kobokan" } }, { jumlah: null, menunggu: false, onAksi: () => {}, onTutup: () => {} });
-  expect(r2.querySelector(".tokoh")!.textContent).toMatch(/^Dalam cerita ini kamu: Penambang pasir di Besuk Kobokan, ±4,4 km \(dihitung aplikasi\) dari puncak$/);
+  renderKeputusan(r2, { ...s, tahap: { ...s.tahap, tokoh: "Penambang pasir di Besuk Kobokan" } }, { jumlah: null, hasil: null });
+  expect(r2.querySelector(".skenario")!.textContent).toMatch(/^Skenario: Dalam cerita ini kamu: Penambang pasir di Besuk Kobokan, ±4,4 km \(dihitung aplikasi\) dari puncak$/);
 });
 
 test("T14 delight: panel sesi ditutup berterima kasih kepada fasilitator dan menyebut ekspor", () => {
