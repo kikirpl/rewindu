@@ -114,7 +114,8 @@ input.kode:focus-visible { outline: 2px solid var(--aksen); outline-offset: 2px;
 .wadah-peta {
   position: relative; flex: 1; min-height: 12rem;
   /* T14d: langit pagi di balik medan; menyambung ke warna kabut (`LANGIT` di gaya-peta.ts). */
-  background: linear-gradient(to bottom, #a8c4dc 0%, #cbdbe6 22%, #e6ebee 42%) #e6ebee;
+  /* T14g: gelap seperti langit peta, jadi medan DEM tampak sebagai balok di atas latar dasbor. */
+  background: #0b1928;
   border-radius: 8px; overflow: hidden;
 }
 .peta { position: absolute; inset: 0; }
