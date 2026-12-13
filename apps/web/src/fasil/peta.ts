@@ -49,6 +49,8 @@ export class PetaFasil {
   private lapisanTerpasang = new Set<string>();
   private siap = false;
   private tertunda: StatusFasil | null = null;
+  /** T14f: id lapisan skenario yang disembunyikan fasilitator lewat tombol chip. */
+  private tersembunyi = new Set<string>();
 
   private constructor(private peta: PetaMapLibre, readonly basemap: string) {
     peta.on("load", () => {
@@ -95,6 +97,21 @@ export class PetaFasil {
     });
   }
 
+  /** T14f: sembunyikan/tampilkan lapisan skenario (sumber `lapisan-<id>`) tanpa mengubah sesi. */
+  aturTersembunyi(ids: Set<string>): void {
+    this.tersembunyi = new Set(ids);
+    this.terapkanTampil();
+  }
+
+  private terapkanTampil(): void {
+    if (!this.siap) return;
+    for (const l of this.peta.getStyle().layers) {
+      const src = "source" in l ? l.source : undefined;
+      if (typeof src !== "string" || !src.startsWith("lapisan-")) continue;
+      this.peta.setLayoutProperty(l.id, "visibility", this.tersembunyi.has(src.slice("lapisan-".length)) ? "none" : "visible");
+    }
+  }
+
   /** Sinkronkan titik dasar, lapisan aktif, dan kamera dengan status sesi. */
   perbarui(s: StatusFasil): void {
     if (!this.siap) {
@@ -119,6 +136,8 @@ export class PetaFasil {
       for (const l of x.layers) this.peta.addLayer(l, sisipSebelum(l)); // label di atas semua garis, di bawah label dasar
       this.lapisanTerpasang.add(x.id);
     }
+
+    this.terapkanTampil();
 
     const k = kunciKamera(s);
     if (k !== this.kunci) {

@@ -10,7 +10,8 @@ import { aturTeks } from "../shared-ui/dom.js";
 import { pasangBanner } from "../shared-ui/banner.js";
 import { jumlahTahapVoting } from "../shared-ui/label-tahap.js";
 import {
-  blokStatusTerkini, el, konfirmasi, renderKepala, renderKepalaSimulasi, renderKeputusan, renderKontrol, renderLapisanBar, renderPanel, teksJumlahGabung,
+  blokStatusTerkini, el, konfirmasi, renderKepala, renderKepalaSimulasi, renderKeputusan, renderKontrol, renderLapisanBar, renderLinimasa, renderPanel,
+  teksJumlahGabung,
 } from "./panel.js";
 import { PetaFasil } from "./peta.js";
 import {
@@ -36,6 +37,7 @@ const elTerkini = $("status-terkini");
 const elKepala = $("kepala");
 const elKepalaSimulasi = $("kepala-simulasi");
 const elLapisanBar = $("lapisan-bar");
+const elLinimasa = $("linimasa");
 const elKeputusan = $("keputusan");
 const elKontrol = $("kontrol");
 const elPesan = $("pesan");
@@ -49,6 +51,14 @@ let jumlah: { menjawab: number; total: number } | null = null;
 let menunggu = false;
 /** Sisa urutan REVEAL RESULTS (mis. bukaHasil setelah kunci): dikirim satu per satu setiap sesi:status datang. */
 let antrian: AksiFasil[] = [];
+/** T14f: lapisan peta yang disembunyikan fasilitator (tampilan saja, bukan bagian sesi). */
+const lapisanTersembunyi = new Set<string>();
+function toggleLapisan(id: string): void {
+  if (lapisanTersembunyi.has(id)) lapisanTersembunyi.delete(id);
+  else lapisanTersembunyi.add(id);
+  peta?.aturTersembunyi(lapisanTersembunyi);
+  if (status) renderLapisanBar(elLapisanBar, status, { tersembunyi: lapisanTersembunyi, onToggle: toggleLapisan });
+}
 let jedaMenunggu: ReturnType<typeof setTimeout> | undefined;
 let peta: PetaFasil | null = null;
 let petaDibuat = false;
@@ -263,7 +273,8 @@ function render(): void {
   renderPanel(elPanel, s, hasil);
   renderKepala(elKepala, s, { jumlah, menunggu, onTutup: () => void tutupSesi() });
   renderKepalaSimulasi(elKepalaSimulasi, s);
-  renderLapisanBar(elLapisanBar, s);
+  renderLapisanBar(elLapisanBar, s, { tersembunyi: lapisanTersembunyi, onToggle: toggleLapisan });
+  renderLinimasa(elLinimasa, s);
   renderKeputusan(elKeputusan, s, { jumlah, hasil });
   renderKontrol(elKontrol, s, { menunggu, onAksi: jalankan });
   renderLobi(s);
@@ -291,6 +302,7 @@ function terimaStatus(s: StatusFasil): void {
     petaDibuat = true;
     void PetaFasil.buat(elPeta, s).then((p) => {
       peta = p;
+      p.aturTersembunyi(lapisanTersembunyi);
       aturTeks(elInfoPeta, p.basemap === "luring" ? "Peta dasar: tersimpan di laptop ini" : p.basemap === "daring" ? "Peta dasar: diambil dari internet (OpenFreeMap)" : "Peta dasar tidak tersedia");
       if (status) p.perbarui(status);
     }).catch(() => aturTeks(elInfoPeta, "Peta 3D tidak bisa dimuat. Browser ini mungkin tidak mendukung WebGL."));
@@ -311,7 +323,7 @@ function terimaStatus(s: StatusFasil): void {
   if (faseBaru) {
     // Reveal baru ada di atas panel; di fase panduan, lapis 2 yang baru dibuka ada di bawah lapis 1, jadi panel digulir ke sana.
     const panel = elPanel.parentElement!;
-    const lapis2 = s.fase === "panduan" ? elPanel.querySelector<HTMLElement>(".bagian.panduan") : null;
+    const lapis2 = s.fase === "panduan" ? elPanel.querySelector<HTMLElement>(".panduan-judul") : null;
     panel.scrollTop = lapis2 ? Math.max(0, lapis2.offsetTop - panel.offsetTop - 16) : 0;
     tandaiTransisi(elPanel);
     tandaiTransisi(elKeputusan);

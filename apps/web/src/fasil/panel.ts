@@ -8,6 +8,7 @@ import { labelLapisan, lapisanAktif } from "./gaya-peta.js";
 import { jarakKePuncak } from "./lapisan.js";
 import {
   barisHasil, bolehTampil, formatSisa, kontrolFasil, lencanaFase, persenMenjawab, sisaDetik, statistikSesi, tautanAman, teksWaktuButir, terbanyak,
+  kalimatTerbanyak, linimasaTahap,
   type HasilSesi, type Lencana, type ringkasStatusTerkini, type StatusFasil,
 } from "./tampilan.js";
 
@@ -79,15 +80,6 @@ export function blokHasil(h: ReturnType<typeof barisHasil>): HTMLElement {
   return s;
 }
 
-function blokDiskusi(daftar: string[]): HTMLElement {
-  const sec = el("section", "bagian diskusi");
-  sec.append(el("h3", "", "Untuk didiskusikan"));
-  const ol = el("ol");
-  for (const q of daftar) ol.append(el("li", "", q));
-  sec.append(ol);
-  return sec;
-}
-
 function blokDiPeta(s: StatusFasil): HTMLElement | null {
   const aktif = lapisanAktif(s);
   if (aktif.length === 0) return null;
@@ -99,12 +91,152 @@ function blokDiPeta(s: StatusFasil): HTMLElement | null {
   return sec;
 }
 
-/** Panel kanan: isi bergantung fase. `hasil` hanya dipakai bila fasenya membolehkan. */
+/** Status buka/tutup `details` per kunci: bertahan saat panel dirender ulang (setiap suara baru masuk). */
+const terbuka = new Map<string, boolean>();
+
+function lipat(kunci: string, label: string, isi: HTMLElement[], bawaan = false): HTMLDetailsElement {
+  const d = el("details", "lipat");
+  d.open = terbuka.get(kunci) ?? bawaan;
+  d.append(el("summary", "", label), ...isi);
+  d.addEventListener("toggle", () => terbuka.set(kunci, d.open));
+  return d;
+}
+
+function konteks(kelas: string, judul: string): HTMLElement {
+  const s = el("section", `konteks ${kelas}`);
+  s.append(el("h3", "konteks-judul", judul));
+  return s;
+}
+
+/** Pratinjau verbatim (dipotong oleh CSS, tidak diringkas ulang) + lembaga dan waktu. */
+function pratinjau(b: Butir, zona: string): HTMLElement[] {
+  return [el("p", "pratinjau", b.teks), el("p", "meta", `${b.sumber.lembaga} · ${teksWaktuButir(b, zona)}`)];
+}
+
+const teksSuaraPanel = (n: number) => `${n} ${n === 1 ? "vote" : "votes"}`;
+
+function blokPoll(s: StatusFasil, hasil: HasilSesi | null, kunci: string): HTMLElement {
+  const sec = konteks("poll", "LIVE POLL RESULTS");
+  const boleh = bolehTampil(s.fase);
+  if (!boleh.hitungan) {
+    sec.append(el("p", "kosong", "Muncul saat voting dibuka."));
+    return sec;
+  }
+  if (!hasil) {
+    sec.append(el("p", "kosong", "Belum ada suara masuk."));
+    return sec;
+  }
+  const h = barisHasil(hasil, s.tahap.pilihan);
+  const sorot = boleh.hasil ? terbanyak(h.baris) : new Set<string>();
+  const ol = el("ol", "poll-daftar");
+  for (const r of h.baris) {
+    const li = el("li", `poll-baris${sorot.has(r.id) ? " terbanyak" : ""}`);
+    const pct = h.totalPeserta > 0 ? Math.round((r.total / h.totalPeserta) * 100) : 0;
+    li.append(el("span", "label", `${r.id}. ${r.teks}`), el("span", "angka", `${teksSuaraPanel(r.total)} · ${pct}%`));
+    const batang = el("span", "poll-batang");
+    const isi = el("span", "isi");
+    isi.style.width = `${pct}%`; // CSSOM, aman untuk CSP
+    batang.append(isi);
+    li.append(batang);
+    ol.append(li);
+  }
+  sec.append(ol, el("p", "tidak-menjawab", `Unanswered: ${h.tidakMenjawab.total} participants`));
+  if (boleh.hasil) sec.append(lipat(`${kunci}:peran`, "VIEW BY ROLE", [blokHasil(h)]));
+  return sec;
+}
+
+function blokUlasan(s: StatusFasil, hasil: HasilSesi, boleh: ReturnType<typeof bolehTampil>): HTMLElement {
+  const sec = konteks("ulasan", "DECISION REVIEW");
+  sec.append(el("p", "label-ulasan", "PARTICIPANT DECISION"), el("p", "", kalimatTerbanyak(barisHasil(hasil, s.tahap.pilihan))));
+  sec.append(el("p", "label-ulasan", "HISTORICAL OFFICIAL RECOMMENDATION"));
+  if (boleh.rekomendasi && s.konten.rekomendasi) sec.append(...pratinjau(s.konten.rekomendasi, s.zonaWaktu));
+  else sec.append(el("p", "kosong", "Dibuka berikutnya lewat CONTINUE: rekomendasi resmi yang berlaku pada jam itu."));
+  sec.append(el("p", "label-ulasan", "REFLECTION"),
+    el("p", "", "Apakah pilihan ini didasarkan pada informasi yang tersedia pada jam itu? Pilihan terbanyak belum tentu sama dengan rekomendasi resmi."));
+  return sec;
+}
+
+/** `adaUlasan`: pratinjau rekomendasi sudah tampil di DECISION REVIEW, jadi di sini cukup judul + teks lengkap (tanpa pengulangan). */
+function blokResmi(s: StatusFasil, boleh: ReturnType<typeof bolehTampil>, kunci: string, adaUlasan = false): HTMLElement {
+  const z = s.zonaWaktu;
+  const sec = konteks("rekomendasi", "OFFICIAL RECOMMENDATION · HISTORIS");
+  const st = s.infoPembuka[0];
+  if (st) sec.append(el("p", "status-level", st.teks), el("p", "meta", `Status saat itu · ${st.sumber.lembaga} · ${teksWaktuButir(st, z)}`));
+  if (boleh.rekomendasi && s.konten.rekomendasi) {
+    const r = s.konten.rekomendasi;
+    sec.append(el("h3", "sub", "Rekomendasi resmi yang berlaku saat itu"), ...(adaUlasan ? [] : pratinjau(r, z)),
+      lipat(`${kunci}:rek`, "VIEW FULL RECOMMENDATION", [kartuButir(r, z)]));
+  } else if (boleh.rekomendasi) {
+    sec.append(el("p", "kosong", "Belum ada rekomendasi resmi yang tercatat untuk jam ini."));
+  } else {
+    sec.append(el("p", "kosong", "Rekomendasi pada jam ini dibuka setelah hasil pilihan."));
+  }
+  if (boleh.panduan && s.konten.panduan.length) {
+    sec.append(el("h3", "sub panduan-judul", "Kewenangan dan cara bersiap"), ...pratinjau(s.konten.panduan[0]!, z),
+      lipat(`${kunci}:panduan`, `VIEW GUIDANCE (${s.konten.panduan.length})`, s.konten.panduan.map((b) => kartuButir(b, z))));
+  }
+  return sec;
+}
+
+function blokDiskusiV2(s: StatusFasil, kunci: string): HTMLElement {
+  const sec = konteks("diskusi", "DISCUSSION POINTS");
+  const daftar = s.fase === "debrief" ? (s.debrief?.pertanyaanDiskusi ?? []) : s.fase === "panduan" ? s.tahap.pertanyaanDiskusi : null;
+  if (daftar === null) {
+    sec.append(el("p", "kosong", "Muncul setelah kewenangan dan cara bersiap dibuka."));
+    return sec;
+  }
+  if (daftar.length === 0) {
+    sec.append(el("p", "kosong", "Tidak ada pertanyaan diskusi untuk bagian ini."));
+    return sec;
+  }
+  const ol = el("ol");
+  for (const q of daftar.slice(0, 3)) ol.append(el("li", "", q));
+  sec.append(ol);
+  if (daftar.length > 3) {
+    const lain = el("ol");
+    lain.start = 4;
+    for (const q of daftar.slice(3)) lain.append(el("li", "", q));
+    sec.append(lipat(`${kunci}:diskusi`, `MORE (${daftar.length - 3})`, [lain]));
+  }
+  return sec;
+}
+
+function blokPeristiwaV2(s: StatusFasil, kunci: string, diTahap: boolean): HTMLElement {
+  const z = s.zonaWaktu;
+  const sec = konteks("peristiwa-ringkas", "EVENT INFORMATION");
+  const semua = [...(diTahap ? [...s.konten.peristiwa, ...s.konten.info] : []), ...s.infoPembuka];
+  const magma = semua.filter((b) => /MAGMA/i.test(b.sumber.lembaga)).sort((a, b) => Date.parse(b.diketahuiPada) - Date.parse(a.diketahuiPada))[0];
+  const dl = el("dl", "ringkas");
+  const baris: [string, string][] = [["Tanggal kejadian", s.tanggalKejadian]];
+  if (diTahap) baris.push(["Waktu simulasi", formatWaktu(s.tahap.waktu, z)]);
+  baris.push(["Laporan MAGMA terkait", magma ? magma.sumber.judul : "–"]);
+  baris.push(["Sumber", [...new Set(semua.map((b) => b.sumber.lembaga))].join("; ") || "–"]);
+  for (const [k, v] of baris) dl.append(el("dt", "", k), el("dd", "", v));
+  sec.append(dl);
+  const isi: HTMLElement[] = [];
+  if (diTahap) {
+    isi.push(bagian("Yang sudah terjadi sampai jam ini", "peristiwa", s.konten.peristiwa, z, "Belum ada peristiwa yang tercatat sampai jam ini."));
+    isi.push(bagian("Informasi yang sudah ada saat itu", "info", s.konten.info, z, "Belum ada informasi tambahan pada jam ini."));
+  }
+  isi.push(bagian("Status gunung saat itu", "status-saat-itu", s.infoPembuka, z, "Pembuka tidak memuat status gunung."));
+  // Legenda tampil di setiap fase yang menggambar lapisan, jadi label wajib (ilustrasi/perkiraan bentuk) selalu ada (T14 F1).
+  const peta = blokDiPeta(s);
+  if (peta) isi.push(peta);
+  sec.append(lipat(`${kunci}:data`, "VIEW EVENT DATA", isi));
+  return sec;
+}
+
+/**
+ * Panel kanan (T14f): bagian kontekstual ringkas dengan pengungkapan bertahap. Teks resmi tetap verbatim:
+ * pratinjau hanya dipotong tampilannya, teks lengkap beserta sumber ada di balik `details`.
+ * Apa yang boleh tampil per fase tetap ditentukan `bolehTampil`.
+ */
 export function renderPanel(root: HTMLElement, s: StatusFasil, hasil: HasilSesi | null): void {
   const z = s.zonaWaktu;
   const boleh = bolehTampil(s.fase, s.tahap.pertanyaan !== null || s.tahap.pilihan.length > 0 || s.tahap.pilihanPerPeran !== null);
-  const isi: HTMLElement[] = [];
   const diTahap = !["lobi", "pembuka", "debrief", "ditutup"].includes(s.fase);
+  const kunci = `${s.sesiId}:${s.tahapIndex}:${s.fase === "debrief" ? "d" : "t"}`;
+  const isi: HTMLElement[] = [];
 
   if (s.fase === "ditutup") {
     isi.push(
@@ -122,38 +254,38 @@ export function renderPanel(root: HTMLElement, s: StatusFasil, hasil: HasilSesi 
     isi.push(el("p", "waktu-tahap", formatWaktu(s.tahap.waktu, z)));
   }
 
-  const blokRekomendasi = () => {
-    return bagian("Rekomendasi resmi yang berlaku saat itu", "rekomendasi", s.konten.rekomendasi ? [s.konten.rekomendasi] : [], z, "Belum ada rekomendasi resmi yang tercatat untuk jam ini.");
-  };
-  const blokPanduan = () => bagian("Kewenangan dan cara bersiap", "panduan", s.konten.panduan, z, "Belum ada panduan untuk tahap ini.");
-
   if (s.fase === "debrief") {
-    // T14 F5: yang khas debrief (terbit kemudian, pertanyaan diskusi) di atas; rekomendasi dan panduan terakhir sesudahnya.
+    // Yang khas debrief (terbit kemudian, pertanyaan diskusi) di atas; rekomendasi terakhir sesudahnya (T14 F5).
     if (boleh.debrief && s.debrief) {
-      isi.push(bagian("Yang baru terbit sesudahnya", "debrief", s.debrief.butir, z));
-      if (s.debrief.pertanyaanDiskusi.length) isi.push(blokDiskusi(s.debrief.pertanyaanDiskusi));
+      const sec = konteks("debrief", "PUBLISHED LATER · DEBRIEF");
+      for (const b of s.debrief.butir.slice(0, 3)) sec.append(...pratinjau(b, z));
+      sec.append(lipat(`${kunci}:kemudian`, `VIEW FULL TEXTS (${s.debrief.butir.length})`, [bagian("Yang baru terbit sesudahnya", "debrief", s.debrief.butir, z)]));
+      isi.push(sec);
     }
-    if (boleh.rekomendasi) isi.push(blokRekomendasi());
-    if (boleh.panduan) isi.push(blokPanduan());
+    isi.push(blokDiskusiV2(s, kunci), blokResmi(s, boleh, kunci), blokPeristiwaV2(s, kunci, false));
   } else {
-    // Yang baru dibuka (lapis 1, lapis 2, hasil) di atas, supaya terlihat di proyektor tanpa menggulir.
-    if (boleh.rekomendasi) isi.push(blokRekomendasi());
-    if (boleh.panduan) {
-      isi.push(blokPanduan());
-      if (s.fase === "panduan" && s.tahap.pertanyaanDiskusi.length) isi.push(blokDiskusi(s.tahap.pertanyaanDiskusi));
-    }
-    if (boleh.hasil && hasil) isi.push(blokHasil(barisHasil(hasil, s.tahap.pilihan)));
-    // T14 F3: yang baru di tahap ini (peristiwa, info) sebelum status pembuka yang sama di setiap tahap.
-    if (diTahap) {
-      isi.push(bagian("Yang sudah terjadi sampai jam ini", "peristiwa", s.konten.peristiwa, z, "Belum ada peristiwa yang tercatat sampai jam ini."));
-      isi.push(bagian("Informasi yang sudah ada saat itu", "info", s.konten.info, z, "Belum ada informasi tambahan pada jam ini."));
-    }
-    isi.push(bagian("Status gunung saat itu", "status-saat-itu", s.infoPembuka, z, "Pembuka tidak memuat status gunung."));
+    const adaUlasan = boleh.hasil && !!hasil;
+    if (adaUlasan) isi.push(blokUlasan(s, hasil!, boleh));
+    isi.push(blokResmi(s, boleh, kunci, adaUlasan));
+    if (diTahap) isi.push(blokDiskusiV2(s, kunci), blokPoll(s, hasil, kunci));
+    isi.push(blokPeristiwaV2(s, kunci, diTahap));
   }
-  // Legenda tampil di setiap fase yang menggambar lapisan (termasuk lobi/pembuka), jadi label wajib selalu terbaca (T14 F1).
-  const peta = blokDiPeta(s);
-  if (peta) isi.push(peta);
   root.replaceChildren(...isi);
+}
+
+/** Linimasa tahap di bawah peta: titik selesai/sekarang/mendatang, jam hanya untuk tahap yang sudah dicapai. */
+export function renderLinimasa(root: HTMLElement, s: StatusFasil): void {
+  const ol = el("ol", "linimasa");
+  ol.setAttribute("aria-label", "Linimasa tahap");
+  for (const t of linimasaTahap(s)) {
+    const li = el("li", `titik-linimasa keadaan-${t.keadaan}`);
+    if (t.keadaan === "kini") li.setAttribute("aria-current", "step");
+    const titik = el("span", "titik");
+    titik.setAttribute("aria-hidden", "true");
+    li.append(titik, el("span", "jam", t.jam ?? ""), el("span", "nama", `Tahap ${t.nomor}`));
+    ol.append(li);
+  }
+  root.replaceChildren(ol);
 }
 
 /** Jumlah peserta di lobi, dengan kalimat sendiri saat belum ada yang bergabung. */
@@ -219,15 +351,26 @@ export function renderKepalaSimulasi(root: HTMLElement, s: StatusFasil): void {
   root.replaceChildren(el("span", "judul-bagian", "SIMULATION ENVIRONMENT"), lencana(lencanaFase(s.fase).simulasi));
 }
 
-/** Bilah di bawah peta: nama tampilan + lapisan aktif sebagai chip (label sama dengan legenda: ilustrasi/perkiraan bentuk). */
-export function renderLapisanBar(root: HTMLElement, s: StatusFasil): void {
+export type OpsiLapisan = { tersembunyi: Set<string>; onToggle: (id: string) => void };
+
+/** Bilah di bawah peta: nama tampilan + lapisan aktif sebagai tombol tekan (label sama dengan legenda: ilustrasi/perkiraan bentuk). */
+export function renderLapisanBar(root: HTMLElement, s: StatusFasil, o: OpsiLapisan = { tersembunyi: new Set(), onToggle: () => {} }): void {
   const aktif = lapisanAktif(s);
+  const tampil = aktif.filter((l) => !o.tersembunyi.has(l.id));
   const kiri = el("span", "judul-bagian", `3D TERRAIN VIEW · ${s.gunung.nama.toUpperCase()}`);
-  const kanan = el("span", "judul-bagian lapisan-status", aktif.length ? "HAZARD LAYERS ON" : "HAZARD LAYERS OFF");
+  const kanan = el("span", "judul-bagian lapisan-status", tampil.length ? "HAZARD LAYERS ON" : "HAZARD LAYERS OFF");
   const atas = el("div", "lapisan-atas");
   atas.append(kiri, kanan);
-  const chips = el("ul", "chip-daftar");
-  for (const l of aktif) chips.append(el("li", `chip-lapisan lapisan-${l.jenis}`, labelLapisan(l)));
+  const chips = el("div", "chip-daftar");
+  chips.setAttribute("role", "group");
+  chips.setAttribute("aria-label", "Lapisan peta");
+  for (const l of aktif) {
+    const t = el("button", `chip-lapisan lapisan-${l.jenis}`, labelLapisan(l));
+    t.type = "button";
+    t.setAttribute("aria-pressed", String(!o.tersembunyi.has(l.id)));
+    t.addEventListener("click", () => o.onToggle(l.id));
+    chips.append(t);
+  }
   root.replaceChildren(atas, ...(aktif.length ? [chips] : []));
 }
 
@@ -249,7 +392,8 @@ export function renderKeputusan(root: HTMLElement, s: StatusFasil, o: OpsiKeputu
     const sisa = sisaDetik(s.batasWaktu, Date.now());
     if (sisa !== null) kananKepala.append(el("span", "timer", formatSisa(sisa)));
   }
-  kananKepala.append(lencana(lf.keputusan));
+  const lengkap = s.fase === "voting" && !!o.jumlah && o.jumlah.total > 0 && o.jumlah.menjawab >= o.jumlah.total;
+  kananKepala.append(lencana(lengkap ? { teks: "RESPONSES COMPLETE", nada: "teal" } : lf.keputusan));
   kepala.append(kananKepala);
   const isi: HTMLElement[] = [kepala];
 
@@ -276,12 +420,11 @@ export function renderKeputusan(root: HTMLElement, s: StatusFasil, o: OpsiKeputu
     for (const p of s.tahap.pilihan) {
       const li = el("li", `opsi${sorot.has(p.id) ? " terbanyak" : ""}`);
       li.append(el("span", "huruf", p.id), el("span", "teks-opsi", p.teks));
-      if (boleh.hitungan) {
-        const kanan = el("span", "opsi-kanan");
-        if (sorot.has(p.id)) kanan.append(el("span", "tag-terbanyak", "MOST SELECTED"));
-        kanan.append(el("span", "suara", teksSuara(total.get(p.id) ?? 0)));
-        li.append(kanan);
-      }
+      // Sebelum voting dibuka: tanda pisah (belum ada pemungutan), bukan 0 suara.
+      const kanan = el("span", "opsi-kanan");
+      if (sorot.has(p.id)) kanan.append(el("span", "tag-terbanyak", "MOST SELECTED"));
+      kanan.append(el("span", "suara", boleh.hitungan ? teksSuara(total.get(p.id) ?? 0) : "–"));
+      li.append(kanan);
       if (boleh.hasil && h) {
         const batang = el("span", "batang-opsi");
         const isiBatang = el("span", "isi");

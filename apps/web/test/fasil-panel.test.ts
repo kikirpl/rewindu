@@ -115,12 +115,12 @@ test("T14 F3: di tahap, peristiwa dan info tahap ini tampil sebelum status pembu
 test("T14 F5: debrief dimulai dari yang terbit kemudian dan pertanyaan diskusi, lalu rekomendasi terakhir", () => {
   const root = document.createElement("div");
   renderPanel(root, status("debrief"), null);
-  const judul = [...root.querySelectorAll("h3")].map((h) => h.textContent ?? "");
-  const iKemudian = judul.findIndex((t) => t.startsWith("Yang baru terbit sesudahnya"));
-  const iDiskusi = judul.findIndex((t) => t.startsWith("Untuk didiskusikan"));
-  const iRek = judul.findIndex((t) => t.startsWith("Rekomendasi resmi"));
-  expect(iKemudian).toBe(0);
-  expect(iDiskusi).toBeLessThan(iRek);
+  // T14f: urutan bagian kontekstual; teks lengkap terbit kemudian ada di bagian pertama.
+  const judul = [...root.querySelectorAll(".konteks-judul")].map((h) => h.textContent ?? "");
+  expect(judul).toEqual(["PUBLISHED LATER · DEBRIEF", "DISCUSSION POINTS", "OFFICIAL RECOMMENDATION · HISTORIS", "EVENT INFORMATION"]);
+  expect(root.querySelector(".konteks.debrief")!.textContent).toContain("TERBIT-KEMUDIAN");
+  expect(root.querySelector(".konteks.diskusi")!.textContent).toContain("DISKUSI-AKHIR");
+  expect(root.querySelector(".konteks.rekomendasi")!.textContent).toContain("REKOMENDASI-RESMI");
 });
 
 test("debrief: butir terbit kemudian berlabel dan bertanggal", () => {
