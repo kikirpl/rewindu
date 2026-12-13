@@ -33,6 +33,8 @@ export type StatusFasil = {
   konten: { peristiwa: Butir[]; info: Butir[]; rekomendasi?: Butir; panduan: Butir[] };
   debrief?: { butir: Butir[]; lapisan: string[]; pertanyaanDiskusi: string[] };
   infoPembuka: Butir[];
+  /** T14f: waktu tahap voting yang sudah dicapai (tahap 1..tahapIndex). Tahap mendatang tidak dikirim server. */
+  linimasa?: string[];
   lapisanPeta: LapisanPeta[];
   atribusiPeta: string[];
 };
@@ -90,6 +92,40 @@ export function kontrolFasil(s: StatusFasil): { reveal: AksiFasil[] | null; lanj
   if (s.fase === "voting") return { reveal: ["kunci", "bukaHasil"], lanjut: null };
   if (s.fase === "terkunci") return { reveal: ["bukaHasil"], lanjut: null };
   return { reveal: null, lanjut: aksiUntuk(s)[0] ?? null };
+}
+
+export type TitikLinimasa = { nomor: number; jam: string | null; keadaan: "selesai" | "kini" | "nanti" };
+
+/** Jam "HH.MM" di zona skenario. */
+export function jamSaja(iso: string, zona: string): string {
+  return new Intl.DateTimeFormat("id-ID", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: zona }).format(new Date(iso));
+}
+
+/**
+ * Linimasa tahap voting (1..jumlahTahap-1). Jam hanya untuk tahap yang sudah dicapai (dari server); tahap mendatang
+ * tanpa jam, jadi tidak ada waktu yang dikarang atau dibocorkan. Debrief/ditutup: semua tahap selesai.
+ */
+export function linimasaTahap(s: StatusFasil): TitikLinimasa[] {
+  const n = Math.max(0, s.jumlahTahap - 1);
+  const habis = s.fase === "debrief" || s.fase === "ditutup";
+  return Array.from({ length: n }, (_, i) => {
+    const nomor = i + 1;
+    const waktu = s.linimasa?.[i];
+    const keadaan = habis || nomor < s.tahapIndex ? "selesai" : nomor === s.tahapIndex && s.fase !== "lobi" && s.fase !== "pembuka" ? "kini" : "nanti";
+    return { nomor, jam: waktu ? jamSaja(waktu, s.zonaWaktu) : null, keadaan };
+  });
+}
+
+/** Kalimat ulasan keputusan: pilihan terbanyak dan jumlahnya. Tanpa menilai benar/salah. */
+export function kalimatTerbanyak(h: { totalPeserta: number; baris: BarisHasil[] }): string {
+  const ids = terbanyak(h.baris);
+  if (ids.size === 0) return "Belum ada suara masuk.";
+  const pilih = h.baris.filter((r) => ids.has(r.id));
+  const teks = pilih.map((r) => `${r.id}. ${r.teks}`).join("; ");
+  const n = pilih[0]!.total;
+  return pilih.length === 1
+    ? `Pilihan terbanyak: ${teks} (${n} dari ${h.totalPeserta} peserta)`
+    : `Pilihan terbanyak (seri): ${teks} (masing-masing ${n} dari ${h.totalPeserta} peserta)`;
 }
 
 export type Nada = "biru" | "amber" | "teal" | "netral";

@@ -130,7 +130,7 @@ test("renderKeputusan pengantar: hitungan belum tampil; hasil: pilihan terbanyak
   const r1 = document.createElement("div");
   renderKeputusan(r1, status("pengantar"), { jumlah, hasil });
   expect(r1.querySelectorAll(".opsi")).toHaveLength(3);
-  expect(r1.querySelector(".suara")).toBeNull();
+  expect([...r1.querySelectorAll(".suara")].map((e) => e.textContent)).toEqual(["–", "–", "–"]); // T14f: belum dibuka, bukan 0
   const r2 = document.createElement("div");
   renderKeputusan(r2, status("hasil"), { jumlah, hasil });
   const sorot = [...r2.querySelectorAll(".opsi.terbanyak")];
