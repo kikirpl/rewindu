@@ -80,7 +80,7 @@ test("renderKepala: merek, gunung dan tanggal, sesi aktif dengan kode ruang, tig
   let tutup = 0;
   renderKepala(root, status("voting"), { jumlah, menunggu: false, onTutup: () => tutup++ });
   const t = root.textContent ?? "";
-  expect(t).toContain("MUARA / VOLCANIC LEARNING");
+  expect(t).toContain("REWINDU / VOLCANIC LEARNING");
   expect(t).toContain("SEMERU · 4 DES 2021");
   expect(t).toContain("SESSION ACTIVE");
   expect(t).toContain("ABCDEF");
@@ -114,7 +114,8 @@ test("renderKeputusan voting: nomor titik keputusan, pertanyaan, skenario, kartu
   expect(t).toContain("DECISION POINT 03");
   expect(t).toContain("AWAITING ANSWERS");
   expect(root.querySelector(".pertanyaan")!.textContent).toBe("Apa tindakan yang sebaiknya dilakukan?");
-  expect(root.querySelector(".skenario")!.textContent).toMatch(/^Skenario: Dalam cerita ini kamu: Warga\. Lokasi: Curah Kobokan, ±.* dari puncak$/);
+  expect(root.querySelector(".situasi .sel-isi")!.textContent).toBe("Warga"); // T14h: skenario jadi blok situasi
+  expect(root.querySelectorAll(".situasi .sel-isi")[1]!.textContent).toMatch(/^Curah Kobokan · ±.* dari puncak$/);
   const kartu = [...root.querySelectorAll(".opsi")];
   expect(kartu.map((k) => k.querySelector(".huruf")!.textContent)).toEqual(["A", "B", "C"]);
   expect(kartu.map((k) => k.querySelector(".suara")!.textContent)).toEqual(["12 votes", "6 votes", "3 votes"]);

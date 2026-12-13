@@ -223,7 +223,8 @@ test("reveal terbaru di atas konteks tahap; nama lokasi tidak diulang bila sudah
   const r2 = document.createElement("div");
   const s = status("pengantar");
   renderKeputusan(r2, { ...s, tahap: { ...s.tahap, tokoh: "Penambang pasir di Besuk Kobokan" } }, { jumlah: null, hasil: null });
-  expect(r2.querySelector(".skenario")!.textContent).toMatch(/^Skenario: Dalam cerita ini kamu: Penambang pasir di Besuk Kobokan, ±4,4 km \(dihitung aplikasi\) dari puncak$/);
+  expect(r2.querySelector(".situasi .sel-isi")!.textContent).toBe("Penambang pasir di Besuk Kobokan"); // T14h: blok situasi
+  expect(r2.querySelectorAll(".situasi .sel-isi")[1]!.textContent).toMatch(/· ±4,4 km \(dihitung aplikasi\) dari puncak$/);
 });
 
 test("T14 delight: panel sesi ditutup berterima kasih kepada fasilitator dan menyebut ekspor", () => {
