@@ -303,7 +303,7 @@ function terimaStatus(s: StatusFasil): void {
     void PetaFasil.buat(elPeta, s).then((p) => {
       peta = p;
       p.aturTersembunyi(lapisanTersembunyi);
-      aturTeks(elInfoPeta, p.basemap === "luring" ? "Peta dasar: tersimpan di laptop ini" : p.basemap === "daring" ? "Peta dasar: diambil dari internet (OpenFreeMap)" : "Peta dasar tidak tersedia");
+      aturTeks(elInfoPeta, "Peta: medan dari data ketinggian (DEM SRTM) yang tersimpan di laptop ini");
       if (status) p.perbarui(status);
     }).catch(() => aturTeks(elInfoPeta, "Peta 3D tidak bisa dimuat. Browser ini mungkin tidak mendukung WebGL."));
   }

@@ -1,47 +1,23 @@
 // Lem MapLibre GL JS untuk layar fasilitator. Logika (style, kamera, lapisan, label) ada di
 // gaya-peta.ts dan diuji di sana; berkas ini hanya memasang hasilnya ke peta WebGL.
 
-import { addProtocol, Map as PetaMapLibre, setWorkerUrl, type GeoJSONSource, type StyleSpecification } from "maplibre-gl";
+import { Map as PetaMapLibre, setWorkerUrl, type GeoJSONSource, type StyleSpecification } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import urlWorker from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
-import { Protocol } from "pmtiles";
 import {
-  CAT_TEKS_PETA, cekBasemap, daftarAtribusi, fiturDasar, kunciKamera, lapisanAktif, opsiKamera, sisipSebelum, spesifikasiLapisan, styleLuring, tambahMedan,
-  URL_STYLE_DARING, type JenisBasemap,
+  CAT_TEKS_PETA, daftarAtribusi, fiturDasar, kunciKamera, lapisanAktif, opsiKamera, sisipSebelum, spesifikasiLapisan, styleMedan, tambahMedan,
 } from "./gaya-peta.js";
 import type { StatusFasil } from "./tampilan.js";
 
 // MapLibre 6 mencari worker di sebelah modulnya; setelah dibundel Vite, lokasinya diberikan eksplisit.
 setWorkerUrl(urlWorker);
 
-let protokolTerpasang = false;
-
-/** Style cadangan terakhir bila OpenFreeMap juga tidak terjangkau: latar polos + medan lokal. */
-function styleMinimal(origin: string): StyleSpecification {
-  return {
-    version: 8,
-    glyphs: `${origin}/tiles/fonts/{fontstack}/{range}.pbf`,
-    sources: {},
-    layers: [{ id: "latar", type: "background", paint: { "background-color": "#e9e7e1" } }],
-  };
-}
-
-async function siapkanStyle(origin: string): Promise<{ style: StyleSpecification; basemap: JenisBasemap | "tanpa basemap" }> {
-  const basemap = await cekBasemap(origin);
-  if (basemap === "luring") {
-    if (!protokolTerpasang) {
-      addProtocol("pmtiles", new Protocol().tile);
-      protokolTerpasang = true;
-    }
-    return { style: tambahMedan(styleLuring(origin), origin), basemap };
-  }
-  try {
-    const r = await fetch(URL_STYLE_DARING);
-    if (!r.ok) throw new Error(String(r.status));
-    return { style: tambahMedan((await r.json()) as StyleSpecification, origin), basemap };
-  } catch {
-    return { style: tambahMedan(styleMinimal(origin), origin), basemap: "tanpa basemap" };
-  }
+/**
+ * T14g: peta = medan dari DEM lokal saja (tanpa basemap OSM/Protomaps dan tanpa cadangan daring).
+ * `styleLuring`/`cekBasemap` tetap ada di gaya-peta.ts bila basemap ingin dipakai lagi.
+ */
+function siapkanStyle(origin: string): { style: StyleSpecification; basemap: "medan" } {
+  return { style: tambahMedan(styleMedan(origin), origin), basemap: "medan" };
 }
 
 export class PetaFasil {
@@ -63,7 +39,7 @@ export class PetaFasil {
 
   static async buat(wadah: HTMLElement, s: StatusFasil): Promise<PetaFasil> {
     const origin = location.origin;
-    const { style, basemap } = await siapkanStyle(origin);
+    const { style, basemap } = siapkanStyle(origin);
     const kam = opsiKamera(s);
     const peta = new PetaMapLibre({
       container: wadah, style,

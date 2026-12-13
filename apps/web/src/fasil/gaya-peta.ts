@@ -22,7 +22,8 @@ export const ATRIBUSI_OSM = "© OpenStreetMap contributors";
 export const URL_STYLE_DARING = "https://tiles.openfreemap.org/styles/liberty";
 /** Durasi terbang kamera: cukup pelan supaya penonton proyektor tidak pusing. */
 export const DURASI_TERBANG_MS = 4000;
-export const EXAGGERATION = 1.5;
+/** T14g: relief lebih tegas seperti gambar referensi ketua tim; ≤ 2 supaya kamera tahap tetap di atas medan. */
+export const EXAGGERATION = 1.8;
 /** Bbox skenario Semeru = cakupan ubin DEM yang diunduh (tools/fetch-dem-tiles.ts). */
 const BATAS_DEM: [number, number, number, number] = [112.65, -8.38, 113.2, -7.84];
 const FONT = ["Noto Sans Regular"];
@@ -65,33 +66,50 @@ export function styleLuring(origin: string): StyleSpecification {
   };
 }
 
+/**
+ * T14g (ketua tim 13 Des 2026): peta tanpa basemap OSM. Hanya latar gelap dasbor + glyph lokal (Noto Sans, OFL)
+ * untuk label skenario; medan seluruhnya dibangun dari DEM lokal oleh `tambahMedan` (warna ketinggian + bayangan bukit).
+ * Di luar cakupan DEM tidak ada apa-apa, jadi tepi medan tampak seperti balok di atas latar gelap.
+ */
+export function styleMedan(origin: string): StyleSpecification {
+  return {
+    version: 8,
+    glyphs: `${origin}/tiles/fonts/{fontstack}/{range}.pbf`,
+    sources: {},
+    layers: [{ id: "latar", type: "background", paint: { "background-color": "#0b1928" } }],
+  };
+}
+
 const WARNA_AIR = "#a3c3d4";
 const LAPISAN_TEMBUS = new Set(["landcover", "landuse_park", "landuse_urban_green"]);
 const JALAN_KECIL = /^roads_(minor|other|pier|link)/;
 
 /**
- * T14d: warna medan menurut ketinggian (m dpl), dari sawah dataran rendah, hutan lereng, semak pegunungan,
- * sampai pasir dan abu vulkanik di puncak (3.676 m). Sengaja redup (saturasi rendah) supaya tidak menyerupai
- * warna level aktivitas MAGMA dan tidak bersaing dengan garis dan zona replay yang biru tinta.
+ * T14g: warna medan menurut ketinggian (m dpl) mengikuti gambar referensi ketua tim: sawah dan hutan lereng hijau
+ * segar, semak pegunungan zaitun, lalu pasir dan abu vulkanik abu-abu pucat sampai puncak (3.676 m).
+ * Tidak ada kuning/oranye/merah jenuh (warna level Waspada/Siaga/Awas, Prinsip II); tes mengunci aturan ini.
  */
 export const WARNA_MEDAN: [number, string][] = [
-  [0, "#d6dcb8"],
-  [200, "#c4d3a2"],
-  [600, "#a9c08c"],
-  [1200, "#8eaa7f"],
-  [1800, "#7f9a78"],
-  [2300, "#8f9479"],
-  [2700, "#a29a86"],
-  [3100, "#aca495"],
-  [3450, "#bfbab2"],
-  [3700, "#d6d2cb"],
+  [0, "#6aa83a"],
+  [250, "#86c043"],
+  [500, "#74b23c"],
+  [800, "#5a9a33"],
+  [1200, "#3f7f2b"],
+  [1800, "#2f6626"],
+  [2300, "#4f6a35"],
+  // Batas vegetasi Semeru ±2.700–3.000 m (Kalimati, Arcopodo): di atasnya pasir dan abu vulkanik.
+  [2600, "#78785e"],
+  [2900, "#a19d92"],
+  [3200, "#cfcbc2"],
+  [3700, "#f0efeb"],
 ];
 
 /** Langit pagi berkabut tipis: cakrawala pucat, kabut menipiskan lereng jauh (kesan kedalaman). */
 export const LANGIT = {
-  "sky-color": "#a8c4dc",
-  "horizon-color": "#e6ebee",
-  "fog-color": "#e6ebee",
+  // T14g: langit dan kabut gelap biru dongker, menyatu dengan dasbor (tepi medan memudar ke gelap).
+  "sky-color": "#0b1928",
+  "horizon-color": "#16304a",
+  "fog-color": "#0b1928",
   "sky-horizon-blend": 0.7,
   "horizon-fog-blend": 0.5,
   // 0 = tengah peta, 1 = cakrawala. Kabut mulai di tengah jalan supaya tepi medan yang jauh memudar, tidak terpotong.
@@ -112,12 +130,14 @@ export function tambahMedan(style: StyleSpecification, origin: string): StyleSpe
   // sorot hangat, menggantikan abu-abu netral yang membuat medan tampak kusam.
   const hillshade: LayerSpecification = {
     id: "hillshade", type: "hillshade", source: "dem-hillshade",
+    // T14g: bayangan dari tiga arah supaya punggungan dan jurang lereng tampak tajam seperti gambar referensi.
     paint: {
-      "hillshade-method": "igor",
-      "hillshade-exaggeration": 0.55,
-      "hillshade-shadow-color": "#2e3a33",
-      "hillshade-highlight-color": "#fffaf0",
-      "hillshade-illumination-direction": 315,
+      "hillshade-method": "multidirectional",
+      "hillshade-exaggeration": 1,
+      "hillshade-illumination-direction": [270, 315, 0],
+      "hillshade-illumination-altitude": [35, 35, 35],
+      "hillshade-highlight-color": ["rgba(255, 250, 225, 0.55)", "rgba(255, 255, 255, 0.3)", "rgba(255, 255, 255, 0.2)"],
+      "hillshade-shadow-color": ["rgba(6, 20, 8, 0.85)", "rgba(6, 20, 8, 0.55)", "rgba(6, 20, 8, 0.4)"],
     },
   };
   const warnaMedan: LayerSpecification = {
@@ -246,7 +266,8 @@ export function spesifikasiLapisan(l: LapisanPeta, puncak: [number, number]): { 
       ] };
     case "garis":
       return { id, data, layers: [
-        { id: `${id}-garis`, type: "line", source: src, layout: { "line-cap": "round" }, paint: { "line-color": "#2b2f3a", "line-width": 5, "line-dasharray": [1.5, 1] } },
+        // T14g: garis terang (bukan arang) supaya terbaca di atas medan hijau gelap; tetap netral, bukan warna level.
+        { id: `${id}-garis`, type: "line", source: src, layout: { "line-cap": "round" }, paint: { "line-color": "#f5f5f5", "line-width": 5, "line-dasharray": [1.5, 1] } },
         sym({ "symbol-placement": "line", "text-offset": [0, -1.2] }),
       ] };
     case "titik":

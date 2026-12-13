@@ -3,7 +3,7 @@ import type { Feature } from "geojson";
 import type { LapisanPeta } from "@rewindu/shared";
 import {
   ATRIBUSI_DEM, ATRIBUSI_OSM, DURASI_TERBANG_MS, URL_STYLE_DARING,
-  cekBasemap, daftarAtribusi, fiturDasar, labelLapisan, lapisanAktif, opsiKamera, spesifikasiLapisan, styleLuring, tambahMedan,
+  cekBasemap, daftarAtribusi, EXAGGERATION, fiturDasar, labelLapisan, lapisanAktif, opsiKamera, spesifikasiLapisan, styleLuring, styleMedan, tambahMedan,
 } from "../src/fasil/gaya-peta.js";
 import type { StatusFasil } from "../src/fasil/tampilan.js";
 
@@ -67,7 +67,7 @@ test("URL_STYLE_DARING memakai OpenFreeMap (cadangan)", () => {
   expect(URL_STYLE_DARING).toMatch(/^https:\/\/tiles\.openfreemap\.org\/styles\//);
 });
 
-test("tambahMedan: raster-dem Terrarium lokal, exaggeration 1.5, hillshade di bawah garis dan label", () => {
+test("tambahMedan: raster-dem Terrarium lokal, exaggeration EXAGGERATION, hillshade di bawah garis dan label", () => {
   const dasar = {
     version: 8 as const, sources: { b: { type: "vector" as const, url: "x" } },
     layers: [
@@ -82,7 +82,9 @@ test("tambahMedan: raster-dem Terrarium lokal, exaggeration 1.5, hillshade di ba
     type: "raster-dem", encoding: "terrarium", tileSize: 256, maxzoom: 13,
     tiles: [`${ORIGIN}/tiles/terrarium/{z}/{x}/{y}.png`], attribution: ATRIBUSI_DEM,
   });
-  expect(s.terrain).toEqual({ source: "dem", exaggeration: 1.5 });
+  expect(s.terrain).toEqual({ source: "dem", exaggeration: EXAGGERATION });
+  expect(EXAGGERATION).toBeGreaterThanOrEqual(1.5); // T14g: relief lebih tegas
+  expect(EXAGGERATION).toBeLessThanOrEqual(2); // kamera tahap tetap di atas medan
   expect(s.layers.map((l) => l.id)).toEqual(["bg", "warna-medan", "air", "hillshade", "jalan", "nama"]);
   const hs = s.layers.find((l) => l.id === "hillshade")!;
   expect(hs.type).toBe("hillshade");
@@ -221,13 +223,35 @@ test("T14b: halo label peta muat dalam buffer glyph SDF (3 px pada 24 px), jadi 
 
 
 /** Saturasi HSL (0..1) dari warna #rrggbb. */
+function rona(hex: string): number {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number];
+  const maks = Math.max(r, g, b), d = maks - Math.min(r, g, b);
+  if (d === 0) return 0;
+  const h = maks === r ? ((g - b) / d) % 6 : maks === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return (h * 60 + 360) % 360;
+}
+const terang = (hex: string) => [1, 3, 5].reduce((n, i) => n + parseInt(hex.slice(i, i + 2), 16), 0) / (3 * 255);
+
+test("T14g: styleMedan tanpa basemap OSM: hanya latar gelap + glyph lokal; medan dari DEM ditambahkan tambahMedan", () => {
+  const s = styleMedan(ORIGIN);
+  expect(Object.keys(s.sources)).toEqual([]);
+  expect(s.glyphs).toBe(`${ORIGIN}/tiles/fonts/{fontstack}/{range}.pbf`);
+  expect(s.layers.map((l) => l.type)).toEqual(["background"]);
+  const m = tambahMedan(s, ORIGIN);
+  expect(m.layers.map((l) => l.id)).toEqual([s.layers[0]!.id, "warna-medan", "hillshade"]);
+  expect(JSON.stringify(m)).not.toContain("pmtiles");
+  // Langit dan kabut gelap menyatu dengan dasbor, jadi tepi medan DEM tampak seperti balok (gambar referensi).
+  expect(terang(m.sky!["sky-color"] as string)).toBeLessThan(0.25);
+  expect(terang(m.sky!["fog-color"] as string)).toBeLessThan(0.25);
+});
+
 function saturasi(hex: string): number {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number];
   const maks = Math.max(r, g, b), min = Math.min(r, g, b), l = (maks + min) / 2;
   return maks === min ? 0 : (maks - min) / (1 - Math.abs(2 * l - 1));
 }
 
-test("T14d: medan diwarnai menurut ketinggian (color-relief) dengan warna alami yang redup, di atas tanah dasar", () => {
+test("T14g: medan diwarnai menurut ketinggian (color-relief): lereng hijau segar, puncak pasir abu-abu pucat, tanpa kuning/oranye/merah jenuh", () => {
   const dasar = {
     version: 8 as const, sources: { b: { type: "vector" as const, url: "x" } },
     layers: [
@@ -250,8 +274,11 @@ test("T14d: medan diwarnai menurut ketinggian (color-relief) dengan warna alami 
   expect(tinggi[0]).toBeLessThanOrEqual(0);
   expect(tinggi.at(-1)).toBeGreaterThanOrEqual(3676); // puncak Semeru
   for (let i = 1; i < tinggi.length; i++) expect(tinggi[i]).toBeGreaterThan(tinggi[i - 1]!);
-  // Redup: tidak boleh menyerupai warna level aktivitas MAGMA yang jenuh (Prinsip II).
-  for (const w of warna) expect(saturasi(w), w).toBeLessThanOrEqual(0.4);
+  // T14g (ketua tim 13 Des): lereng hijau segar seperti gambar referensi; puncak (> 3.300 m) pasir vulkanik abu-abu pucat.
+  expect(warna.some((w) => rona(w) >= 80 && rona(w) <= 140 && saturasi(w) >= 0.4), "ada hijau segar").toBe(true);
+  for (let i = 0; i < tinggi.length; i++) if (tinggi[i]! >= 3300) expect(saturasi(warna[i]!), warna[i]).toBeLessThanOrEqual(0.2);
+  // Tetap bukan warna level Waspada/Siaga/Awas: rona kuning–oranye–merah hanya boleh bila hampir abu-abu (Prinsip II).
+  for (const w of warna) if (rona(w) < 65 || rona(w) > 330) expect(saturasi(w), w).toBeLessThanOrEqual(0.2);
 });
 
 test("T14d: langit dan kabut cakrawala, bukan bidang abu-abu kosong di belakang gunung", () => {
@@ -281,4 +308,12 @@ test("T14d: basemap luring berwarna alami: air tidak sian terang, taman nasional
   const opasitas = (id: string) => (cari(id)!.paint as Record<string, unknown>)["line-opacity"];
   for (const id of ["roads_minor", "roads_minor_service", "roads_other", "roads_minor_casing"]) expect(opasitas(id), id).toBeLessThanOrEqual(0.6);
   for (const id of ["roads_major", "roads_highway"]) expect(opasitas(id), id).toBeUndefined();
+});
+
+test("T14g: garis lapisan (alur sungai, jalur awan panas ilustrasi) terang supaya terbaca di atas medan hijau; bukan merah/oranye", () => {
+  const x = spesifikasiLapisan(jalur, PUNCAK)!;
+  const garis = x.layers.find((l) => l.type === "line")!;
+  const warna = (garis.paint as Record<string, unknown>)["line-color"] as string;
+  expect(terang(warna)).toBeGreaterThan(0.85);
+  expect(saturasi(warna)).toBeLessThanOrEqual(0.2);
 });
