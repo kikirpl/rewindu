@@ -7,8 +7,8 @@ import { aturTeks } from "../shared-ui/dom.js";
 import { labelLapisan, lapisanAktif } from "./gaya-peta.js";
 import { jarakKePuncak } from "./lapisan.js";
 import {
-  aksiUntuk, barisHasil, bolehTampil, formatSisa, sisaDetik, tautanAman, teksWaktuButir,
-  type HasilSesi, type ringkasStatusTerkini, type StatusFasil,
+  barisHasil, bolehTampil, formatSisa, kontrolFasil, lencanaFase, persenMenjawab, sisaDetik, statistikSesi, tautanAman, teksWaktuButir, terbanyak,
+  type HasilSesi, type Lencana, type ringkasStatusTerkini, type StatusFasil,
 } from "./tampilan.js";
 
 export function el<K extends keyof HTMLElementTagNameMap>(tag: K, kelas = "", teks?: string): HTMLElementTagNameMap[K] {
@@ -161,76 +161,181 @@ export function teksJumlahGabung(n: number): string {
   return n === 0 ? "belum ada yang bergabung" : `${n} peserta sudah bergabung`;
 }
 
-export type OpsiBawah = {
-  jumlah: { menjawab: number; total: number } | null;
-  /** Hasil voting (sesi:hasil). Hanya dirangkum di bilah bawah bila fasenya membolehkan (`bolehTampil`). */
-  hasil?: HasilSesi | null;
-  menunggu: boolean;
-  onAksi: (a: AksiFasil) => void;
-  onTutup: () => void;
-};
+// ---------- T14e: dasbor fasilitator (kepala, statistik, bilah lapisan, titik keputusan, kontrol) ----------
 
-/** Bilah bawah: tokoh, pertanyaan, pilihan, timer, jumlah menjawab, tombol aksi. */
-export function renderBawah(root: HTMLElement, s: StatusFasil, o: OpsiBawah): void {
-  const kiri = el("div", "bawah-kiri");
-  const diTahap = !["lobi", "pembuka", "debrief", "ditutup"].includes(s.fase);
-  if (diTahap) {
-    const jarak = jarakKePuncak([s.gunung.lon, s.gunung.lat], [s.tahap.lokasi.lon, s.tahap.lokasi.lat]);
-    const siapa = s.tahap.tokoh.includes(s.tahap.lokasi.nama) ? s.tahap.tokoh : `${s.tahap.tokoh}. Lokasi: ${s.tahap.lokasi.nama}`;
-    // Sesudah voting dikunci, tempat baris tokoh dipakai ringkasan hasil (jarak tetap ada di label peta).
-    if (["pengantar", "voting", "terkunci"].includes(s.fase)) kiri.append(el("p", "tokoh", `Dalam cerita ini kamu: ${siapa}, ${jarak} dari puncak`));
-    if (s.tahap.pertanyaan) kiri.append(el("p", "pertanyaan", s.tahap.pertanyaan));
-    if (["pengantar", "voting", "terkunci"].includes(s.fase) && s.tahap.pilihan.length) {
-      const ol = el("ol", "daftar-pilihan");
-      for (const p of s.tahap.pilihan) ol.append(el("li", "", `${p.id}. ${p.teks}`));
-      kiri.append(ol);
-    }
-    // T14 F2: pilihan ruangan tetap terlihat di bawah saat rekomendasi resmi dibuka di panel.
-    if (o.hasil && bolehTampil(s.fase).hasil) kiri.append(ringkasHasil(barisHasil(o.hasil, s.tahap.pilihan)));
-  } else if (s.fase === "lobi") {
-    kiri.append(el("p", "tokoh", `Ruang ${s.kodeRuang}: ${teksJumlahGabung(o.jumlah?.total ?? 0)}`));
-  }
-  const tengah = el("div", "bawah-tengah");
-  if (s.fase === "voting") {
-    const sisa = sisaDetik(s.batasWaktu, Date.now());
-    tengah.append(el("p", "timer", sisa === null ? "" : formatSisa(sisa)));
-  }
-  if ((s.fase === "voting" || s.fase === "terkunci") && o.jumlah) {
-    tengah.append(el("p", "jumlah", `${o.jumlah.menjawab} dari ${o.jumlah.total} sudah memilih`));
-  }
-  const kanan = el("div", "bawah-aksi");
-  for (const a of aksiUntuk(s)) {
-    const t = el("button", "aksi utama", a.label);
-    t.type = "button";
-    t.disabled = o.menunggu;
-    t.addEventListener("click", () => o.onAksi(a.aksi));
-    kanan.append(t);
-  }
+const SVG = "http://www.w3.org/2000/svg";
+function logo(): SVGSVGElement {
+  const svg = document.createElementNS(SVG, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("class", "logo");
+  svg.setAttribute("aria-hidden", "true");
+  const p = document.createElementNS(SVG, "path");
+  p.setAttribute("d", "M2 20 L9.5 7 L12 10.5 L14.5 7 L22 20 Z");
+  svg.append(p);
+  return svg;
+}
+
+function lencana(l: Lencana, kelas = ""): HTMLElement {
+  return el("span", `lencana-fase nada-${l.nada}${kelas ? ` ${kelas}` : ""}`, l.teks);
+}
+
+export type OpsiKepala = { jumlah: { menjawab: number; total: number } | null; menunggu: boolean; onTutup: () => void };
+
+/** Kepala dasbor: merek, gunung + tanggal kejadian, status sesi + kode ruang, lalu tiga statistik. */
+export function renderKepala(root: HTMLElement, s: StatusFasil, o: OpsiKepala): void {
+  const merek = el("div", "merek-blok");
+  const teks = el("div");
+  teks.append(el("p", "merek", "MUARA / VOLCANIC LEARNING"), el("p", "merek-sub", `${s.gunung.nama} · ${s.tanggalKejadian}`.toUpperCase()));
+  merek.append(logo(), teks);
+
+  const kanan = el("div", "status-sesi");
+  const aktif = el("p", `sesi-status ${s.fase === "ditutup" ? "tutup" : "aktif"}`);
+  const titik = el("span", "titik");
+  titik.setAttribute("aria-hidden", "true");
+  aktif.append(titik, document.createTextNode(s.fase === "ditutup" ? "SESSION CLOSED" : "SESSION ACTIVE"));
+  kanan.append(aktif, el("p", "kode-sesi", `RUANG ${s.kodeRuang}`));
   if (s.fase !== "ditutup") {
-    const t = el("button", "aksi tutup", "Tutup sesi");
+    const t = el("button", "tutup", "Tutup sesi");
     t.type = "button";
     t.disabled = o.menunggu;
     t.addEventListener("click", () => o.onTutup());
     kanan.append(t);
   }
-  root.replaceChildren(kiri, tengah, kanan);
+  const baris = el("div", "kepala-baris");
+  baris.append(merek, kanan);
+
+  const st = statistikSesi(s, o.jumlah);
+  const statistik = el("div", "statistik");
+  for (const [label, nilai] of [["PARTICIPANTS", st.peserta], ["RESPONSES", st.respons], ["TIMELINE", st.linimasa]] as const) {
+    const kotak = el("div", "stat");
+    kotak.append(el("p", "stat-label", label), el("p", "stat-nilai", nilai));
+    statistik.append(kotak);
+  }
+  root.replaceChildren(baris, statistik);
 }
 
-/** Ringkasan hasil satu baris per pilihan (huruf, teks, jumlah, batang total). Tanpa skor dan tanpa urutan peringkat. */
-function ringkasHasil(h: ReturnType<typeof barisHasil>): HTMLElement {
-  const ol = el("ol", "ringkas-hasil");
-  ol.setAttribute("aria-label", `Pilihan ruangan, ${h.totalPeserta} peserta`);
-  for (const r of [...h.baris, h.tidakMenjawab]) {
-    const li = el("li", r.id === "-" ? "tidak-menjawab" : "");
-    li.append(el("span", "label", r.id === "-" ? r.teks : `${r.id}. ${r.teks}`), el("span", "angka", String(r.total)));
-    const batang = el("span", "batang-ringkas");
-    const isi = el("span", "isi");
-    isi.style.width = `${h.totalPeserta > 0 ? Math.round((r.total / h.totalPeserta) * 1000) / 10 : 0}%`; // CSSOM, aman untuk CSP
-    batang.append(isi);
-    li.append(batang);
-    ol.append(li);
+/** Kepala bagian simulasi (judul + lencana fase). */
+export function renderKepalaSimulasi(root: HTMLElement, s: StatusFasil): void {
+  root.replaceChildren(el("span", "judul-bagian", "SIMULATION ENVIRONMENT"), lencana(lencanaFase(s.fase).simulasi));
+}
+
+/** Bilah di bawah peta: nama tampilan + lapisan aktif sebagai chip (label sama dengan legenda: ilustrasi/perkiraan bentuk). */
+export function renderLapisanBar(root: HTMLElement, s: StatusFasil): void {
+  const aktif = lapisanAktif(s);
+  const kiri = el("span", "judul-bagian", `3D TERRAIN VIEW · ${s.gunung.nama.toUpperCase()}`);
+  const kanan = el("span", "judul-bagian lapisan-status", aktif.length ? "HAZARD LAYERS ON" : "HAZARD LAYERS OFF");
+  const atas = el("div", "lapisan-atas");
+  atas.append(kiri, kanan);
+  const chips = el("ul", "chip-daftar");
+  for (const l of aktif) chips.append(el("li", `chip-lapisan lapisan-${l.jenis}`, labelLapisan(l)));
+  root.replaceChildren(atas, ...(aktif.length ? [chips] : []));
+}
+
+export type OpsiKeputusan = { jumlah: { menjawab: number; total: number } | null; hasil: HasilSesi | null };
+
+const DI_TAHAP = (f: StatusFasil["fase"]) => !["lobi", "pembuka", "debrief", "ditutup"].includes(f);
+const teksSuara = (n: number) => `${n} ${n === 1 ? "vote" : "votes"}`;
+
+/** Titik keputusan: pertanyaan, skenario, kartu pilihan (hitungan langsung sejak voting), progres jawaban. */
+export function renderKeputusan(root: HTMLElement, s: StatusFasil, o: OpsiKeputusan): void {
+  const lf = lencanaFase(s.fase);
+  const kepala = el("div", "keputusan-kepala");
+  const judul = DI_TAHAP(s.fase)
+    ? `DECISION POINT ${String(s.tahapIndex).padStart(2, "0")}`
+    : ({ lobi: "LOBBY", pembuka: "OPENING", debrief: "DEBRIEF", ditutup: "SESSION" } as Record<string, string>)[s.fase] ?? "";
+  kepala.append(el("span", "judul-bagian", judul));
+  const kananKepala = el("span", "keputusan-kanan");
+  if (s.fase === "voting") {
+    const sisa = sisaDetik(s.batasWaktu, Date.now());
+    if (sisa !== null) kananKepala.append(el("span", "timer", formatSisa(sisa)));
   }
-  return ol;
+  kananKepala.append(lencana(lf.keputusan));
+  kepala.append(kananKepala);
+  const isi: HTMLElement[] = [kepala];
+
+  if (!DI_TAHAP(s.fase)) {
+    if (s.fase === "lobi") isi.push(el("p", "pertanyaan kecil", `Ruang ${s.kodeRuang}: ${teksJumlahGabung(o.jumlah?.total ?? 0)}`));
+    else if (s.fase === "pembuka") isi.push(el("p", "skenario", `Pembuka: ${s.gunung.nama}, ${s.tanggalKejadian}. Status gunung saat itu ada di panel kanan; titik keputusan pertama dimulai setelah CONTINUE.`));
+    else if (s.fase === "debrief") isi.push(el("p", "skenario", "Yang baru terbit sesudahnya dan pertanyaan diskusi ada di panel kanan. Hasil sesi bisa diunduh di bawah."));
+    else isi.push(el("p", "skenario", "Sesi sudah ditutup. Hasil masih bisa diunduh di bawah."));
+    root.replaceChildren(...isi);
+    return;
+  }
+
+  const boleh = bolehTampil(s.fase);
+  isi.push(el("p", "pertanyaan", s.tahap.pertanyaan ?? `${s.tahap.judul}: tahap ini tanpa pertanyaan.`));
+  const jarak = jarakKePuncak([s.gunung.lon, s.gunung.lat], [s.tahap.lokasi.lon, s.tahap.lokasi.lat]);
+  const siapa = s.tahap.tokoh.includes(s.tahap.lokasi.nama) ? s.tahap.tokoh : `${s.tahap.tokoh}. Lokasi: ${s.tahap.lokasi.nama}`;
+  isi.push(el("p", "skenario", `Skenario: Dalam cerita ini kamu: ${siapa}, ${jarak} dari puncak`));
+
+  if (s.tahap.pilihan.length) {
+    const h = o.hasil ? barisHasil(o.hasil, s.tahap.pilihan) : null;
+    const total = new Map((h?.baris ?? []).map((r) => [r.id, r.total]));
+    const sorot = boleh.hasil && h ? terbanyak(h.baris) : new Set<string>();
+    const ol = el("ol", "opsi-daftar");
+    for (const p of s.tahap.pilihan) {
+      const li = el("li", `opsi${sorot.has(p.id) ? " terbanyak" : ""}`);
+      li.append(el("span", "huruf", p.id), el("span", "teks-opsi", p.teks));
+      if (boleh.hitungan) {
+        const kanan = el("span", "opsi-kanan");
+        if (sorot.has(p.id)) kanan.append(el("span", "tag-terbanyak", "MOST SELECTED"));
+        kanan.append(el("span", "suara", teksSuara(total.get(p.id) ?? 0)));
+        li.append(kanan);
+      }
+      if (boleh.hasil && h) {
+        const batang = el("span", "batang-opsi");
+        const isiBatang = el("span", "isi");
+        isiBatang.style.width = `${h.totalPeserta > 0 ? Math.round(((total.get(p.id) ?? 0) / h.totalPeserta) * 1000) / 10 : 0}%`; // CSSOM, aman untuk CSP
+        batang.append(isiBatang);
+        li.append(batang);
+      }
+      ol.append(li);
+    }
+    isi.push(ol);
+  }
+  // Setelah hasil dibuka, yang tidak menjawab disebut di baris progres (bukan baris sendiri, supaya peta tetap besar).
+  const h = o.hasil && boleh.hasil ? barisHasil(o.hasil, s.tahap.pilihan) : null;
+  const tidakMenjawab = h && h.tidakMenjawab.total > 0 ? ` · ${h.tidakMenjawab.total} tidak menjawab` : "";
+
+  if (boleh.hitungan && o.jumlah) {
+    const pct = persenMenjawab(o.jumlah);
+    const progres = el("div", "progres");
+    const teks = el("div", "progres-teks");
+    teks.append(el("span", "", `${o.jumlah.menjawab} of ${o.jumlah.total} participants responded${tidakMenjawab}`), el("span", "progres-persen", `${pct}% responded`));
+    const batang = el("div", "progres-batang");
+    batang.setAttribute("role", "progressbar");
+    batang.setAttribute("aria-valuenow", String(pct));
+    batang.setAttribute("aria-valuemin", "0");
+    batang.setAttribute("aria-valuemax", "100");
+    const isiBatang = el("span", "progres-isi");
+    isiBatang.style.width = `${pct}%`;
+    batang.append(isiBatang);
+    progres.append(teks, batang);
+    isi.push(progres);
+  }
+  else if (tidakMenjawab) isi.push(el("p", "tidak-menjawab", tidakMenjawab.slice(3)));
+  root.replaceChildren(...isi);
+}
+
+export type OpsiKontrol = { menunggu: boolean; onAksi: (urutan: AksiFasil[]) => void };
+
+/** Dua tombol besar: REVEAL RESULTS dan CONTINUE, masing-masing dengan keterangan langkah yang akan terjadi. */
+export function renderKontrol(root: HTMLElement, s: StatusFasil, o: OpsiKontrol): void {
+  const k = kontrolFasil(s);
+  const tombol = (kelas: string, label: string, ket: string, urutan: AksiFasil[] | null) => {
+    const b = el("button", `aksi-besar ${kelas}`);
+    b.type = "button";
+    b.append(el("span", "label-tombol", label), el("span", "ket", ket));
+    b.disabled = o.menunggu || urutan === null;
+    if (urutan) b.addEventListener("click", () => o.onAksi(urutan));
+    return b;
+  };
+  const ketReveal = s.fase === "voting" ? "Kunci voting dan tampilkan hasil" : s.fase === "terkunci" ? "Tampilkan hasil" : "Tersedia saat voting berjalan";
+  const ketLanjut = k.lanjut?.label ?? (s.fase === "voting" || s.fase === "terkunci" ? "Buka hasil dulu" : "Tidak ada langkah berikutnya");
+  root.replaceChildren(
+    tombol("reveal", "REVEAL RESULTS", ketReveal, k.reveal),
+    tombol("lanjut", "CONTINUE", ketLanjut, k.lanjut ? [k.lanjut.aksi] : null),
+  );
 }
 
 /** Dialog konfirmasi (overlay biasa, tanpa window.confirm). */
