@@ -8,7 +8,7 @@ import { labelLapisan, lapisanAktif } from "./gaya-peta.js";
 import { jarakKePuncak } from "./lapisan.js";
 import {
   barisHasil, bolehTampil, formatSisa, kontrolFasil, lencanaFase, persenMenjawab, sisaDetik, statistikSesi, tautanAman, teksWaktuButir, terbanyak,
-  kalimatTerbanyak, linimasaTahap,
+  kalimatTerbanyak, langkahTahap, linimasaTahap,
   type HasilSesi, type Lencana, type ringkasStatusTerkini, type StatusFasil,
 } from "./tampilan.js";
 
@@ -396,21 +396,33 @@ export function renderKeputusan(root: HTMLElement, s: StatusFasil, o: OpsiKeputu
   kananKepala.append(lencana(lengkap ? { teks: "RESPONSES COMPLETE", nada: "teal" } : lf.keputusan));
   kepala.append(kananKepala);
   const isi: HTMLElement[] = [kepala];
+  const alur = langkahTahap(s);
+  if (alur.langkah) {
+    const ol = el("ol", "langkah");
+    ol.setAttribute("aria-label", "Alur tahap");
+    alur.langkah.forEach((l, j) => {
+      const li = el("li", `langkah-${l.keadaan}`);
+      li.append(el("span", "langkah-no", l.keadaan === "selesai" ? "✓" : String(j + 1)), el("span", "langkah-nama", l.nama));
+      if (l.keadaan === "kini") li.setAttribute("aria-current", "step");
+      ol.append(li);
+    });
+    isi.push(ol);
+  }
+  const petunjuk = el("p", "petunjuk", alur.petunjuk);
 
   if (!DI_TAHAP(s.fase)) {
     if (s.fase === "lobi") isi.push(el("p", "pertanyaan kecil", `Ruang ${s.kodeRuang}: ${teksJumlahGabung(o.jumlah?.total ?? 0)}`));
     else if (s.fase === "pembuka") isi.push(el("p", "skenario", `Pembuka: ${s.gunung.nama}, ${s.tanggalKejadian}. Status gunung saat itu ada di panel kanan; titik keputusan pertama dimulai setelah CONTINUE.`));
     else if (s.fase === "debrief") isi.push(el("p", "skenario", "Yang baru terbit sesudahnya dan pertanyaan diskusi ada di panel kanan. Hasil sesi bisa diunduh di bawah."));
     else isi.push(el("p", "skenario", "Sesi sudah ditutup. Hasil masih bisa diunduh di bawah."));
+    isi.push(petunjuk);
     root.replaceChildren(...isi);
     return;
   }
 
   const boleh = bolehTampil(s.fase);
+  isi.push(blokSituasi(s));
   isi.push(el("p", "pertanyaan", s.tahap.pertanyaan ?? `${s.tahap.judul}: tahap ini tanpa pertanyaan.`));
-  const jarak = jarakKePuncak([s.gunung.lon, s.gunung.lat], [s.tahap.lokasi.lon, s.tahap.lokasi.lat]);
-  const siapa = s.tahap.tokoh.includes(s.tahap.lokasi.nama) ? s.tahap.tokoh : `${s.tahap.tokoh}. Lokasi: ${s.tahap.lokasi.nama}`;
-  isi.push(el("p", "skenario", `Skenario: Dalam cerita ini kamu: ${siapa}, ${jarak} dari puncak`));
 
   if (s.tahap.pilihan.length) {
     const h = o.hasil ? barisHasil(o.hasil, s.tahap.pilihan) : null;
@@ -457,7 +469,30 @@ export function renderKeputusan(root: HTMLElement, s: StatusFasil, o: OpsiKeputu
     isi.push(progres);
   }
   else if (tidakMenjawab) isi.push(el("p", "tidak-menjawab", tidakMenjawab.slice(3)));
+  isi.push(petunjuk);
   root.replaceChildren(...isi);
+}
+
+/**
+ * Kondisi studi kasus tahap ini: judul tahap, peran peserta, lokasi + jarak ke puncak, dan status
+ * resmi saat itu (verbatim, dengan atribusi) dari butir pembuka yang diketahui pada jam itu.
+ */
+function blokSituasi(s: StatusFasil): HTMLElement {
+  const wadah = el("div", "situasi");
+  wadah.append(el("p", "situasi-judul", s.tahap.judul));
+  const grid = el("div", "situasi-sel");
+  const sel = (label: string, isiTeks: string, sub?: string) => {
+    const d = el("div", "sel");
+    d.append(el("span", "sel-label", label), el("span", "sel-isi", isiTeks));
+    if (sub) d.append(el("span", "sel-sub", sub));
+    return d;
+  };
+  const jarak = jarakKePuncak([s.gunung.lon, s.gunung.lat], [s.tahap.lokasi.lon, s.tahap.lokasi.lat]);
+  grid.append(sel("KAMU", s.tahap.tokoh), sel("LOKASI", `${s.tahap.lokasi.nama} · ${jarak} dari puncak`));
+  const status = s.infoPembuka[0];
+  if (status) grid.append(sel("STATUS RESMI SAAT ITU", status.teks, `Sumber: ${status.sumber.lembaga}`));
+  wadah.append(grid);
+  return wadah;
 }
 
 export type OpsiKontrol = { menunggu: boolean; onAksi: (urutan: AksiFasil[]) => void };

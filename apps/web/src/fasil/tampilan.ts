@@ -172,6 +172,36 @@ export function aksiUntuk(s: StatusFasil): Aksi[] {
   }
 }
 
+export type KeadaanLangkah = "selesai" | "kini" | "nanti";
+const NAMA_LANGKAH = ["Situasi", "Voting", "Hasil", "Rekomendasi resmi", "Kewenangan"] as const;
+const INDEKS_LANGKAH: Partial<Record<Fase, number>> = { pengantar: 0, voting: 1, terkunci: 1, hasil: 2, rekomendasi: 3, panduan: 4 };
+
+/**
+ * Alur satu tahap (lima langkah) dan satu kalimat petunjuk untuk fasilitator: apa yang dilakukan
+ * sekarang dan tombol mana yang ditekan berikutnya. `langkah` null di luar tahap (lobi, pembuka, debrief, ditutup).
+ */
+export function langkahTahap(s: StatusFasil): { langkah: { nama: string; keadaan: KeadaanLangkah }[] | null; petunjuk: string } {
+  const i = INDEKS_LANGKAH[s.fase];
+  const langkah = i === undefined ? null : NAMA_LANGKAH.map((nama, j) => ({ nama, keadaan: (j < i ? "selesai" : j === i ? "kini" : "nanti") as KeadaanLangkah }));
+  const terakhir = s.tahapIndex >= s.jumlahTahap - 1;
+  const ke = terakhir ? "debrief" : "tahap berikutnya";
+  const petunjuk: Record<Fase, string> = {
+    lobi: "Minta peserta memindai QR atau membuka alamat ruang. Tekan Mulai sesi bila semua sudah bergabung.",
+    pembuka: "Bacakan status gunung saat itu di panel kanan, lalu tekan CONTINUE untuk masuk ke titik keputusan pertama.",
+    pengantar: s.tahap.pertanyaan
+      ? "Bacakan situasinya: siapa kamu, di mana, dan status resmi saat itu. Lalu tekan CONTINUE untuk membuka voting."
+      : `Bacakan situasinya. Tahap ini tanpa pertanyaan; tekan CONTINUE untuk lanjut ke ${ke}.`,
+    voting: "Peserta memilih dari ponsel. Tekan REVEAL RESULTS bila semua sudah menjawab atau waktu habis.",
+    terkunci: "Voting sudah dikunci. Tekan REVEAL RESULTS untuk menampilkan pilihan peserta.",
+    hasil: "Bahas pilihan terbanyak dan alasannya. Lalu tekan CONTINUE untuk membuka rekomendasi resmi saat itu.",
+    rekomendasi: "Bandingkan pilihan peserta dengan rekomendasi resmi di panel kanan. Lalu tekan CONTINUE untuk kewenangan dan cara bersiap.",
+    panduan: `Jelaskan siapa yang berwenang dan cara bersiap. Lalu tekan CONTINUE untuk lanjut ke ${ke}.`,
+    debrief: "Bacakan yang baru terbit sesudahnya dan ajak diskusi. Unduh hasil sesi sebelum menutup.",
+    ditutup: "Sesi sudah ditutup. Hasil masih bisa diunduh.",
+  };
+  return { langkah, petunjuk: petunjuk[s.fase] };
+}
+
 const URUTAN_KELOMPOK: KelompokHasil[] = [...(Object.keys(LABEL_PERAN) as Peran[]), PERAN_LAIN];
 
 export type Segmen = { peran: KelompokHasil; label: string; jumlah: number; lebarPersen: number };
